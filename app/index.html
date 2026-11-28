@@ -132,6 +132,14 @@
   .punch .btn { padding: 20px; font-size: 19px; border-radius: 20px; }
   .punch .btn.out { background: var(--plum); }
   .punch .done { text-align: center; color: var(--mint); font-weight: 700; padding: 18px; background: var(--mint-bg); border-radius: 20px; }
+  .punch .btn.lembur { margin-top: 12px; padding: 16px; font-size: 17px; background: #F3E6EE; color: var(--berry); }
+  .punch .btn.link { margin-top: 8px; padding: 10px; font-size: 15px; font-weight: 600; background: none; color: var(--berry); text-decoration: underline; }
+  .punch .lembur-info { background: #F3E6EE; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; font-size: 15px; }
+  .punch .lembur-info b { font-size: 19px; }
+  .punch .lembur-info .tugas { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .punch .lembur-selesai { text-align: center; font-size: 14px; font-weight: 600; color: var(--berry); margin-bottom: 10px; }
+  .punch .hint { text-align: center; margin-top: 8px; font-size: 13.5px; }
+  .tag.lembur { background: #F3E6EE; color: var(--berry); }
 
   /* ---------- sheet (kamera & kirim) ---------- */
   .sheet-wrap { position: fixed; inset: 0; background: rgba(30,12,24,.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
@@ -405,7 +413,7 @@
       <label class="field" id="shiftField">Shift
         <select id="shiftSel"></select>
       </label>
-      <label class="field">Catatan (opsional)
+      <label class="field"><span id="catatanLabel">Catatan (opsional)</span>
         <input id="catatan" maxlength="300" placeholder="Misal: kunjungan ke toko cabang">
       </label>
       <div id="sheetMsg" class="msg hidden" role="alert"></div>
@@ -491,7 +499,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.0.0';
+  const VERSI = '3.1.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -618,12 +626,26 @@
       }
     }
 
+    // tombol absen: jam kerja biasa, lalu sesi lembur (tugas tambahan di luar jam kerja)
     const box = $('punch');
-    if (!m) box.innerHTML = '<button class="btn" id="punchBtn">Absen masuk</button>';
-    else if (!p) box.innerHTML = '<button class="btn out" id="punchBtn">Absen pulang</button>';
-    else box.innerHTML = '<div class="done">Absen hari ini sudah lengkap.</div>';
-    const b = $('punchBtn');
-    if (b) b.addEventListener('click', () => bukaSheet(m ? 'Pulang' : 'Masuk'));
+    const L = h.lembur;
+    const lemburJalan = !!(L && L.mulai && !L.selesai);
+    let html = '';
+    if (lemburJalan) {
+      html = '<div class="lembur-info">Lembur berjalan sejak <b class="num">' + esc(L.mulai.jam) + '</b>' +
+        (L.tugas ? '<div class="tugas">Tugas: ' + esc(L.tugas) + '</div>' : '') + '</div>' +
+        '<button class="btn out" data-j="Selesai Lembur">Absen selesai lembur</button>';
+    } else {
+      if (L && L.selesai) html += '<div class="lembur-selesai">Lembur hari ini ' + esc(L.mulai.jam) + '–' + esc(L.selesai.jam) + '</div>';
+      if (!m) html += '<button class="btn" data-j="Masuk">Absen masuk</button>' +
+        '<button class="btn link" data-j="Mulai Lembur">Lembur di hari libur? Absen mulai lembur</button>';
+      else if (!p) html += '<button class="btn out" data-j="Pulang">Absen pulang</button>';
+      else html += '<div class="done">Absen hari ini sudah lengkap.</div>' +
+        '<button class="btn lembur" data-j="Mulai Lembur">Absen mulai lembur</button>' +
+        '<p class="hint">Untuk tugas tambahan di luar jam kerja.</p>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => bukaSheet(b.dataset.j)));
   }
   function teksMenit(m) { const j = Math.floor(m / 60), n = m % 60; return (j ? j + ' jam' : '') + (j && n ? ' ' : '') + (n || !j ? n + ' menit' : ''); }
   function teksJam(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
@@ -716,6 +738,9 @@
     $('sendBtn').textContent = 'Kirim absen ' + jenis.toLowerCase();
     $('sheetMsg').classList.add('hidden');
     $('catatan').value = '';
+    const tugas = jenis === 'Mulai Lembur';
+    $('catatanLabel').textContent = tugas ? 'Tugas lembur (wajib diisi)' : 'Catatan (opsional)';
+    $('catatan').placeholder = tugas ? 'Misal: stock opname gudang, persiapan event' : 'Misal: kunjungan ke toko cabang';
     const sel = $('shiftSel');
     sel.innerHTML = state.shift.map(s => '<option value="' + esc(s.nama) + '">' + esc(s.nama) + ' (' + esc(s.masuk) + '–' + esc(s.pulang) + ')</option>').join('');
     const terakhir = localStorage.getItem('absen_shift');
@@ -813,6 +838,9 @@
     if (mengirim) return;
     const btn = $('sendBtn'), msg = $('sheetMsg');
     msg.classList.add('hidden');
+    if (jenisAktif === 'Mulai Lembur' && $('catatan').value.trim().length < 3) {
+      msg.textContent = 'Tuliskan tugas lembur yang akan dikerjakan.'; msg.className = 'msg err'; $('catatan').focus(); return;
+    }
     mengirim = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…';
     try {
       const p = await ambilPosisiSekarang();
@@ -862,6 +890,7 @@
         if (d.masuk && !d.pulang) tags.push('<span class="tag bad">Belum absen pulang</span>');
         if (d.luar) tags.push('<span class="tag bad">Di luar lokasi</span>');
         if (d.masuk && d.pulang && !d.telat && !d.cepat && !d.luar) tags.push('<span class="tag good">Lengkap</span>');
+        (d.lembur || []).forEach(x => tags.push('<span class="tag lembur">Lembur ' + esc(x) + '</span>'));
         return '<li><div class="day num">' + fmt(t, { day: 'numeric' }) + '<small>' + esc(fmt(t, { weekday: 'short' }) + ', ' + fmt(t, { month: 'short' })) + '</small></div>' +
           '<div><div class="times num">' + esc(d.masuk || '--:--') + ' <span>sampai</span> ' + esc(d.pulang || '--:--') + '</div>' +
           '<div class="tags">' + tags.join('') + '</div></div></li>';
@@ -1299,7 +1328,10 @@
     const status = () => {
       const m = db.log.filter(r => r.tgl === hari && r.jenis === 'Masuk')[0] || null;
       const p = m ? db.log.filter(r => r.tgl === hari && r.jenis === 'Pulang')[0] || null : null;
-      return { tanggal: hari, masuk: m, pulang: p };
+      const lm = db.log.filter(r => r.jenis === 'Mulai Lembur').slice(-1)[0] || null;
+      const ls = lm ? db.log.filter(r => r.jenis === 'Selesai Lembur' && r.ts > lm.ts)[0] || null : null;
+      const lembur = lm && (!ls || lm.tgl === hari) ? { mulai: lm, selesai: ls, tugas: lm.catatan || '' } : null;
+      return { tanggal: hari, masuk: m, pulang: p, lembur: lembur };
     };
     const ok = o => Object.assign({ ok: true, now: Date.now() }, o);
     const fail = (e, lo) => ({ ok: false, error: e, logout: !!lo, now: Date.now() });
@@ -1378,6 +1410,21 @@
       { judul: 'Rekening gaji', isi: [['Bank', 'BCA'], ['No. rekening', '••••••2921'], ['Atas nama', 'Karyawan Demo']] }] });
     if (b.action === 'absen') {
       const st = status(), now = new Date();
+      const jalan = st.lembur && !st.lembur.selesai;
+      if (b.jenis === 'Mulai Lembur' || b.jenis === 'Selesai Lembur') {
+        if (b.jenis === 'Mulai Lembur' && jalan) return fail('Lembur Anda sudah berjalan sejak jam ' + st.lembur.mulai.jam + '.');
+        if (b.jenis === 'Mulai Lembur' && st.masuk && !st.pulang) return fail('Absen pulang dulu, baru mulai lembur.');
+        if (b.jenis === 'Selesai Lembur' && !jalan) return fail('Anda belum absen mulai lembur.');
+        db.log.push({ tgl: hari, jenis: b.jenis, jam: jamStr(now), ts: now.getTime(), shift: 'Lembur', selisih: 0, status: 'Di lokasi', catatan: b.catatan || '' });
+        simpan();
+        let cat = '';
+        if (b.jenis === 'Selesai Lembur') {
+          const menit = Math.floor((now.getTime() - st.lembur.mulai.ts) / 60000), bul = Math.floor(menit / 30) * 30;
+          cat = bul >= 30 ? 'Lembur ' + teksMenit(bul) + ' tercatat.' : 'Sesi lembur ' + teksMenit(Math.max(menit, 1)) + ' selesai, belum ada tambahan jam lembur.';
+        }
+        return ok({ pesan: 'Absen ' + b.jenis.toLowerCase() + ' tercatat jam ' + jamStr(now) + '.', catatan: cat, hariIni: status() });
+      }
+      if (jalan) return fail('Lembur Anda masih berjalan sejak jam ' + st.lembur.mulai.jam + '. Absen selesai lembur dulu.');
       if (b.jenis === 'Masuk' && st.masuk) return fail('Anda sudah absen masuk hari ini jam ' + st.masuk.jam + '.');
       if (b.jenis === 'Pulang' && !st.masuk) return fail('Anda belum absen masuk.');
       if (b.jenis === 'Pulang' && st.pulang) return fail('Anda sudah absen pulang.');
@@ -1394,8 +1441,11 @@
     }
     if (b.action === 'riwayat') {
       const per = {};
+      let lb = null;
       db.log.forEach(r => {
         const d = per[r.tgl] = per[r.tgl] || { tanggal: r.tgl, masuk: '', pulang: '', telat: 0, cepat: 0, luar: false, shift: '' };
+        if (r.jenis === 'Mulai Lembur') { lb = r; return; }
+        if (r.jenis === 'Selesai Lembur') { if (lb) (per[lb.tgl].lembur = per[lb.tgl].lembur || []).push(lb.jam + '–' + r.jam); lb = null; return; }
         if (r.jenis === 'Masuk') { d.masuk = r.jam; d.telat = r.selisih; d.shift = r.shift; } else { d.pulang = r.jam; d.cepat = r.selisih; }
         if (r.status === 'Di luar lokasi') d.luar = true;
       });
