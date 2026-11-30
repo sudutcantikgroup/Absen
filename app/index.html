@@ -282,6 +282,56 @@
   .bio dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .ico.pin { background: #EFE9F1; color: var(--plum); }
 
+  /* ---------- slip gaji ---------- */
+  .slip-btn { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; background: var(--card);
+    border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+  .slip-btn:active { transform: scale(.99); }
+  .slip-btn .ico { background: var(--mint-bg); color: var(--mint); }
+  .slip-btn b { display: block; font-size: 16.5px; }
+  .slip-btn small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 1px; }
+  .slip-btn .chev { margin-left: auto; color: var(--muted); font-size: 22px; line-height: 1; }
+  .slip-btn > span:not(.ico) { min-width: 0; }
+  .sheet.full { min-height: 94vh; }
+  .slip-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .slip-top h2 { margin: 4px 0 6px; }
+  .x-btn { background: #EFE9F1; border: 0; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; line-height: 1; flex: none; }
+  .pin-lock { display: grid; gap: 14px; margin-top: 8px; }
+  .pin-lock .ico { width: 56px; height: 56px; border-radius: 18px; background: #EFE9F1; color: var(--plum); margin: 4px auto 0; }
+  .pin-lock .ico svg { width: 28px; height: 28px; }
+  .pin-lock p { text-align: center; }
+  .pin-lock input { text-align: center; font-size: 24px; letter-spacing: .35em; font-weight: 700; }
+  .bulan-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin: 4px -20px 6px; padding-left: 20px; padding-right: 20px; scrollbar-width: none; }
+  .bulan-row::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 14px; font-weight: 700; font-size: 14px; }
+  .chip[aria-pressed=true] { background: var(--plum); border-color: var(--plum); color: #fff; }
+  .chip.nanti { color: var(--muted); font-weight: 600; border-style: dashed; }
+  .slip { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; margin-top: 10px; }
+  .slip-head { background: var(--plum); color: #fff; padding: 18px 18px 16px; }
+  .slip-head .per { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; opacity: .75; text-transform: uppercase; }
+  .slip-head .nm { font-size: 18px; font-weight: 800; margin-top: 6px; }
+  .slip-head .ps { font-size: 13.5px; opacity: .8; }
+  .slip-head .thp { margin-top: 14px; font-size: 13px; opacity: .8; font-weight: 600; }
+  .slip-head .thp b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; opacity: 1; color: #fff; line-height: 1.15; }
+  .slip-sec { padding: 14px 18px; border-top: 1px solid var(--line); }
+  .slip-sec:first-of-type { border-top: 0; }
+  .slip-sec h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--berry); }
+  .slip-sec h4 small { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 500; }
+  .hadir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .hadir div { background: #F6F4F8; border-radius: 12px; padding: 8px 6px; text-align: center; }
+  .hadir b { display: block; font-size: 18px; font-weight: 800; line-height: 1.15; }
+  .hadir span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .baris { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14.5px; }
+  .baris span:last-child { font-weight: 600; text-align: right; }
+  .baris.nol span:last-child { color: #C9BFCD; }
+  .baris.total { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 8px; font-weight: 800; }
+  .baris.total span:last-child { font-weight: 800; }
+  .slip-foot { padding: 12px 18px 16px; background: #FAF8FB; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .slip-foot b { color: var(--ink); }
+  .slip-gabung { margin-top: 12px; background: var(--mint-bg); color: var(--mint); border-radius: 16px; padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .slip-gabung b { font-size: 20px; white-space: nowrap; }
+  .slip-gabung span { padding-right: 10px; }
+
   .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: r .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
   @keyframes r { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .spin { animation-duration: 2s; } }
@@ -375,6 +425,11 @@
         <div class="avatar" id="avatar2"></div>
         <div><p class="nm" id="akNama"></p><p class="meta" id="akMeta"></p></div>
       </div>
+      <button type="button" class="slip-btn" id="slipBtn">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+        <span><b>Slip gaji</b><small id="slipBtnSub">Lihat slip gaji per bulan</small></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
       <div id="bioWrap" class="stack"></div>
       <div class="install-slot"></div>
       <form class="card stack" id="pinForm">
@@ -463,6 +518,29 @@
   </div>
 </div>
 
+<!-- SHEET SLIP GAJI -->
+<div class="sheet-wrap hidden" id="slipWrap">
+  <div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="slTitle">
+    <div class="grab"></div>
+    <div class="slip-top"><h2 id="slTitle">Slip gaji</h2><button class="x-btn" type="button" id="slTutup" aria-label="Tutup">×</button></div>
+    <form class="pin-lock" id="slPinForm" autocomplete="off">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <p class="hint">Slip gaji bersifat rahasia. Masukkan ulang PIN absen Anda untuk membukanya.</p>
+      <label class="field" style="text-align:center">PIN absen
+        <input id="slPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required>
+      </label>
+      <div id="slMsg" class="msg err hidden" role="alert"></div>
+      <button class="btn" type="submit" id="slBuka">Buka slip gaji</button>
+      <div id="slNanti" class="stack"></div>
+    </form>
+    <div id="slIsi" class="hidden">
+      <div class="bulan-row" id="slBulan" role="group" aria-label="Pilih bulan"></div>
+      <div id="slSlip"></div>
+      <p class="hint" style="text-align:center;margin-top:14px">Slip ditutup otomatis bila aplikasi ditinggalkan. Ada yang tidak sesuai? Hubungi HRD.</p>
+    </div>
+  </div>
+</div>
+
 <!-- SHEET UBAH BIODATA -->
 <div class="sheet-wrap hidden" id="bioEditWrap">
   <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="beTitle" id="bioEditForm" novalidate>
@@ -524,7 +602,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.3.0';
+  const VERSI = '3.4.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -581,7 +659,7 @@
 
   function keluar() {
     token = ''; localStorage.removeItem('absen_token');
-    stopGps();
+    stopGps(); tutupSlip(); slipDaftarCache = [];
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
   }
   $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(); });
@@ -900,7 +978,7 @@
     window.scrollTo(0, 0);
     if (t === 'riwayat') muatRiwayat();
     if (t === 'pengajuan') muatPengajuan();
-    if (t === 'akun') muatBiodata();
+    if (t === 'akun') { muatBiodata(); muatSlipDaftar(); }
     if (t === 'absen' && token) muatStatus();
   }
 
@@ -960,6 +1038,97 @@
       const eb = $('bioEditBtn');
       if (eb) eb.addEventListener('click', bukaBioEdit);
     } catch (err) { w.innerHTML = '<div class="card"><p class="hint">' + esc(err.message) + '</p></div>'; }
+  }
+
+  // ================= SLIP GAJI =================
+  // Isi slip hanya disimpan di memori selama layar slip terbuka (tidak disimpan di HP).
+  let slipData = null, slipPilih = '', slipTimer = null, slipDaftarCache = [];
+  async function muatSlipDaftar() {
+    try {
+      const r = await api('slipDaftar');
+      slipDaftarCache = r.slip || [];
+      const ada = slipDaftarCache.filter(x => x.tersedia);
+      const nanti = slipDaftarCache.filter(x => !x.tersedia);
+      $('slipBtnSub').textContent = ada.length ? 'Terbaru: ' + ada[0].bulan + (nanti.length && nanti[0].kunci > ada[0].kunci ? ' · ' + nanti[0].bulan + ' tersedia ' + nanti[0].mulai : '')
+        : nanti.length ? nanti[0].bulan + ' tersedia mulai ' + nanti[0].mulai : 'Belum ada slip gaji';
+    } catch (err) { $('slipBtnSub').textContent = 'Lihat slip gaji per bulan'; }
+  }
+  function bukaSlip() {
+    slipData = null;
+    $('slPin').value = ''; $('slMsg').classList.add('hidden');
+    $('slPinForm').classList.remove('hidden'); $('slIsi').classList.add('hidden');
+    $('slTitle').textContent = 'Slip gaji';
+    $('slNanti').innerHTML = slipDaftarCache.filter(x => !x.tersedia || x.revisiMulai).map(x =>
+      '<div class="msg info" style="font-size:14px">' + (x.tersedia
+        ? 'Slip revisi ' + esc(x.bulan) + ' tersedia mulai ' + esc(x.revisiMulai) + '.'
+        : 'Slip ' + esc(x.bulan) + ' tersedia mulai ' + esc(x.mulai) + '.') + '</div>').join('');
+    $('slipWrap').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => $('slPin').focus(), 150);
+  }
+  function tutupSlip() {
+    slipData = null; slipPilih = ''; clearTimeout(slipTimer);
+    $('slSlip').innerHTML = ''; $('slBulan').innerHTML = ''; $('slPin').value = '';
+    $('slipWrap').classList.add('hidden'); document.body.style.overflow = '';
+  }
+  $('slipBtn').addEventListener('click', bukaSlip);
+  $('slTutup').addEventListener('click', tutupSlip);
+  $('slipWrap').addEventListener('click', e => { if (e.target === $('slipWrap')) tutupSlip(); });
+  $('slPinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('slBuka'), msg = $('slMsg');
+    msg.classList.add('hidden');
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Memeriksa…';
+    try {
+      const r = await api('slipLihat', { pin: $('slPin').value.trim() });
+      $('slPin').value = '';
+      slipData = r.slip || [];
+      if (!slipData.length) {
+        msg.textContent = slipDaftarCache.length ? 'Belum ada slip yang bisa dilihat. Lihat tanggal tersedia di bawah.' : 'Belum ada slip gaji untuk Anda.';
+        msg.className = 'msg info'; return;
+      }
+      slipPilih = slipData[0].kunci;
+      $('slPinForm').classList.add('hidden'); $('slIsi').classList.remove('hidden');
+      tampilSlip();
+      clearTimeout(slipTimer); slipTimer = setTimeout(tutupSlip, 5 * 60 * 1000);   // tutup otomatis 5 menit
+    } catch (err) { msg.textContent = err.message; msg.className = 'msg err'; }
+    finally { btn.disabled = false; btn.textContent = 'Buka slip gaji'; }
+  });
+  function angkaSlip(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
+  function rpSlip(n) { return n ? 'Rp ' + Math.round(n).toLocaleString('id-ID') : '–'; }
+  function tampilSlip() {
+    const nanti = slipDaftarCache.filter(x => !x.tersedia);
+    $('slBulan').innerHTML = slipData.map(s => '<button type="button" class="chip" data-k="' + esc(s.kunci) + '" aria-pressed="' + (s.kunci === slipPilih) + '">' +
+      esc(s.bulan) + '</button>').join('') +
+      nanti.map(x => '<span class="chip nanti">' + esc(x.bulan) + ' · ' + esc(x.mulai) + '</span>').join('');
+    $('slBulan').querySelectorAll('button.chip').forEach(b => b.addEventListener('click', () => { slipPilih = b.dataset.k; tampilSlip(); }));
+    const s = slipData.find(x => x.kunci === slipPilih) || slipData[0];
+    $('slTitle').textContent = 'Slip gaji ' + s.bulan;
+    const baris = (list, wajib) => list.map(x => '<div class="baris' + (x[1] ? '' : ' nol') + '"><span>' + esc(x[0]) + '</span><span class="num">' + (wajib ? angkaSlip(x[1]) : rpSlip(x[1])) + '</span></div>').join('');
+    const satu = (d, i) => {
+      const h = d.kehadiran.reduce((o, x) => (o[x[0]] = x[1], o), {});
+      const lemburJam = h['Jam lembur diuangkan'];
+      return '<article class="slip" aria-label="Slip gaji ' + esc(s.bulan) + ' ' + esc(d.management) + '">' +
+        '<div class="slip-head"><div class="per">Slip gaji · ' + esc(s.bulan) + (s.rincian.length > 1 ? ' · ' + esc(d.management) : '') + '</div>' +
+        '<div class="nm">' + esc(d.nama) + '</div><div class="ps">' + esc([d.posisi, d.management].filter(Boolean).join(' · ')) + '</div>' +
+        '<div class="thp">Gaji bersih (take home pay)<b class="num">' + rpSlip(d.bersih) + '</b></div></div>' +
+        '<div class="slip-sec"><h4>Kehadiran</h4><div class="hadir">' +
+          [['Hari masuk', 'Masuk'], ['Setengah hari', '½ hari'], ['Libur (LK)', 'Libur'], ['Sakit', 'Sakit'], ['Ijin', 'Ijin'], ['Alpha', 'Alpha']]
+            .map(x => '<div><b class="num">' + angkaSlip(h[x[0]]) + '</b><span>' + x[1] + '</span></div>').join('') + '</div>' +
+          (lemburJam ? '<div class="baris" style="margin-top:6px"><span>Jam lembur diuangkan</span><span class="num">' + angkaSlip(lemburJam) + ' jam</span></div>' : '') + '</div>' +
+        '<div class="slip-sec"><h4>Pendapatan</h4>' + baris(d.pendapatan) +
+          '<div class="baris total"><span>Total pendapatan</span><span class="num">' + rpSlip(d.totalPendapatan) + '</span></div></div>' +
+        '<div class="slip-sec"><h4>Potongan</h4>' + baris(d.potongan) +
+          '<div class="baris total"><span>Total potongan</span><span class="num">' + rpSlip(d.totalPotongan) + '</span></div></div>' +
+        '<div class="slip-sec"><h4>Ditanggung perusahaan <small>· tidak mengurangi gaji</small></h4>' + baris(d.ditanggung) + '</div>' +
+        '<div class="slip-foot">' + (d.bank || d.rekening ? 'Ditransfer ke <b>' + esc([d.bank, d.rekening].filter(Boolean).join(' ')) + '</b>' + (d.atasNama ? ' a.n. ' + esc(d.atasNama) : '') + '<br>' : '') +
+          'Disetujui ' + esc(s.disetujui) + (s.versi && s.versi !== 'Awal' ? ' · <b>' + esc(s.versi) + '</b>' : '') + '</div>' +
+        '</article>';
+    };
+    const total = s.rincian.reduce((t, d) => t + (Number(d.bersih) || 0), 0);
+    $('slSlip').innerHTML = (s.revisiMulai ? '<div class="msg info" style="font-size:14px">Slip ini sedang direvisi. Versi revisi tersedia mulai ' + esc(s.revisiMulai) + '.</div>' : '') +
+      s.rincian.map(satu).join('') +
+      (s.rincian.length > 1 ? '<div class="slip-gabung"><span>Total gaji bersih ' + esc(s.bulan) + '</span><b class="num">' + rpSlip(total) + '</b></div>' : '');
   }
 
   // ---------- ubah biodata ----------
@@ -1406,7 +1575,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && token && !$('v-absen').classList.contains('hidden')) { muatStatus(); startGps(); }
-    if (document.visibilityState === 'hidden') stopGps();
+    if (document.visibilityState === 'hidden') { stopGps(); if (!$('slipWrap').classList.contains('hidden')) tutupSlip(); }
   });
 
   // ================= MODE DEMO =================
@@ -1522,6 +1691,27 @@
         mulai: hari, selesai: hari, hari: '', nominal: '', ket: teks.join('\n') + (b.alasan ? '\nAlasan: ' + b.alasan : ''), status: 'Menunggu', catatan: '', diajukan: Date.now(), lampiran: '' });
       simpan();
       return ok({ pesan: 'Perubahan biodata terkirim. Data baru berlaku setelah disetujui HRD.', menunggu: true });
+    }
+    // ---- slip gaji (demo) ----
+    const slipDemo = (bln, gp, alpha) => {
+      const pend = [['Gaji pokok', gp], ['Tunjangan jabatan', 300000], ['Gaji ibu', 350000], ['Bonus kinerja', 750000], ['Bonus kehadiran', alpha ? 0 : 50000], ['Komisi', 0], ['Lemburan', 0]];
+      const tp = pend.reduce((t, x) => t + x[1], 0), pa = alpha ? Math.round(gp / 26) : 0;
+      return { nama: user.nama, posisi: 'Staff', management: user.management, idk: 'DEMO',
+        kehadiran: [['Hari masuk', 25 - alpha], ['Setengah hari', 0], ['Libur (LK)', 5], ['Sakit', 0], ['Ijin', 0], ['Alpha', alpha], ['Jam lembur diuangkan', 0]],
+        pendapatan: pend, potongan: [['Potongan absensi', pa], ['Tagihan perusahaan', 0]], ditanggung: [['BPJSTK & BPJSKes', 260554]],
+        totalPendapatan: tp, totalPotongan: pa, bersih: tp - pa, bank: 'BCA', rekening: '•••• 2921', atasNama: user.nama };
+    };
+    if (b.action === 'slipDaftar') return ok({ hari: 5, slip: [
+      { kunci: '2026-12', bulan: 'Desember 2026', tersedia: false, mulai: '5 Jan 2027', revisiMulai: '' },
+      { kunci: '2026-11', bulan: 'November 2026', tersedia: true, mulai: '', revisiMulai: '' },
+      { kunci: '2026-10', bulan: 'Oktober 2026', tersedia: true, mulai: '', revisiMulai: '' }] });
+    if (b.action === 'slipLihat') {
+      if (!b.pin) return fail('Masukkan PIN absen Anda.');
+      if (b.pin !== db.pin) return fail('PIN salah. Mode demo: PIN ' + db.pin);
+      return ok({ slip: [
+        { kunci: '2026-11', bulan: 'November 2026', versi: 'Awal', disetujui: '30 Nov 2026', terbit: '5 Des 2026', revisiMulai: '', rincian: [slipDemo('November 2026', 2100000, 1)] },
+        { kunci: '2026-10', bulan: 'Oktober 2026', versi: 'Revisi ke-1', disetujui: '3 Nov 2026', terbit: '8 Nov 2026', revisiMulai: '', rincian: [slipDemo('Oktober 2026', 2100000, 0), Object.assign(slipDemo('Oktober 2026', 500000, 0), { management: 'Karir Bag' })] },
+      ] });
     }
     if (b.action === 'biodata') return ok({ pinMenunggu: pgData().pinMenunggu, ubah: DEMO_UBAH,
       bioMenunggu: db.pgj.some(x => x.idk === 'DEMO' && x.jenis === 'Ubah Biodata' && x.status === 'Menunggu'), biodata: [
