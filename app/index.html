@@ -137,6 +137,14 @@
   .punch .lembur-info { background: #F3E6EE; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; font-size: 15px; }
   .punch .lembur-info b { font-size: 19px; }
   .punch .lembur-info .tugas { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .punch .ist-info { background: var(--amber-bg); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; font-size: 15px; }
+  .punch .ist-info b { font-size: 19px; }
+  .punch .ist-info small { display: block; color: var(--amber); font-weight: 600; margin-top: 4px; font-size: 14px; }
+  .punch .ist-info small.lewat { color: var(--red); }
+  .punch .ist-line { text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+  .punch .ist-line.lewat { color: var(--red); }
+  .punch .btn.ist { background: var(--amber); margin-bottom: 10px; }
+  .tag.ist { background: var(--amber-bg); color: var(--amber); }
   .punch .lembur-selesai { text-align: center; font-size: 14px; font-weight: 600; color: var(--berry); margin-bottom: 10px; }
   .punch .hint { text-align: center; margin-top: 8px; font-size: 13.5px; }
   .tag.lembur { background: #F3E6EE; color: var(--berry); }
@@ -602,7 +610,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.4.0';
+  const VERSI = '3.5.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -719,11 +727,13 @@
     const w = wajibPulang();
     const nj = $('noteJam');
     nj.classList.add('hidden');
+    const li = lebihIstirahat();
     if (m && !p && w) {
-      $('tPulangS').className = 's' + (m.selisih ? ' warn' : '');
+      $('tPulangS').className = 's' + (m.selisih || li ? ' warn' : '');
       $('tPulangS').textContent = 'Jadwal ' + w.teks;
-      if (m.selisih) {
-        nj.textContent = 'Anda terlambat ' + teksMenit(m.selisih) + ', jadi jam pulang hari ini ' + w.teks +
+      if (m.selisih || li) {
+        const sebab = [m.selisih ? 'terlambat ' + teksMenit(m.selisih) : '', li ? 'istirahat lebih ' + teksMenit(li) : ''].filter(Boolean).join(' dan ');
+        nj.textContent = 'Anda ' + sebab + ', jadi jam pulang hari ini ' + w.teks +
           '. Kalau pulang lebih awal, kekurangannya dipotong dari saldo lembur' + teksSaldoLembur() + '.';
         nj.classList.remove('hidden');
       }
@@ -742,7 +752,23 @@
       if (L && L.selesai) html += '<div class="lembur-selesai">Lembur hari ini ' + esc(L.mulai.jam) + '–' + esc(L.selesai.jam) + '</div>';
       if (!m) html += '<button class="btn" data-j="Masuk">Absen masuk</button>' +
         '<button class="btn link" data-j="Mulai Lembur">Lembur di hari libur? Absen mulai lembur</button>';
-      else if (!p) html += '<button class="btn out" data-j="Pulang">Absen pulang</button>';
+      else if (!p) {
+        const jatah = Number(state.aturan.istirahat) || 0, I = h.istirahat;
+        if (jatah && I && !I.selesai) {
+          const batas = jamTambah(I.mulai.jam, jatah);
+          const lewat = Math.floor((Date.now() + offset - I.mulai.ts) / 60000) - jatah;
+          html += '<div class="ist-info">Istirahat sejak <b class="num">' + esc(I.mulai.jam) + '</b>' +
+            '<small class="' + (lewat > 0 ? 'lewat' : '') + '">' + (lewat > 0 ? 'Sudah lewat ' + teksMenit(lewat) + ' dari jatah ' + jatah + ' menit' : 'Jatah ' + jatah + ' menit, selesai paling lambat ' + batas) + '</small></div>' +
+            '<button class="btn ist" data-j="Selesai Istirahat">Absen selesai istirahat</button>';
+        } else {
+          if (jatah && I && I.selesai) {
+            const lb = Number(I.selesai.selisih) || 0;
+            html += '<div class="ist-line' + (lb ? ' lewat' : '') + '">Istirahat ' + esc(I.mulai.jam) + '–' + esc(I.selesai.jam) + (lb ? ' · lebih ' + teksMenit(lb) : '') + '</div>';
+          }
+          if (jatah && !I) html += '<button class="btn ist" data-j="Mulai Istirahat">Absen mulai istirahat</button>';
+          html += '<button class="btn out" data-j="Pulang">Absen pulang</button>';
+        }
+      }
       else html += '<div class="done">Absen hari ini sudah lengkap.</div>' +
         '<button class="btn lembur" data-j="Mulai Lembur">Absen mulai lembur</button>' +
         '<p class="hint">Untuk tugas tambahan di luar jam kerja.</p>';
@@ -759,12 +785,20 @@
     const sh = state.shift.filter(x => x.nama === m.shift)[0];
     if (!sh) return null;
     const [ph, pm] = sh.pulang.split(':').map(Number), [mh, mm] = sh.masuk.split(':').map(Number);
-    let menit = ph * 60 + pm + (Number(m.selisih) || 0);
+    let menit = ph * 60 + pm + (Number(m.selisih) || 0) + lebihIstirahat();
     if (ph * 60 + pm <= mh * 60 + mm) menit += 1440;          // shift lewat tengah malam
     const tglMasuk = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(m.ts));
     const ts = new Date(tglMasuk + 'T00:00:00+07:00').getTime() + menit * 60000;
     const j = Math.floor(menit / 60) % 24, n = menit % 60;
     return { ts: ts, teks: ('0' + j).slice(-2) + ':' + ('0' + n).slice(-2) };
+  }
+  function lebihIstirahat() {
+    const I = (state.hariIni || {}).istirahat;
+    return I && I.selesai ? Number(I.selesai.selisih) || 0 : 0;
+  }
+  function jamTambah(hhmm, menit) {
+    const p = hhmm.split(':').map(Number), t = (p[0] * 60 + p[1] + menit) % 1440;
+    return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2);
   }
   function setT(idV, idS, r, s) {
     const v = $(idV), t = $(idS);
@@ -853,6 +887,16 @@
       sel.value = state.shift.slice().sort((a, b) => jarak(a) - jarak(b))[0].nama;
     }
     $('shiftField').classList.toggle('hidden', jenis !== 'Masuk' || !state.shift.length);
+    const jatahIst = Number(state.aturan.istirahat) || 0, Ist = (state.hariIni || {}).istirahat;
+    if (jenis === 'Mulai Istirahat') {
+      $('sheetMsg').className = 'msg info';
+      $('sheetMsg').textContent = 'Jatah istirahat ' + jatahIst + ' menit. Lebih dari itu, jam pulang Anda mundur sebesar kelebihannya.';
+    }
+    if (jenis === 'Selesai Istirahat' && Ist && Ist.mulai) {
+      const durasi = Math.max(0, Math.floor((Date.now() + offset - Ist.mulai.ts) / 60000)), lewat = durasi - jatahIst;
+      $('sheetMsg').className = lewat > 0 ? 'msg warn' : 'msg info';
+      $('sheetMsg').textContent = 'Istirahat Anda ' + teksMenit(durasi) + '.' + (lewat > 0 ? ' Lebih ' + teksMenit(lewat) + ' dari jatah ' + jatahIst + ' menit, jadi jam pulang mundur ' + teksMenit(lewat) + '.' : '');
+    }
     const w = jenis === 'Pulang' ? wajibPulang() : null;
     const kurang = w ? Math.ceil((w.ts - (Date.now() + offset)) / 60000) : 0;
     if (kurang > 0) {
@@ -996,7 +1040,9 @@
         if (d.cepat) tags.push('<span class="tag warn">Pulang lebih awal ' + d.cepat + ' menit</span>');
         if (d.masuk && !d.pulang) tags.push('<span class="tag bad">Belum absen pulang</span>');
         if (d.luar) tags.push('<span class="tag bad">Di luar lokasi</span>');
-        if (d.masuk && d.pulang && !d.telat && !d.cepat && !d.luar) tags.push('<span class="tag good">Lengkap</span>');
+        if (d.masuk && d.pulang && !d.telat && !d.cepat && !d.luar && !d.istLebih) tags.push('<span class="tag good">Lengkap</span>');
+        if (d.istirahat) tags.push('<span class="tag ist">Istirahat ' + esc(d.istirahat) + '</span>');
+        if (d.istLebih) tags.push('<span class="tag warn">Lebih istirahat ' + d.istLebih + ' menit</span>');
         (d.lembur || []).forEach(x => tags.push('<span class="tag lembur">Lembur ' + esc(x) + '</span>'));
         return '<li><div class="day num">' + fmt(t, { day: 'numeric' }) + '<small>' + esc(fmt(t, { weekday: 'short' }) + ', ' + fmt(t, { month: 'short' })) + '</small></div>' +
           '<div><div class="times num">' + esc(d.masuk || '--:--') + ' <span>sampai</span> ' + esc(d.pulang || '--:--') + '</div>' +
@@ -1277,11 +1323,11 @@
     setBadge(ant.length);
   }
 
-  function teksTelat(tl) {
+  function teksTelat(tl, judul) {
     if (!tl) return '';
-    const baris = (judul, x) => '<div class="telat-row"><span>' + judul + ' <small>(' + esc(x.bulan) + ')</small></span><b class="num">' +
+    const baris = (j, x) => '<div class="telat-row"><span>' + j + ' <small>(' + esc(x.bulan) + ')</small></span><b class="num">' +
       (x.kali ? x.kali + ' kali · ' + teksMenit(x.menit) : 'Tidak pernah') + '</b></div>';
-    return '<div class="telat-box"><div class="telat-judul">Terlambat</div>' + baris('Bulan ini', tl.ini) + (tl.lalu ? baris('Bulan lalu', tl.lalu) : '') + '</div>';
+    return '<div class="telat-box"><div class="telat-judul">' + (judul || 'Terlambat') + '</div>' + baris('Bulan ini', tl.ini) + (tl.lalu ? baris('Bulan lalu', tl.lalu) : '') + '</div>';
   }
 
   function tampilRekap(rk, lembur) {
@@ -1291,7 +1337,7 @@
     el.innerHTML = '<h3>Rekap tahun ' + esc(rk.tahun) + '</h3>' +
       '<div class="rekap-grid num"><div><b>' + t.sakit + '</b><span>Sakit</span></div><div><b>' + t.ijin + '</b><span>Ijin</span></div>' +
       '<div><b>' + t.setengah + '</b><span>½ hari</span></div><div><b>' + t.cuti + '</b><span>Cuti</span></div></div>' +
-      teksTelat(rk.telat) +
+      teksTelat(rk.telat) + teksTelat(rk.istirahat, 'Istirahat lewat jatah') +
       (rk.bulan.length ? '<details class="rekap-bln"><summary>Lihat per bulan</summary><table class="tbl num"><thead><tr><th>Bulan</th><th>Sakit</th><th>Ijin</th><th>½ hari</th><th>Cuti</th><th>Telat</th></tr></thead><tbody>' +
         rk.bulan.slice().reverse().map(b => '<tr><td>' + esc(b.bulan) + '</td>' + sel(b.sakit) + sel(b.ijin) + sel(b.setengah) + sel(b.cuti) +
           (b.telat == null ? '<td class="nol">–</td>' : sel(b.telat)) + '</tr>').join('') +
@@ -1610,7 +1656,9 @@
       const lm = db.log.filter(r => r.jenis === 'Mulai Lembur').slice(-1)[0] || null;
       const ls = lm ? db.log.filter(r => r.jenis === 'Selesai Lembur' && r.ts > lm.ts)[0] || null : null;
       const lembur = lm && (!ls || lm.tgl === hari) ? { mulai: lm, selesai: ls, tugas: lm.catatan || '' } : null;
-      return { tanggal: hari, masuk: m, pulang: p, lembur: lembur };
+      const im = m ? db.log.filter(r => r.tgl === hari && r.jenis === 'Mulai Istirahat')[0] || null : null;
+      const is = im ? db.log.filter(r => r.tgl === hari && r.jenis === 'Selesai Istirahat')[0] || null : null;
+      return { tanggal: hari, masuk: m, pulang: p, lembur: lembur, istirahat: im ? { mulai: im, selesai: is } : null };
     };
     const ok = o => Object.assign({ ok: true, now: Date.now() }, o);
     const fail = (e, lo) => ({ ok: false, error: e, logout: !!lo, now: Date.now() });
@@ -1643,7 +1691,7 @@
           lembur: 1.75 },
         rekap: { tahun: hari.slice(0, 4), total: { sakit: 4, ijin: 2, setengah: 1, cuti: 3 }, bulan: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
           .slice(0, Number(hari.slice(5, 7))).map((b, i) => ({ bulan: b, sakit: [1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0][i], ijin: [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0][i], setengah: i === 10 ? 1 : 0, cuti: i === 5 ? 3 : 0, telat: i === 10 ? 3 : null, telatMenit: i === 10 ? 41 : null })),
-          telat: { ini: { bulan: 'November', kali: 3, menit: 41 }, lalu: null } },
+          telat: { ini: { bulan: 'November', kali: 3, menit: 41 }, lalu: null }, istirahat: { ini: { bulan: 'November', kali: 2, menit: 35 }, lalu: null } },
         antrian: db.pgj.filter(x => x.status === 'Menunggu').sort((p, q) => p.diajukan - q.diajukan),
       };
     };
@@ -1681,7 +1729,7 @@
       simpan();
       return ok(Object.assign(pgData(), { pesan: b.action === 'batalkan' ? 'Pengajuan dibatalkan.' : 'Pengajuan ' + x.status.toLowerCase() + '.' }));
     }
-    if (b.action === 'status') return ok({ user: user, hariIni: status(), lokasi: db.lokasi || lokasi, shift: shift, aturan: { wajibFoto: true, tolakDiLuar: false, toleransi: 0 }, pengajuan: pgRingkas(), lembur: { saldo: 1.75 } });
+    if (b.action === 'status') return ok({ user: user, hariIni: status(), lokasi: db.lokasi || lokasi, shift: shift, aturan: { wajibFoto: true, tolakDiLuar: false, toleransi: 0, istirahat: 60 }, pengajuan: pgRingkas(), lembur: { saldo: 1.75 } });
     if (b.action === 'ubahBiodata') {
       if (db.pgj.some(x => x.idk === 'DEMO' && x.jenis === 'Ubah Biodata' && x.status === 'Menunggu')) return fail('Perubahan biodata Anda sebelumnya masih menunggu persetujuan HRD. Batalkan dulu di menu Pengajuan bila ingin mengubah lagi.');
       const lab = {}; DEMO_UBAH.forEach(f => { lab[f.kunci] = f; });
@@ -1737,6 +1785,19 @@
         return ok({ pesan: 'Absen ' + b.jenis.toLowerCase() + ' tercatat jam ' + jamStr(now) + '.', catatan: cat, hariIni: status() });
       }
       if (jalan) return fail('Lembur Anda masih berjalan sejak jam ' + st.lembur.mulai.jam + '. Absen selesai lembur dulu.');
+      if (b.jenis === 'Mulai Istirahat' || b.jenis === 'Selesai Istirahat') {
+        const I = st.istirahat;
+        if (!st.masuk) return fail('Absen masuk dulu sebelum istirahat.');
+        if (st.pulang) return fail('Anda sudah absen pulang.');
+        if (b.jenis === 'Mulai Istirahat' && I) return fail(I.selesai ? 'Anda sudah istirahat hari ini.' : 'Istirahat Anda sudah berjalan sejak jam ' + I.mulai.jam + '.');
+        if (b.jenis === 'Selesai Istirahat' && (!I || I.selesai)) return fail('Anda belum absen mulai istirahat.');
+        const durasi = b.jenis === 'Selesai Istirahat' ? Math.floor((now.getTime() - I.mulai.ts) / 60000) : 0, lebih = Math.max(0, durasi - 60);
+        db.log.push({ tgl: hari, jenis: b.jenis, jam: jamStr(now), ts: now.getTime(), shift: st.masuk.shift, selisih: lebih, status: 'Di lokasi' });
+        simpan();
+        return ok({ pesan: 'Absen ' + b.jenis.toLowerCase() + ' tercatat jam ' + jamStr(now) + '.',
+          catatan: b.jenis === 'Selesai Istirahat' ? 'Istirahat ' + teksMenit(durasi) + (lebih ? ', lebih ' + teksMenit(lebih) + ' dari jatah 60 menit. Jam wajib pulang mundur ' + teksMenit(lebih) + '.' : '.') : '', hariIni: status() });
+      }
+      if (b.jenis === 'Pulang' && st.istirahat && !st.istirahat.selesai) return fail('Istirahat Anda masih berjalan sejak jam ' + st.istirahat.mulai.jam + '. Absen selesai istirahat dulu.');
       if (b.jenis === 'Masuk' && st.masuk) return fail('Anda sudah absen masuk hari ini jam ' + st.masuk.jam + '.');
       if (b.jenis === 'Pulang' && !st.masuk) return fail('Anda belum absen masuk.');
       if (b.jenis === 'Pulang' && st.pulang) return fail('Anda sudah absen pulang.');
@@ -1758,6 +1819,8 @@
         const d = per[r.tgl] = per[r.tgl] || { tanggal: r.tgl, masuk: '', pulang: '', telat: 0, cepat: 0, luar: false, shift: '' };
         if (r.jenis === 'Mulai Lembur') { lb = r; return; }
         if (r.jenis === 'Selesai Lembur') { if (lb) (per[lb.tgl].lembur = per[lb.tgl].lembur || []).push(lb.jam + '–' + r.jam); lb = null; return; }
+        if (r.jenis === 'Mulai Istirahat') { d.istirahat = r.jam + '–…'; return; }
+        if (r.jenis === 'Selesai Istirahat') { d.istirahat = d.istirahat.replace('…', r.jam); d.istLebih = r.selisih; return; }
         if (r.jenis === 'Masuk') { d.masuk = r.jam; d.telat = r.selisih; d.shift = r.shift; } else { d.pulang = r.jam; d.cepat = r.selisih; }
         if (r.status === 'Di luar lokasi') d.luar = true;
       });
