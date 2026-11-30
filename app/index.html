@@ -82,11 +82,11 @@
   .view { max-width: 560px; margin: 0 auto; }
   nav.tabs {
     position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
-    display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px calc(6px + var(--safe-bottom)); z-index: 5;
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + var(--safe-bottom)); z-index: 5;
   }
   nav.tabs button {
     background: none; border: 0; padding: 8px 0 6px; display: grid; justify-items: center; gap: 2px;
-    font-size: 12.5px; font-weight: 600; color: var(--muted); border-radius: 12px;
+    font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 12px;
   }
   nav.tabs button svg { width: 24px; height: 24px; }
   nav.tabs button[aria-current="page"] { color: var(--berry); }
@@ -365,6 +365,84 @@
   .cb-img { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
   .cb-pdf { width: 100%; height: 60vh; border: 1px solid var(--line); border-radius: 14px; }
 
+
+  /* ---------- tugas ---------- */
+  .tg-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+  .tg-card.hot { border-color: #F2C27B; box-shadow: inset 4px 0 0 var(--amber); }
+  .tg-card.late { border-color: #EFB2AD; box-shadow: inset 4px 0 0 var(--red); }
+  .tg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .tg-top b { font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+  .tg-top .tag { flex: none; }
+  .tg-who { font-size: 13.5px; color: var(--muted); margin-top: -4px; }
+  .bar { height: 8px; border-radius: 4px; background: #EFE9F1; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--berry); border-radius: 4px; }
+  .bar.ok span { background: var(--mint); }
+  .tg-prog { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .tg-prog .bar { flex: 1; }
+  .tg-last { font-size: 13.5px; background: #F6F4F8; border-radius: 12px; padding: 8px 10px; overflow-wrap: anywhere; }
+  .tg-last small { display: block; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .tag.hot { background: var(--red-bg); color: var(--red); }
+  .tg-banner { border-radius: 16px; padding: 12px 14px; font-size: 14.5px; font-weight: 600; }
+  .tg-banner.warn { background: var(--amber-bg); color: var(--amber); }
+  .tg-banner.bad { background: var(--red-bg); color: var(--red); }
+  .tg-banner.info { background: #EFE9F1; color: var(--ink); }
+  .tg-banner small { display: block; font-weight: 500; margin-top: 2px; }
+  .seg { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .seg::-webkit-scrollbar { display: none; }
+  .chip .n { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+  .pick { border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); max-height: 300px; overflow: auto; }
+  .pick-h { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 4px; font-size: 12.5px; font-weight: 700; color: var(--berry); text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; background: var(--card); }
+  .pick-h .link-btn { padding: 0; font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .pick-row { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-top: 1px solid #F0EBF2; cursor: pointer; }
+  .pick-row input { width: 20px; height: 20px; accent-color: var(--berry); flex: none; }
+  .pick-row b { display: block; font-size: 14.5px; font-weight: 600; }
+  .pick-row small { display: block; color: var(--muted); font-size: 12.5px; }
+  input[type=range] { width: 100%; accent-color: var(--berry); height: 28px; }
+  .meta { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; gap: 6px 12px; font-size: 14px; margin: 0; }
+  .meta dt { color: var(--muted); } .meta dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .tl li { position: relative; padding: 0 0 14px 22px; }
+  .tl li::before { content: ''; position: absolute; left: 5px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--berry); }
+  .tl li::after { content: ''; position: absolute; left: 9px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+  .tl li:last-child::after { display: none; }
+  .tl li.rev::before { background: var(--amber); } .tl li.ok::before { background: var(--mint); } .tl li.sys::before { background: #B9AEBE; }
+  .tl .h { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .tl .h b { color: var(--ink); }
+  .tl .isi { font-size: 14.5px; white-space: pre-line; overflow-wrap: anywhere; margin-top: 2px; }
+  .tl .tags { margin-top: 4px; }
+  .tl img, .tl embed { width: 100%; border-radius: 12px; border: 1px solid var(--line); margin-top: 6px; }
+  .tl embed { height: 50vh; }
+  .ico.tugas { background: #E6EEF8; color: #1F4E78; }
+
+  /* ---------- rapor ---------- */
+  .ico.rapor { background: #F6E3EE; color: var(--berry); }
+  .rp-grade { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .rp-grade b { width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,.16); display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+  .rp-grade span { font-size: 13.5px; opacity: .85; font-weight: 600; }
+  .rp-grade span strong { display: block; font-size: 22px; opacity: 1; font-weight: 800; }
+  .rp-skor { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rp-skor div { background: #F6F4F8; border-radius: 12px; padding: 10px 12px; }
+  .rp-skor b { display: block; font-size: 20px; font-weight: 800; line-height: 1.2; }
+  .rp-skor span { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .rp-aspek { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: 14.5px; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #E4DDE8; }
+  .dots i.on { background: var(--berry); }
+  .rp-bulan { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .rp-bulan div { background: #F6F4F8; border-radius: 10px; padding: 6px 2px; text-align: center; }
+  .rp-bulan b { display: block; font-size: 13.5px; font-weight: 800; }
+  .rp-bulan span { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .rp-bulan .nol b { color: #C9BFCD; }
+  .skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .skala button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 0; font-weight: 800; font-size: 16px; }
+  .skala button[aria-pressed=true] { background: var(--plum); border-color: var(--plum); color: #fff; }
+  .rp-row { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; width: 100%; text-align: left; }
+  .rp-row > span:first-child { flex: 1; min-width: 0; }
+  .rp-row b { display: block; font-size: 15px; }
+  .rp-row small { display: block; font-size: 13px; color: var(--muted); }
+  .rp-row .g { font-weight: 800; font-size: 18px; color: var(--plum); text-align: right; white-space: nowrap; }
+  .rp-row .g small { font-size: 11.5px; font-weight: 600; }
+
   .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: r .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
   @keyframes r { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .spin { animation-duration: 2s; } }
@@ -420,6 +498,19 @@
     <div class="punch" id="punch"></div>
   </div>
 
+  <!-- TUGAS -->
+  <div class="view hidden" id="v-tugas">
+    <h1 class="page-title">Tugas</h1>
+    <p class="page-sub" id="tgSub">Report setiap hari kerja sebelum jam pulang</p>
+    <div class="panel" style="padding-top:4px">
+      <div id="tgBanner" class="stack"></div>
+      <div class="seg" id="tgSeg" role="group" aria-label="Pilih daftar tugas"></div>
+      <button class="btn hidden" type="button" id="tgBeriBtn">+ Beri tugas</button>
+      <div id="tgList" class="stack"></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
   <!-- RIWAYAT -->
   <div class="view hidden" id="v-riwayat">
     <h1 class="page-title">Riwayat</h1>
@@ -464,6 +555,11 @@
         <span><b>Slip gaji</b><small id="slipBtnSub">Lihat slip gaji per bulan</small></span>
         <span class="chev" aria-hidden="true">›</span>
       </button>
+      <button type="button" class="slip-btn hidden" id="rapBtn">
+        <span class="ico rapor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-3.5 2 1-4-3-2.7 4-.3L12 6l1.5 4 4 .3-3 2.7 1 4z"/><circle cx="12" cy="12" r="10"/></svg></span>
+        <span><b>Rapor kinerja</b><small id="rapBtnSub">Skor KPI, nilai kompetensi, dan grade</small></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
       <div id="bioWrap" class="stack"></div>
       <div class="install-slot"></div>
       <form class="card stack" id="pinForm">
@@ -482,6 +578,8 @@
   <nav class="tabs" aria-label="Menu">
     <button data-tab="absen" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Absen</button>
+    <button data-tab="tugas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Tugas<span class="badge hidden" id="tgBadge"></span></button>
     <button data-tab="riwayat">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Riwayat</button>
     <button data-tab="pengajuan">
@@ -587,6 +685,17 @@
   </div>
 </div>
 
+<!-- SHEET UMUM (TUGAS & RAPOR) -->
+<div class="sheet-wrap hidden" id="lbWrap">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lbTitle" id="lbSheet">
+    <div class="grab"></div>
+    <div class="slip-top"><h2 id="lbTitle">Tugas</h2><button class="x-btn" type="button" id="lbTutup" aria-label="Tutup">×</button></div>
+    <div id="lbIsi" class="stack" style="margin-top:4px"></div>
+    <div id="lbMsg" class="msg err hidden" role="alert" style="margin-top:12px"></div>
+    <div id="lbTombol" class="stack" style="margin-top:12px"></div>
+  </div>
+</div>
+
 <!-- SHEET SLIP GAJI -->
 <div class="sheet-wrap hidden" id="slipWrap">
   <div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="slTitle">
@@ -671,7 +780,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.6.0';
+  const VERSI = '3.7.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -729,6 +838,7 @@
   function keluar() {
     token = ''; localStorage.removeItem('absen_token');
     stopGps(); tutupSlip(); slipDaftarCache = [];
+    lbSibuk = false; tutupLembar(); tg = null; rp = null; tgSeg = ''; state.tugas = null; setTgBadge(0);
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
   }
   $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(); });
@@ -747,6 +857,7 @@
       state.shift = r.shift || []; state.aturan = r.aturan || {};
       state.lembur = r.lembur && r.lembur.saldo != null ? r.lembur.saldo : null;
       tampilUser(); tampilHariIni(); tampilLokasi(); tampilRingkasPg(r.pengajuan);
+      tampilRingkasTugas(r.tugas); state.rapor = !!r.rapor; $('rapBtn').classList.toggle('hidden', !state.rapor);
     } catch (err) { toast(err.message); }
   }
 
@@ -931,6 +1042,12 @@
 
   // ================= SHEET + KAMERA =================
   function bukaSheet(jenis) {
+    const tt = state.tugas;
+    if (jenis === 'Pulang' && tt && tt.perluReport > 0) {
+      const daftar = (tt.judul || []).map(x => '• ' + x).join('\n');
+      if (!confirm('Masih ada ' + tt.perluReport + ' tugas yang belum di-report hari ini:\n' + daftar +
+        '\n\nReport dulu sebelum jam ' + (tt.batas || 'pulang') + ' supaya tidak tercatat terlambat.\n\nOK = tetap absen pulang, Batal = buka menu Tugas')) { pilihTab('tugas'); return; }
+    }
     jenisAktif = jenis; foto = null;
     $('sheetTitle').textContent = 'Absen ' + jenis.toLowerCase();
     $('sendBtn').textContent = 'Kirim absen ' + jenis.toLowerCase();
@@ -1076,12 +1193,13 @@
   // ================= TAB =================
   document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => pilihTab(b.dataset.tab)));
   function pilihTab(t) {
-    ['absen', 'riwayat', 'pengajuan', 'akun'].forEach(x => $('v-' + x).classList.toggle('hidden', x !== t));
+    ['absen', 'tugas', 'riwayat', 'pengajuan', 'akun'].forEach(x => $('v-' + x).classList.toggle('hidden', x !== t));
     document.querySelectorAll('nav.tabs button').forEach(b => {
       if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
     if (t === 'riwayat') muatRiwayat();
+    if (t === 'tugas') muatTugas();
     if (t === 'pengajuan') muatPengajuan();
     if (t === 'akun') { muatBiodata(); muatSlipDaftar(); }
     if (t === 'absen' && token) muatStatus();
@@ -1882,8 +2000,431 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && token && !$('v-absen').classList.contains('hidden')) { muatStatus(); startGps(); }
+    if (document.visibilityState === 'visible' && token && !$('v-tugas').classList.contains('hidden') && $('lbWrap').classList.contains('hidden')) muatTugas();
     if (document.visibilityState === 'hidden') { stopGps(); if (!$('slipWrap').classList.contains('hidden')) tutupSlip(); }
   });
+
+  // ================= LEMBAR UMUM (TUGAS & RAPOR) =================
+  let lbSibuk = false;
+  function lembar(judul, isi, tombol, penuh) {
+    $('lbTitle').textContent = judul; $('lbIsi').innerHTML = isi; $('lbTombol').innerHTML = tombol || '';
+    $('lbMsg').classList.add('hidden');
+    $('lbSheet').classList.toggle('full', !!penuh);
+    $('lbWrap').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+    $('lbSheet').scrollTop = 0;
+  }
+  function tutupLembar() { if (lbSibuk) return; $('lbWrap').classList.add('hidden'); $('lbIsi').innerHTML = ''; $('lbTombol').innerHTML = ''; document.body.style.overflow = ''; tgLamp = null; }
+  function lbGagal(t) { $('lbMsg').textContent = t; $('lbMsg').className = 'msg err'; $('lbMsg').scrollIntoView({ block: 'nearest' }); }
+  function lbSukses() { $('lbMsg').classList.add('hidden'); }
+  $('lbTutup').addEventListener('click', tutupLembar);
+  $('lbWrap').addEventListener('click', e => { if (e.target === $('lbWrap')) tutupLembar(); });
+  async function lbKirim(btn, label, fn) {
+    if (lbSibuk) return;
+    lbSibuk = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…'; lbSukses();
+    try { await fn(); }
+    catch (err) { lbGagal(err.message); }
+    finally { lbSibuk = false; if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = label; } }
+  }
+
+  // ================= TUGAS =================
+  let tg = null, tgSeg = '', tgLamp = null;
+  const TG_TAG = { 'Dikerjakan': '', 'Revisi': 'warn', 'Menunggu Review': 'warn', 'Selesai': 'good', 'Dibatalkan': 'bad' };
+  const TG_AKTIF = ['Dikerjakan', 'Revisi'];
+  function tglPendek(iso) { return iso ? fmt(new Date(iso + 'T12:00:00+07:00'), { day: 'numeric', month: 'short' }) : ''; }
+  function tglPanjangIso(iso) { return iso ? fmt(new Date(iso + 'T12:00:00+07:00'), { weekday: 'long', day: 'numeric', month: 'long' }) : ''; }
+  function jamDari(ms) { return fmt(new Date(ms), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace('.', ':'); }
+  function depan(n) { return String(n || '').split(' ')[0]; }
+
+  function setTgBadge(n) {
+    const b = $('tgBadge');
+    b.textContent = n > 9 ? '9+' : String(n || '');
+    b.classList.toggle('hidden', !n);
+  }
+  function tampilRingkasTugas(t) {
+    state.tugas = t || null;
+    setTgBadge(t ? (t.perluReport || 0) + (t.review || 0) : 0);
+  }
+
+  async function muatTugas() {
+    if (!tg) $('tgList').innerHTML = '<p class="empty-state small">Memuat…</p>';
+    try { tampilTugas(await api('tugas')); }
+    catch (err) { $('tgList').innerHTML = '<p class="empty-state small">' + esc(err.message) + '</p>'; }
+  }
+
+  function tgCari(id) { return tg ? [].concat(tg.saya || [], tg.beri || [], tg.pantau || []).find(x => x.id === id) : null; }
+
+  function tampilTugas(r) {
+    tg = r;
+    const batas = r.hariIni ? (r.hariIni.batas || r.hariIni.perkiraan) : null;
+    const rk = r.ringkas || { perluReport: 0, review: 0 };
+    state.tugas = Object.assign({}, state.tugas || {}, { perluReport: rk.perluReport, review: rk.review, batas: batas,
+      judul: (r.saya || []).filter(t => t.perluReport).map(t => t.judul) });
+    setTgBadge(rk.perluReport + rk.review);
+
+    const aktif = l => (l || []).filter(t => TG_AKTIF.indexOf(t.status) >= 0 || t.status === 'Menunggu Review').length;
+    const segs = [['saya', 'Untuk saya', aktif(r.saya), rk.perluReport]];
+    if (r.bolehBeri) segs.push(['beri', 'Saya beri', aktif(r.beri), rk.review]);
+    if ((r.level || 0) >= 3) segs.push(['pantau', 'Tim', aktif(r.pantau), 0]);
+    if (!segs.some(x => x[0] === tgSeg)) tgSeg = (r.saya || []).length || !r.bolehBeri ? 'saya' : 'beri';
+    $('tgSeg').innerHTML = segs.length > 1 ? segs.map(x => '<button type="button" class="chip" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === tgSeg) + '">' +
+      x[1] + (x[2] ? ' (' + x[2] + ')' : '') + (x[3] ? '<span class="n">' + x[3] + '</span>' : '') + '</button>').join('') : '';
+    $('tgSeg').querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { tgSeg = b.dataset.seg; tampilTugas(tg); }));
+    $('tgBeriBtn').classList.toggle('hidden', !r.bolehBeri || tgSeg === 'saya' && (r.saya || []).length > 0 && segs.length > 1);
+    $('tgSub').textContent = tgSeg === 'saya' ? 'Report setiap hari kerja sebelum jam pulang' + (batas ? ' (hari ini ' + batas + ')' : '')
+      : tgSeg === 'beri' ? 'Tugas yang Anda berikan ke tim' : 'Semua tugas tim yang sedang berjalan';
+
+    // banner
+    const ban = [];
+    if (tgSeg === 'saya' && rk.perluReport) {
+      const lewat = (r.saya || []).some(t => t.terlambatHariIni);
+      ban.push('<div class="tg-banner ' + (lewat ? 'bad' : 'warn') + '">' + rk.perluReport + ' tugas belum di-report hari ini' +
+        '<small>' + (lewat ? 'Sudah lewat jam ' + esc(batas) + '. Tetap kirim report sekarang, akan tercatat terlambat.' : 'Kirim sebelum jam ' + esc(batas) + ' supaya tidak tercatat terlambat.') + '</small></div>');
+    }
+    if (tgSeg !== 'beri' && rk.review) ban.push('<div class="tg-banner info">' + rk.review + ' tugas dilaporkan selesai, menunggu Anda periksa<small>Buka tab "Saya beri".</small></div>');
+    $('tgBanner').innerHTML = ban.join('');
+
+    const list = tgSeg === 'beri' ? r.beri : tgSeg === 'pantau' ? r.pantau : r.saya;
+    const kosong = tgSeg === 'saya' ? 'Belum ada tugas untuk Anda.' : tgSeg === 'beri' ? 'Belum ada tugas yang Anda berikan. Ketuk "Beri tugas" untuk mulai.' : 'Tidak ada tugas tim yang berjalan.';
+    $('tgList').innerHTML = (list || []).length ? list.map(t => kartuTugas(t, tgSeg)).join('') : '<p class="empty-state small">' + kosong + '</p>';
+    $('tgList').querySelectorAll('[data-tg]').forEach(b => b.addEventListener('click', () => {
+      const a = b.dataset.tg, id = b.dataset.id;
+      if (a === 'report') bukaReport(id); else bukaDetailTugas(id);
+    }));
+  }
+
+  function kartuTugas(t, mode) {
+    const aktif = TG_AKTIF.indexOf(t.status) >= 0;
+    const tags = [];
+    if (t.prioritas && t.prioritas !== 'Normal') tags.push('<span class="tag ' + (t.prioritas === 'Mendesak' ? 'hot' : 'warn') + '">' + esc(t.prioritas) + '</span>');
+    if (t.lewatTenggat) tags.push('<span class="tag bad">Lewat tenggat</span>');
+    if (t.hariTerlambat) tags.push('<span class="tag warn">Terlambat report ' + t.hariTerlambat + ' hari</span>');
+    if (mode === 'saya' && aktif) {
+      if (t.perluReport) tags.push('<span class="tag ' + (t.terlambatHariIni ? 'bad' : 'warn') + '">' + (t.terlambatHariIni ? 'Belum report, lewat jam pulang' : 'Belum report hari ini') + '</span>');
+      else if (t.reportHariIni) tags.push('<span class="tag good">Sudah report hari ini</span>');
+    } else if (aktif && t.reportHariIni) tags.push('<span class="tag good">Report hari ini masuk</span>');
+    const who = mode === 'saya' ? 'Dari ' + esc(t.dariNama) : mode === 'beri' ? 'Untuk ' + esc(t.keNama) : esc(depan(t.dariNama)) + ' → ' + esc(t.keNama);
+    const rt = t.reportTerakhir;
+    const cls = mode === 'saya' && t.perluReport ? (t.terlambatHariIni ? ' late' : ' hot') : mode === 'beri' && t.status === 'Menunggu Review' ? ' hot' : '';
+    let tombol = '';
+    if (mode === 'saya' && aktif) tombol = '<button class="btn sm" type="button" data-tg="report" data-id="' + esc(t.id) + '">Kirim report</button>';
+    if (mode === 'beri' && t.status === 'Menunggu Review') tombol = '<button class="btn sm ok" type="button" data-tg="detail" data-id="' + esc(t.id) + '">Periksa</button>';
+    return '<div class="tg-card' + cls + '">' +
+      '<div class="tg-top"><b>' + esc(t.judul) + '</b><span class="tag ' + (TG_TAG[t.status] || '') + '">' + esc(t.status === 'Dikerjakan' ? 'Berjalan' : t.status) + '</span></div>' +
+      '<div class="tg-who">' + who + ' · Tenggat ' + esc(tglPendek(t.tenggat)) + '</div>' +
+      '<div class="tg-prog"><div class="bar' + (t.progres >= 100 ? ' ok' : '') + '"><span style="width:' + Math.max(0, Math.min(100, t.progres)) + '%"></span></div>' + t.progres + '%</div>' +
+      (tags.length ? '<div class="tags" style="margin-top:0">' + tags.join('') + '</div>' : '') +
+      (t.status === 'Revisi' && t.catatan ? '<div class="cb-note"><b>Revisi:</b> ' + esc(t.catatan) + '</div>' : '') +
+      (rt ? '<div class="tg-last"><small>Report terakhir · ' + esc(cbTglJam(rt.ts)) + (rt.ketepatan === 'Terlambat' ? ' · terlambat' : '') + '</small>' + esc(rt.isi) + '</div>' : '') +
+      '<div class="cb-acts">' + tombol + '<button class="link-btn" type="button" data-tg="detail" data-id="' + esc(t.id) + '">Detail' + (t.jumlahReport ? ' & ' + t.jumlahReport + ' report' : '') + '</button></div>' +
+      '</div>';
+  }
+
+  // ---- beri tugas ----
+  $('tgBeriBtn').addEventListener('click', bukaBeri);
+  function bukaBeri() {
+    if (!tg || !tg.bolehBeri) return;
+    const grup = {};
+    (tg.penerima || []).forEach(p => { (grup[p.divisi] = grup[p.divisi] || []).push(p); });
+    const pick = Object.keys(grup).map(g => '<div class="pick-grp"><div class="pick-h"><span>' + esc(g) + '</span><button type="button" class="link-btn" data-semua="' + esc(g) + '">Pilih semua</button></div>' +
+      grup[g].map(p => '<label class="pick-row" data-cari="' + esc((p.nama + ' ' + p.posisi + ' ' + g).toLowerCase()) + '"><input type="checkbox" value="' + esc(p.idk) + '" data-g="' + esc(g) + '">' +
+        '<span><b>' + esc(p.nama) + '</b><small>' + esc(p.posisi || p.level) + '</small></span></label>').join('') + '</div>').join('');
+    const hari = hariIniStr();
+    lembar('Beri tugas',
+      '<label class="field">Untuk siapa?<input id="tgCari" placeholder="Cari nama, posisi, atau divisi" autocomplete="off"></label>' +
+      '<div class="pick" id="tgPick">' + (pick || '<p class="empty-state small" style="padding:12px">Tidak ada karyawan yang bisa diberi tugas.</p>') + '</div>' +
+      '<p class="hint" id="tgDipilih">Belum ada yang dipilih</p>' +
+      '<label class="field">Judul tugas<input id="tgJudul" maxlength="120" placeholder="Misal: Rekap stok akhir bulan"></label>' +
+      '<label class="field">Detail <span class="opt">(opsional)</span><textarea id="tgDetail" rows="3" maxlength="1500" placeholder="Apa yang harus dikerjakan dan hasil yang diharapkan"></textarea></label>' +
+      '<div class="two"><label class="field">Tenggat<input type="date" id="tgTenggat" min="' + hari + '" value="' + hari + '"></label>' +
+      '<label class="field">Prioritas<select id="tgPrio">' + (tg.prioritas || ['Normal', 'Penting', 'Mendesak']).map(x => '<option>' + esc(x) + '</option>').join('') + '</select></label></div>' +
+      '<div class="msg info">Penerima wajib kirim report progres setiap hari kerja sebelum jam pulangnya, sampai tugas selesai. Report yang telat tercatat dan Anda diberi tahu.</div>',
+      '<button class="btn" type="button" id="tgKirim">Kirim tugas</button>');
+    const hitung = () => {
+      const n = $('tgPick').querySelectorAll('input:checked');
+      $('tgDipilih').textContent = n.length ? n.length + ' dipilih: ' + Array.from(n).slice(0, 4).map(x => x.closest('label').querySelector('b').textContent.split(' ')[0]).join(', ') + (n.length > 4 ? ', …' : '') : 'Belum ada yang dipilih';
+    };
+    $('tgPick').addEventListener('change', hitung);
+    $('tgPick').querySelectorAll('[data-semua]').forEach(b => b.addEventListener('click', () => {
+      const box = Array.from($('tgPick').querySelectorAll('input[data-g]')).filter(x => x.dataset.g === b.dataset.semua && x.closest('label').style.display !== 'none');
+      const semua = box.every(x => x.checked);
+      box.forEach(x => { x.checked = !semua; });
+      hitung();
+    }));
+    $('tgCari').addEventListener('input', () => {
+      const q = $('tgCari').value.trim().toLowerCase();
+      $('tgPick').querySelectorAll('.pick-row').forEach(l => { l.style.display = !q || l.dataset.cari.indexOf(q) >= 0 ? '' : 'none'; });
+      $('tgPick').querySelectorAll('.pick-grp').forEach(g => { g.style.display = Array.from(g.querySelectorAll('.pick-row')).some(l => l.style.display !== 'none') ? '' : 'none'; });
+    });
+    $('tgKirim').addEventListener('click', e => {
+      const ke = Array.from($('tgPick').querySelectorAll('input:checked')).map(x => x.value);
+      if (!ke.length) { lbGagal('Pilih minimal satu penerima.'); return; }
+      if ($('tgJudul').value.trim().length < 3) { lbGagal('Tulis judul tugas.'); $('tgJudul').focus(); return; }
+      if (!$('tgTenggat').value) { lbGagal('Pilih tanggal tenggat.'); return; }
+      lbKirim(e.currentTarget, 'Kirim tugas', async () => {
+        const r = await api('tugasBuat', { ke: ke, judul: $('tgJudul').value.trim(), detail: $('tgDetail').value.trim(),
+          tenggat: $('tgTenggat').value, prioritas: $('tgPrio').value });
+        lbSibuk = false; tutupLembar(); tgSeg = 'beri'; tampilTugas(r); toast(r.pesan, 4000);
+      });
+    });
+  }
+
+  // ---- kirim report ----
+  function bukaReport(id) {
+    const t = tgCari(id);
+    if (!t) return;
+    tgLamp = null;
+    const batas = state.tugas && state.tugas.batas;
+    const hi = tg && tg.hariIni;
+    const info = hi && hi.batas ? (t.terlambatHariIni ? '<div class="msg warn">Sudah lewat jam pulang (' + esc(hi.batas) + '). Report ini tercatat terlambat.</div>'
+      : '<div class="msg info">Batas report hari ini jam ' + esc(hi.batas) + ' (jam pulang Anda).</div>')
+      : '<div class="msg info">Anda belum absen masuk hari ini. Report tetap tersimpan.' + (batas ? ' Jam pulang jadwal: ' + esc(batas) + '.' : '') + '</div>';
+    lembar('Kirim report',
+      '<div class="tg-card"><div class="tg-top"><b>' + esc(t.judul) + '</b></div><div class="tg-who">Dari ' + esc(t.dariNama) + ' · Tenggat ' + esc(tglPendek(t.tenggat)) + '</div>' +
+      (t.detail ? '<div class="cb-ket" style="white-space:pre-line">' + esc(t.detail) + '</div>' : '') +
+      (t.status === 'Revisi' && t.catatan ? '<div class="cb-note"><b>Revisi:</b> ' + esc(t.catatan) + '</div>' : '') + '</div>' + info +
+      '<label class="field"><span>Progres keseluruhan: <b id="tgPv">' + t.progres + '%</b></span><input type="range" id="tgProg" min="0" max="100" step="5" value="' + t.progres + '"></label>' +
+      '<label class="switch">Tugas ini sudah selesai<input type="checkbox" id="tgSelesai"></label>' +
+      '<label class="field"><span id="tgIsiLbl">Apa yang sudah dikerjakan hari ini?</span><textarea id="tgIsi" rows="4" maxlength="1500" placeholder="Misal: gudang A dan B sudah dicek, sisa gudang C besok"></textarea></label>' +
+      '<div class="field"><span>Lampiran <span class="opt">(opsional)</span></span><div class="file-row">' +
+      '<label class="btn quiet">Ambil foto<input type="file" accept="image/*" capture="environment" id="tgKamera" class="hidden"></label>' +
+      '<label class="btn quiet">Pilih file<input type="file" accept="image/*,application/pdf" id="tgFile" class="hidden"></label></div>' +
+      '<div class="prev hidden" id="tgPrev"></div></div>',
+      '<button class="btn" type="button" id="tgKirimRep">Kirim report</button>');
+    const prog = $('tgProg');
+    prog.addEventListener('input', () => { $('tgPv').textContent = prog.value + '%'; });
+    $('tgSelesai').addEventListener('change', () => {
+      const s = $('tgSelesai').checked;
+      if (s) prog.value = 100; prog.disabled = s; $('tgPv').textContent = prog.value + '%';
+      $('tgIsiLbl').textContent = s ? 'Ringkasan hasil pekerjaan' : 'Apa yang sudah dikerjakan hari ini?';
+      $('tgKirimRep').textContent = s ? 'Kirim report selesai' : 'Kirim report';
+    });
+    const pilih = async e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        tgLamp = f.type === 'application/pdf' ? await bacaDataUrl(f) : await kecilkanFoto(f);
+        const p = $('tgPrev'); p.classList.remove('hidden');
+        p.innerHTML = (f.type === 'application/pdf' ? '<div class="pdf">PDF</div>' : '<img alt="" src="' + tgLamp + '">') + '<span>' + esc(f.name) + '</span><button type="button" id="tgHapusLamp">Hapus</button>';
+        $('tgHapusLamp').addEventListener('click', () => { tgLamp = null; p.classList.add('hidden'); p.innerHTML = ''; });
+      } catch (err) { lbGagal(err.message); }
+    };
+    $('tgKamera').addEventListener('change', pilih); $('tgFile').addEventListener('change', pilih);
+    $('tgKirimRep').addEventListener('click', e => {
+      const isi = $('tgIsi').value.trim(), selesai = $('tgSelesai').checked;
+      if (isi.length < 5) { lbGagal('Tulis apa yang sudah dikerjakan.'); $('tgIsi').focus(); return; }
+      if (selesai && !confirm('Laporkan tugas ini selesai? ' + depan(t.dariNama) + ' akan memeriksa, dan report harian berhenti.')) return;
+      const label = e.currentTarget.textContent;
+      lbKirim(e.currentTarget, label, async () => {
+        const r = await api('tugasReport', { id: id, isi: isi, progres: Number(prog.value), selesai: selesai, lampiran: tgLamp || '' });
+        lbSibuk = false; tutupLembar(); tampilTugas(r); toast(r.pesan, 4500);
+      });
+    });
+  }
+
+  // ---- detail, review, ubah ----
+  async function bukaDetailTugas(id) {
+    const t0 = tgCari(id);
+    lembar(t0 ? t0.judul : 'Detail tugas', '<p class="hint">Memuat…</p>', '', true);
+    let r;
+    try { r = await api('tugasDetail', { id: id }); }
+    catch (err) { $('lbIsi').innerHTML = ''; lbGagal(err.message); return; }
+    const t = r.tugas, me = (state.user || {}).idk;
+    const aktif = TG_AKTIF.indexOf(t.status) >= 0;
+    const kelas = j => /Diterima/.test(j) ? 'ok' : /revisi/i.test(j) ? 'rev' : /Progres|Selesai/.test(j) ? '' : 'sys';
+    const judulJenis = { 'Progres': 'Report progres', 'Selesai': 'Report selesai', 'Diterima': 'Diterima', 'Minta revisi': 'Minta revisi', 'Dibatalkan': 'Dibatalkan', 'Tenggat diubah': 'Tenggat diubah' };
+    const tl = (r.timeline || []).slice().reverse().map(x => '<li class="' + kelas(x.jenis) + '"><div class="h"><b>' + esc(judulJenis[x.jenis] || x.jenis) + '</b> · ' + esc(depan(x.nama)) + ' · ' + esc(cbTglJam(x.ts)) + '</div>' +
+      (x.isi ? '<div class="isi">' + esc(x.isi) + '</div>' : '') +
+      '<div class="tags">' + (/Progres|Selesai/.test(x.jenis) ? '<span class="tag">' + x.progres + '%</span>' : '') +
+      (x.ketepatan === 'Terlambat' ? '<span class="tag bad">Terlambat (batas ' + esc(x.batas) + ')</span>' : x.ketepatan === 'Tepat waktu' ? '<span class="tag good">Tepat waktu</span>' : '') +
+      (x.adaLampiran ? '<button class="link-btn" type="button" data-lamp="' + esc(x.id) + '" style="padding:0">Lihat lampiran</button>' : '') + '</div></li>').join('');
+    const meta = [['Dari', t.dariNama], ['Untuk', t.keNama + (t.divisi ? ' (' + t.divisi + ')' : '')], ['Diberikan', cbTglJam(t.dibuat)],
+      ['Tenggat', tglPanjangIso(t.tenggat) + (t.lewatTenggat ? ' (lewat)' : '')], ['Prioritas', t.prioritas], ['Status', t.status === 'Dikerjakan' ? 'Berjalan' : t.status],
+      ['Progres', t.progres + '%'], ['Terlambat report', t.hariTerlambat ? t.hariTerlambat + ' hari (' + t.tanggalTerlambat.map(tglPendek).join(', ') + ')' : 'Tidak pernah']];
+    if (t.catatan) meta.push(['Catatan pemberi', t.catatan]);
+    $('lbTitle').textContent = t.judul;
+    $('lbIsi').innerHTML = (t.detail ? '<div class="cb-ket" style="white-space:pre-line;color:var(--ink);font-size:15px">' + esc(t.detail) + '</div>' : '') +
+      '<div class="tg-prog"><div class="bar' + (t.progres >= 100 ? ' ok' : '') + '"><span style="width:' + t.progres + '%"></span></div>' + t.progres + '%</div>' +
+      '<dl class="meta">' + meta.map(m => '<dt>' + esc(m[0]) + '</dt><dd>' + esc(m[1]) + '</dd>').join('') + '</dl>' +
+      '<h2 class="sec">Riwayat report <span>' + ((r.timeline || []).filter(x => /Progres|Selesai/.test(x.jenis)).length || '') + '</span></h2>' +
+      (tl ? '<ul class="tl">' + tl + '</ul>' : '<p class="empty-state small">Belum ada report.</p>');
+    $('lbIsi').querySelectorAll('[data-lamp]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = 'Memuat lampiran…';
+      try {
+        const l = (await api('tugasLampiran', { id: b.dataset.lamp })).lampiran;
+        const el = document.createElement('div');
+        el.innerHTML = /pdf/.test(l.tipe) ? '<embed type="application/pdf" src="' + l.dataUrl + '">' : '<img alt="Lampiran report" src="' + l.dataUrl + '">';
+        b.replaceWith(el);
+      } catch (err) { b.disabled = false; b.textContent = 'Lihat lampiran'; toast(err.message, 4000); }
+    }));
+
+    let tombol = '';
+    if (t.ke === me && aktif) tombol += '<button class="btn" type="button" id="tdReport">Kirim report</button>';
+    if (t.dari === me && t.status === 'Menunggu Review') {
+      tombol += '<label class="field">Catatan <span class="opt">(wajib bila minta revisi)</span><textarea id="tdCatatan" rows="2" maxlength="500"></textarea></label>' +
+        '<button class="btn ok" type="button" id="tdTerima">Terima, tugas selesai</button><button class="btn quiet" type="button" id="tdRevisi">Minta revisi</button>';
+    }
+    if (t.dari === me && (aktif || t.status === 'Menunggu Review')) {
+      tombol += '<details class="rekap-bln"><summary>Ubah tenggat atau batalkan</summary><div class="stack" style="margin-top:10px">' +
+        '<div class="two"><label class="field">Tenggat baru<input type="date" id="tdTenggat" min="' + hariIniStr() + '" value="' + esc(t.tenggat >= hariIniStr() ? t.tenggat : hariIniStr()) + '"></label>' +
+        '<div class="field"><span>&nbsp;</span><button class="btn quiet" type="button" id="tdUbah" style="padding:14px 10px">Simpan tenggat</button></div></div>' +
+        (aktif ? '<button class="btn sm ok" type="button" id="tdTutup" style="width:100%">Tandai selesai tanpa report</button>' : '') +
+        '<button class="btn danger" type="button" id="tdBatal">Batalkan tugas</button></div></details>';
+    }
+    $('lbTombol').innerHTML = tombol;
+    const selesaiAksi = r2 => { lbSibuk = false; tutupLembar(); tampilTugas(r2); toast(r2.pesan, 4000); };
+    if ($('tdReport')) $('tdReport').addEventListener('click', () => { tutupLembar(); bukaReport(t.id); });
+    if ($('tdTerima')) $('tdTerima').addEventListener('click', e => lbKirim(e.currentTarget, 'Terima, tugas selesai', async () =>
+      selesaiAksi(await api('tugasReview', { id: t.id, keputusan: 'Diterima', catatan: $('tdCatatan').value.trim() }))));
+    if ($('tdRevisi')) $('tdRevisi').addEventListener('click', e => {
+      if ($('tdCatatan').value.trim().length < 3) { lbGagal('Tulis apa yang perlu direvisi.'); $('tdCatatan').focus(); return; }
+      lbKirim(e.currentTarget, 'Minta revisi', async () => selesaiAksi(await api('tugasReview', { id: t.id, keputusan: 'Revisi', catatan: $('tdCatatan').value.trim() })));
+    });
+    if ($('tdTutup')) $('tdTutup').addEventListener('click', e => {
+      if (!confirm('Tandai tugas ini selesai sekarang? Report harian ' + depan(t.keNama) + ' berhenti.')) return;
+      lbKirim(e.currentTarget, 'Tandai selesai tanpa report', async () => selesaiAksi(await api('tugasReview', { id: t.id, keputusan: 'Diterima', catatan: 'Ditandai selesai oleh pemberi tugas' })));
+    });
+    if ($('tdUbah')) $('tdUbah').addEventListener('click', e => lbKirim(e.currentTarget, 'Simpan tenggat', async () =>
+      selesaiAksi(await api('tugasUbah', { id: t.id, tenggat: $('tdTenggat').value }))));
+    if ($('tdBatal')) $('tdBatal').addEventListener('click', e => {
+      const alasan = prompt('Batalkan tugas ini? Tulis alasan singkat (opsional):', '');
+      if (alasan === null) return;
+      lbKirim(e.currentTarget, 'Batalkan tugas', async () => selesaiAksi(await api('tugasUbah', { id: t.id, batal: true, alasan: alasan })));
+    });
+  }
+
+  // ================= RAPOR =================
+  let rp = null, rpSem = 1, rpRiwayat = [];
+  $('rapBtn').addEventListener('click', bukaRapor);
+  async function bukaRapor() {
+    lembar('Rapor kinerja', '<p class="hint">Memuat rapor…</p>', '', true);
+    rpRiwayat = [];
+    try {
+      rp = await api('rapor');
+      if (!rp.aktif) { $('lbIsi').innerHTML = '<p class="empty-state small">Rapor belum dibuka di aplikasi.</p>'; return; }
+      rpSem = rp.semesterIni || 1;
+      rpBuka({ v: 'saya' });
+      const s = rp.saya && (rpSem === 2 ? rp.saya.s2 : rp.saya.s1);
+      $('rapBtnSub').textContent = s && s.grade ? 'Semester ' + rpSem + ': grade ' + s.grade + ' (' + s.akhir + ')' : 'Skor KPI, nilai kompetensi, dan grade';
+    } catch (err) { $('lbIsi').innerHTML = ''; lbGagal(err.message); }
+  }
+  $('lbIsi').addEventListener('click', e => {
+    if (!e.target.closest('#rpKembali') || lbSibuk) return;
+    rpRiwayat.pop(); rpBuka(rpRiwayat[rpRiwayat.length - 1] || { v: 'saya' }, true);
+  });
+  function rpBuka(view, kembali) {
+    if (!kembali) rpRiwayat.push(view);
+    lbSukses(); $('lbTombol').innerHTML = '';
+    const back = rpRiwayat.length > 1 ? '<button class="link-btn" type="button" id="rpKembali" style="padding:0 0 4px;justify-self:start">‹ Kembali</button>' : '';
+    if (view.v === 'saya') rpTampilSaya(back);
+    else if (view.v === 'semua') rpTampilSemua(back);
+    else if (view.v === 'orang') rpTampilOrang(view.idk, back);
+    else if (view.v === 'nilai') rpTampilNilai(view.idk, back);
+    $('lbSheet').scrollTop = 0;
+  }
+  function rpSemChips() {
+    return '<div class="seg" style="margin:2px 0 4px">' + [1, 2].map(n => '<button type="button" class="chip" data-sem="' + n + '" aria-pressed="' + (rpSem === n) + '">Semester ' + n + (n === 1 ? ' (Jan–Jun)' : ' (Jul–Des)') + '</button>').join('') + '</div>';
+  }
+  function rpPasangChips(ulang) {
+    $('lbIsi').querySelectorAll('[data-sem]').forEach(b => b.addEventListener('click', () => { rpSem = Number(b.dataset.sem); ulang(); }));
+  }
+  function rpTitik(n) { const sk = rp.skala || 5; let h = ''; for (let i = 1; i <= sk; i++) h += '<i class="' + (n >= i ? 'on' : '') + '"></i>'; return '<span class="dots" aria-label="' + (n || 0) + ' dari ' + sk + '">' + h + '</span>'; }
+  function rpKartu(x, judul) {
+    const s = rpSem === 2 ? x.s2 : x.s1, asp = (rpSem === 2 ? x.aspek2 : x.aspek1) || [];
+    const ada = v => v && String(v).trim() !== '';
+    const kb = x.kpiBulan;
+    const bulanIdx = rpSem === 2 ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5];
+    return '<div class="slip" style="margin-top:4px"><div class="slip-head"><div class="per">' + esc(judul) + ' ' + esc(rp.tahun) + ' · Semester ' + rpSem + '</div>' +
+      '<div class="nm">' + esc(x.nama) + '</div><div class="ps">' + esc([x.posisi, x.dept].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="rp-grade"><b>' + esc(ada(s.grade) ? s.grade : '–') + '</b><span>Nilai akhir<strong>' + esc(ada(s.akhir) ? s.akhir : 'Belum ada') + '</strong></span></div></div>' +
+      '<div class="slip-sec"><div class="rp-skor">' +
+      '<div><b>' + esc(ada(s.kpi) ? s.kpi : '–') + '</b><span>Skor KPI departemen (bobot ' + esc(rp.bobot.kpi) + ')</span></div>' +
+      '<div><b>' + esc(ada(s.komp) ? s.komp : '–') + '</b><span>Nilai kompetensi (bobot ' + esc(rp.bobot.komp) + ')</span></div></div>' +
+      (!ada(s.akhir) ? '<p class="hint" style="margin-top:8px;font-size:13.5px">Nilai akhir muncul setelah skor KPI departemen dan nilai kompetensi semester ini terisi.</p>' : '') + '</div>' +
+      '<div class="slip-sec"><h4>Kompetensi <small>' + (x.penilai ? 'dinilai ' + esc(x.penilai) : '') + '</small></h4>' +
+      (rp.aspek || []).map((a, i) => '<div class="rp-aspek"><span>' + esc(a) + '</span>' + (asp[i] ? rpTitik(asp[i]) : '<small class="hint">Belum dinilai</small>') + '</div>').join('') +
+      (x.catatan ? '<div class="cb-note" style="margin-top:8px"><b>Catatan atasan:</b> ' + esc(x.catatan) + '</div>' : '') + '</div>' +
+      (kb ? '<div class="slip-sec"><h4>Skor KPI ' + esc(x.dept) + ' per bulan</h4><div class="rp-bulan">' +
+        bulanIdx.map(i => '<div class="' + (kb.bulan[i] ? '' : 'nol') + '"><b>' + esc(kb.bulan[i] || '–') + '</b><span>' + esc((rp.bulan || [])[i] || '') + '</span></div>').join('') + '</div></div>' : '') +
+      '<div class="slip-foot">Nilai akhir = skor KPI × ' + esc(rp.bobot.kpi) + ' + kompetensi × ' + esc(rp.bobot.komp) + '. Grade: ' +
+      (rp.grade || []).slice().reverse().map(g => '<b>' + esc(g.grade) + '</b> ≥' + esc(g.min)).join(' · ') + '</div></div>';
+  }
+  function rpTampilSaya(back) {
+    $('lbTitle').textContent = 'Rapor kinerja';
+    let h = back + rpSemChips();
+    h += rp.saya ? rpKartu(rp.saya, 'Rapor kinerja') : '<div class="msg info">' + (rp.tidakDinilai ? 'Anda tidak termasuk karyawan yang dinilai di Performance Score ' + esc(rp.tahun) + '.' : 'Rapor Anda belum tersedia.') + '</div>';
+    if ((rp.menilai || []).length) {
+      const belum = rp.menilai.filter(x => !(rpSem === 2 ? x.nilai2 : x.nilai1)).length;
+      h += '<h2 class="sec">Nilai kompetensi tim <span>' + (belum ? belum + ' belum dinilai' : 'semua sudah dinilai') + '</span></h2>' +
+        rp.menilai.map(x => { const n = rpSem === 2 ? x.nilai2 : x.nilai1;
+          return '<button type="button" class="rp-row" data-nilai="' + esc(x.id) + '"><span><b>' + esc(x.nama) + '</b><small>' + esc(x.posisi || x.dept) + '</small></span>' +
+            '<span class="g">' + (n ? esc(n) + '<small>sem ' + rpSem + '</small>' : '<span class="tag warn">Isi nilai</span>') + '</span></button>'; }).join('');
+    }
+    if ((rp.semua || []).length) h += '<button type="button" class="btn quiet" id="rpSemua" style="margin-top:6px">Lihat rapor semua karyawan (' + rp.semua.length + ')</button>';
+    $('lbIsi').innerHTML = h;
+    rpPasangChips(() => rpBuka({ v: 'saya' }, true));
+    $('lbIsi').querySelectorAll('[data-nilai]').forEach(b => b.addEventListener('click', () => rpBuka({ v: 'nilai', idk: b.dataset.nilai })));
+    if ($('rpSemua')) $('rpSemua').addEventListener('click', () => rpBuka({ v: 'semua' }));
+  }
+  function rpTampilSemua(back) {
+    $('lbTitle').textContent = 'Rapor semua karyawan';
+    $('lbIsi').innerHTML = back + rpSemChips() + '<label class="field"><input id="rpCari" placeholder="Cari nama atau departemen" autocomplete="off"></label><div class="stack" id="rpDaftar"></div>';
+    const isi = () => {
+      const q = $('rpCari').value.trim().toLowerCase();
+      const l = rp.semua.filter(x => !q || (x.nama + ' ' + x.dept + ' ' + x.posisi).toLowerCase().indexOf(q) >= 0);
+      $('rpDaftar').innerHTML = l.length ? l.map(x => { const s = rpSem === 2 ? x.s2 : x.s1;
+        return '<button type="button" class="rp-row" data-orang="' + esc(x.id) + '"><span><b>' + esc(x.nama) + '</b><small>' + esc(x.dept) + (x.penilai ? ' · penilai ' + esc(depan(x.penilai)) : '') + '</small></span>' +
+          '<span class="g">' + esc(s.grade || '–') + '<small>' + esc(s.akhir || 'belum ada') + '</small></span></button>'; }).join('') : '<p class="empty-state small">Tidak ditemukan.</p>';
+      $('rpDaftar').querySelectorAll('[data-orang]').forEach(b => b.addEventListener('click', () => rpBuka({ v: 'orang', idk: b.dataset.orang })));
+    };
+    $('rpCari').addEventListener('input', isi); isi();
+    rpPasangChips(() => rpBuka({ v: 'semua' }, true));
+  }
+  function rpOrang(idk) { return (rp.semua || []).find(x => x.id === idk) || null; }
+  function rpTampilOrang(idk, back) {
+    const x = rpOrang(idk);
+    if (!x) { rpRiwayat.pop(); rpBuka(rpRiwayat[rpRiwayat.length - 1] || { v: 'saya' }, true); return; }
+    $('lbTitle').textContent = 'Rapor ' + depan(x.nama);
+    $('lbIsi').innerHTML = back + rpSemChips() + rpKartu(x, 'Rapor kinerja');
+    rpPasangChips(() => rpBuka({ v: 'orang', idk: idk }, true));
+    const bisa = x.bisaNilai || (rp.menilai || []).some(m => m.id === idk);
+    if (bisa) {
+      $('lbTombol').innerHTML = '<button class="btn" type="button" id="rpKeNilai">Isi nilai kompetensi</button>';
+      $('rpKeNilai').addEventListener('click', () => rpBuka({ v: 'nilai', idk: idk }));
+    }
+  }
+  function rpTampilNilai(idk, back) {
+    const m = (rp.menilai || []).find(x => x.id === idk), o = rpOrang(idk);
+    const x = m || (o ? { id: o.id, nama: o.nama, dept: o.dept, posisi: o.posisi, aspek1: o.aspek1, aspek2: o.aspek2, catatan: o.catatan } : null);
+    if (!x) return;
+    const sk = rp.skala || 5;
+    const awal = () => ((rpSem === 2 ? x.aspek2 : x.aspek1) || []).slice(0, 4).map(v => v || 0);
+    let nilai = awal();
+    $('lbTitle').textContent = 'Nilai kompetensi';
+    const gambar = () => {
+      $('lbIsi').innerHTML = back + '<div class="tg-card"><div class="tg-top"><b>' + esc(x.nama) + '</b></div><div class="tg-who" style="margin:0">' + esc([x.posisi, x.dept].filter(Boolean).join(' · ')) + '</div></div>' +
+        rpSemChips() + '<p class="hint">Skala 1 sampai ' + sk + ': 1 sangat kurang, 2 kurang, 3 cukup, 4 baik, 5 sangat baik.</p>' +
+        (rp.aspek || []).map((a, i) => '<div class="field"><span>' + esc(a) + '</span><div class="skala" data-a="' + i + '">' +
+          Array.from({ length: sk }, (_, j) => '<button type="button" data-v="' + (j + 1) + '" aria-pressed="' + (nilai[i] === j + 1) + '">' + (j + 1) + '</button>').join('') + '</div></div>').join('') +
+        '<label class="field">Catatan untuk karyawan <span class="opt">(opsional, tampil di rapornya)</span><textarea id="rpCatatan" rows="3" maxlength="500">' + esc(x.catatan || '') + '</textarea></label>';
+      $('lbIsi').querySelectorAll('.skala button').forEach(b => b.addEventListener('click', () => {
+        const a = Number(b.parentNode.dataset.a); nilai[a] = Number(b.dataset.v);
+        b.parentNode.querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', String(z === b)));
+      }));
+      rpPasangChips(() => { const cat = $('rpCatatan').value; nilai = null; rpSemNilaiUlang(cat); });
+    };
+    const rpSemNilaiUlang = cat => { nilai = awal(); gambar(); $('rpCatatan').value = cat; };
+    gambar();
+    $('lbTombol').innerHTML = '<button class="btn" type="button" id="rpSimpan">Simpan nilai</button>';
+    $('rpSimpan').addEventListener('click', e => {
+      if (nilai.some(v => !v)) { lbGagal('Pilih nilai untuk keempat aspek.'); return; }
+      lbKirim(e.currentTarget, 'Simpan nilai', async () => {
+        const r = await api('raporNilai', { idk: idk, semester: rpSem, nilai: nilai, catatan: $('rpCatatan').value.trim() });
+        rp = r; toast(r.pesan, 4000);
+        lbSibuk = false; rpRiwayat.pop(); rpBuka(rpRiwayat[rpRiwayat.length - 1] || { v: 'saya' }, true);
+      });
+    });
+  }
 
   // ================= MODE DEMO =================
   // Meniru server di HP ini saja, supaya tampilan bisa dicoba sebelum Apps Script dipasang.
@@ -2045,7 +2586,138 @@
       simpan();
       return ok(Object.assign(pgData(), { pesan: b.action === 'batalkan' ? 'Pengajuan dibatalkan.' : 'Pengajuan ' + x.status.toLowerCase() + '.' }));
     }
-    if (b.action === 'status') return ok({ user: user, hariIni: status(), lokasi: db.lokasi || lokasi, shift: shift, aturan: { wajibFoto: true, tolakDiLuar: false, toleransi: 0, istirahat: 60 }, pengajuan: pgRingkas(), lembur: { saldo: 1.75 } });
+    // ---- tugas (demo: akun DEMO = Manager; dapat tugas dari CEO, memberi tugas ke tim) ----
+    const TIM = [
+      { idk: 'D-SPV1', nama: 'Nikki Ferdiana', posisi: 'SPV of FAT', divisi: 'Finance & Accounting', level: 'SPV' },
+      { idk: 'D-T1', nama: 'Meysha Ardhina', posisi: 'FAT Team', divisi: 'Finance & Accounting', level: 'Team' },
+      { idk: 'D-SPV2', nama: 'Nofinda Nuzular', posisi: 'SPV of Logistic', divisi: 'Logistic', level: 'SPV' },
+      { idk: 'D-T2', nama: 'Novia Mustika', posisi: 'Packer Logistic Team', divisi: 'Logistic', level: 'Team' },
+      { idk: 'D-T3', nama: 'Dea Kurniawati', posisi: 'Packer Logistic Team', divisi: 'Logistic', level: 'Team' },
+      { idk: 'D-T4', nama: 'Aisya Dyva', posisi: 'Pramuniaga Kasir Store', divisi: 'Pramuniaga', level: 'Team' },
+    ];
+    if (!db.tg) {
+      const j = (h, hm) => new Date(geserTgl(hari, h) + 'T' + hm + ':00+07:00').getTime();
+      db.tg = [
+        { id: 'TGS-D1', dibuat: j(-2, '09:10'), dari: 'D-CEO', dariNama: 'Moch. Irsyad', ke: 'DEMO', keNama: user.nama, divisi: 'People & Operations', judul: 'Rekap absensi & lembur akhir tahun', detail: 'Cek semua data absen online Desember, pastikan lembur dan potongan sudah benar sebelum gaji diproses.', prioritas: 'Penting', tenggat: geserTgl(hari, 2), status: 'Dikerjakan', progres: 40, terlambat: [geserTgl(hari, -1)], catatan: '', aktifSejak: j(-2, '09:10') },
+        { id: 'TGS-D2', dibuat: j(-1, '10:00'), dari: 'DEMO', dariNama: user.nama, ke: 'D-T2', keNama: 'Novia Mustika', divisi: 'Logistic', judul: 'Stock opname gudang belakang', detail: 'Hitung ulang stok gudang belakang, cocokkan dengan sistem.', prioritas: 'Normal', tenggat: geserTgl(hari, 1), status: 'Menunggu Review', progres: 100, terlambat: [], catatan: '', aktifSejak: j(-1, '10:00') },
+        { id: 'TGS-D3', dibuat: j(-3, '08:30'), dari: 'DEMO', dariNama: user.nama, ke: 'D-SPV1', keNama: 'Nikki Ferdiana', divisi: 'Finance & Accounting', judul: 'Laporan kas kecil November', detail: '', prioritas: 'Mendesak', tenggat: geserTgl(hari, -1), status: 'Dikerjakan', progres: 60, terlambat: [geserTgl(hari, -2)], catatan: '', aktifSejak: j(-3, '08:30') },
+        { id: 'TGS-D4', dibuat: j(-1, '13:00'), dari: 'D-SPV2', dariNama: 'Nofinda Nuzular', ke: 'D-T3', keNama: 'Dea Kurniawati', divisi: 'Logistic', judul: 'Packing ulang retur Shopee', detail: '', prioritas: 'Normal', tenggat: hari, status: 'Dikerjakan', progres: 30, terlambat: [], catatan: '', aktifSejak: j(-1, '13:00') },
+      ];
+      db.tgRep = [
+        { id: 'R1', tugas: 'TGS-D1', ts: j(-2, '16:20'), tanggal: geserTgl(hari, -2), idk: 'DEMO', nama: user.nama, jenis: 'Progres', progres: 40, isi: 'Data absen tanggal 1-15 sudah dicek, 3 karyawan lupa absen pulang sudah dikonfirmasi.', batas: '17:00', ketepatan: 'Tepat waktu' },
+        { id: 'R2', tugas: 'TGS-D2', ts: j(-1, '15:40'), tanggal: geserTgl(hari, -1), idk: 'D-T2', nama: 'Novia Mustika', jenis: 'Selesai', progres: 100, isi: 'Stock opname selesai. Selisih 4 pcs lipstik, sudah dicatat di form selisih.', batas: '17:00', ketepatan: 'Tepat waktu', lamp: true },
+        { id: 'R3', tugas: 'TGS-D3', ts: j(-1, '18:05'), tanggal: geserTgl(hari, -1), idk: 'D-SPV1', nama: 'Nikki Ferdiana', jenis: 'Progres', progres: 60, isi: 'Nota sudah lengkap, tinggal rekap ke format laporan.', batas: '17:00', ketepatan: 'Terlambat' },
+        { id: 'R4', tugas: 'TGS-D4', ts: Date.now() - 2 * 36e5, tanggal: hari, idk: 'D-T3', nama: 'Dea Kurniawati', jenis: 'Progres', progres: 30, isi: '25 paket retur sudah dipacking ulang.', batas: '16:30', ketepatan: 'Tepat waktu' },
+      ];
+      simpan();
+    }
+    const tgMasuk = !!status().masuk;
+    const tgBatas = tgMasuk ? '17:00' : null;
+    const tgLewat = tgMasuk && jamStr(new Date()) > '17:00';
+    const tgPub = t => {
+      const rep = db.tgRep.filter(r => r.tugas === t.id && (r.jenis === 'Progres' || r.jenis === 'Selesai')).sort((a, c) => c.ts - a.ts);
+      const aktif = t.status === 'Dikerjakan' || t.status === 'Revisi';
+      const hariIniRep = rep.some(r => r.tanggal === hari);
+      const perlu = t.ke === 'DEMO' && aktif && tgMasuk && !hariIniRep;
+      return Object.assign({}, t, { jumlahReport: rep.length, hariTerlambat: t.terlambat.length, tanggalTerlambat: t.terlambat, lewatTenggat: aktif && t.tenggat < hari,
+        reportTerakhir: rep[0] ? { ts: rep[0].ts, isi: rep[0].isi, progres: rep[0].progres, ketepatan: rep[0].ketepatan } : null,
+        reportHariIni: aktif && hariIniRep, perluReport: perlu, terlambatHariIni: perlu && tgLewat });
+    };
+    const tgData = () => {
+      const R = { 'Menunggu Review': 1, 'Revisi': 2, 'Dikerjakan': 3, 'Selesai': 4 };
+      const urut = (a, c) => (R[a.status] || 5) - (R[c.status] || 5) || a.tenggat.localeCompare(c.tenggat);
+      const saya = db.tg.filter(t => t.ke === 'DEMO').sort(urut).map(tgPub), beri = db.tg.filter(t => t.dari === 'DEMO').sort(urut).map(tgPub);
+      return { level: 3, levelNama: 'Manager', bolehBeri: true, hariIni: { tanggal: hari, batas: tgBatas, perkiraan: '17:00' },
+        saya: saya, beri: beri, pantau: db.tg.filter(t => t.dari !== 'DEMO' && t.ke !== 'DEMO').sort(urut).map(tgPub), penerima: TIM, prioritas: ['Normal', 'Penting', 'Mendesak'],
+        ringkas: { perluReport: saya.filter(t => t.perluReport).length, review: beri.filter(t => t.status === 'Menunggu Review').length } };
+    };
+    const tgCariD = id => db.tg.find(t => t.id === id);
+    if (b.action === 'tugas') return ok(tgData());
+    if (b.action === 'tugasBuat') {
+      if (!b.ke || !b.ke.length) return fail('Pilih penerima tugas.');
+      if (String(b.judul || '').trim().length < 3) return fail('Tulis judul tugas.');
+      if (!b.tenggat || b.tenggat < hari) return fail('Tenggat tidak boleh sebelum hari ini.');
+      b.ke.forEach((id, i) => { const p = TIM.find(x => x.idk === id) || { nama: id, divisi: '' };
+        db.tg.push({ id: 'TGS-D' + (db.tg.length + 1) + i, dibuat: Date.now(), dari: 'DEMO', dariNama: user.nama, ke: id, keNama: p.nama, divisi: p.divisi, judul: b.judul, detail: b.detail || '',
+          prioritas: b.prioritas || 'Normal', tenggat: b.tenggat, status: 'Dikerjakan', progres: 0, terlambat: [], catatan: '', aktifSejak: Date.now() }); });
+      simpan();
+      return ok(Object.assign(tgData(), { pesan: 'Tugas dikirim ke ' + (b.ke.length === 1 ? (TIM.find(x => x.idk === b.ke[0]) || {}).nama : b.ke.length + ' orang') + '.' }));
+    }
+    if (b.action === 'tugasReport') {
+      const t = tgCariD(b.id);
+      if (!t || t.ke !== 'DEMO') return fail('Tugas ini bukan untuk Anda.');
+      if (t.status !== 'Dikerjakan' && t.status !== 'Revisi') return fail('Tugas ini sudah Anda laporkan selesai dan sedang diperiksa.');
+      if (String(b.isi || '').trim().length < 5) return fail('Tulis isi report (apa yang sudah dikerjakan).');
+      const tepat = !tgLewat;
+      db.tgRep.push({ id: 'R' + (db.tgRep.length + 1), tugas: t.id, ts: Date.now(), tanggal: hari, idk: 'DEMO', nama: user.nama, jenis: b.selesai ? 'Selesai' : 'Progres',
+        progres: b.selesai ? 100 : b.progres, isi: b.isi, batas: tgBatas || '', ketepatan: tgBatas ? (tepat ? 'Tepat waktu' : 'Terlambat') : 'Tanpa absen masuk', lamp: !!b.lampiran, lampData: b.lampiran || '' });
+      t.progres = b.selesai ? 100 : b.progres;
+      if (b.selesai) t.status = 'Menunggu Review';
+      simpan();
+      return ok(Object.assign(tgData(), { pesan: b.selesai ? 'Report selesai terkirim. Menunggu diperiksa Moch.' : 'Report progres terkirim' + (tgBatas && !tepat ? ', tercatat terlambat (lewat jam 17:00).' : '.') }));
+    }
+    if (b.action === 'tugasReview') {
+      const t = tgCariD(b.id);
+      if (!t || t.dari !== 'DEMO') return fail('Hanya pemberi tugas yang bisa memeriksa tugas ini.');
+      if (b.keputusan === 'Revisi' && String(b.catatan || '').trim().length < 3) return fail('Tulis apa yang perlu direvisi.');
+      t.status = b.keputusan === 'Diterima' ? 'Selesai' : 'Revisi'; t.catatan = b.catatan || '';
+      if (b.keputusan === 'Diterima') t.progres = 100;
+      db.tgRep.push({ id: 'R' + (db.tgRep.length + 1), tugas: t.id, ts: Date.now(), tanggal: hari, idk: 'DEMO', nama: user.nama, jenis: b.keputusan === 'Diterima' ? 'Diterima' : 'Minta revisi', progres: t.progres, isi: b.catatan || '' });
+      simpan();
+      return ok(Object.assign(tgData(), { pesan: b.keputusan === 'Diterima' ? 'Tugas ditandai selesai.' : 'Permintaan revisi dikirim ke ' + t.keNama.split(' ')[0] + '.' }));
+    }
+    if (b.action === 'tugasUbah') {
+      const t = tgCariD(b.id);
+      if (!t || t.dari !== 'DEMO') return fail('Hanya pemberi tugas yang bisa mengubah tugas ini.');
+      if (b.batal) { t.status = 'Dibatalkan'; t.catatan = b.alasan || ''; }
+      else { if (!b.tenggat || b.tenggat < hari) return fail('Pilih tenggat baru mulai hari ini.'); t.tenggat = b.tenggat; }
+      db.tgRep.push({ id: 'R' + (db.tgRep.length + 1), tugas: t.id, ts: Date.now(), tanggal: hari, idk: 'DEMO', nama: user.nama, jenis: b.batal ? 'Dibatalkan' : 'Tenggat diubah', progres: t.progres, isi: b.batal ? (b.alasan || '') : 'Tenggat menjadi ' + b.tenggat });
+      simpan();
+      return ok(Object.assign(tgData(), { pesan: b.batal ? 'Tugas dibatalkan.' : 'Tenggat diubah.' }));
+    }
+    if (b.action === 'tugasDetail') {
+      const t = tgCariD(b.id);
+      if (!t) return fail('Tugas tidak ditemukan.');
+      return ok({ tugas: tgPub(t), timeline: db.tgRep.filter(r => r.tugas === t.id).sort((a, c) => a.ts - c.ts).map(r => Object.assign({}, r, { adaLampiran: !!r.lamp, lampData: undefined })) });
+    }
+    if (b.action === 'tugasLampiran') {
+      const r = db.tgRep.find(x => x.id === b.id);
+      const svg = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#EFE9F1"/><text x="300" y="210" font-family="sans-serif" font-size="28" text-anchor="middle" fill="#5A0F33">Foto lampiran (demo)</text></svg>');
+      return ok({ lampiran: { tipe: 'image/jpeg', dataUrl: (r && r.lampData) || svg } });
+    }
+    // ---- rapor (demo) ----
+    if (!db.rp) db.rp = { 'D-T1': [[4, 4, 3, 5], []], 'D-SPV1': [[], []] };
+    const rpData = () => {
+      const tim = [
+        { id: 'D-T1', nama: 'Meysha Ardhina', posisi: 'FAT Team', dept: 'Finance & Accounting' },
+        { id: 'D-SPV1', nama: 'Nikki Ferdiana', posisi: 'SPV of FAT', dept: 'Finance & Accounting' },
+      ];
+      const nilai = a => a && a.length === 4 ? (a.reduce((x, y) => x + y, 0) / 20 * 100).toFixed(0) + '%' : '';
+      const mk = x => ({ id: x.id, nama: x.nama, posisi: x.posisi, dept: x.dept, penilai: user.nama, aspek1: db.rp[x.id][0], aspek2: db.rp[x.id][1],
+        nilai1: nilai(db.rp[x.id][0]), nilai2: nilai(db.rp[x.id][1]), catatan: db.rp[x.id][2] || '' });
+      return { aktif: true, tahun: '2027', bobot: { kpi: '70%', komp: '30%' }, skala: 5, semesterIni: 1, level: 3, bisaSemua: false,
+        grade: [{ min: '0%', grade: 'E' }, { min: '60%', grade: 'D' }, { min: '70%', grade: 'C' }, { min: '80%', grade: 'B' }, { min: '90%', grade: 'A' }],
+        aspek: ['Kedisiplinan', 'Kerja Sama', 'Inisiatif', 'Kualitas Kerja'], bulan: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+        saya: { id: 'DEMO', nama: user.nama, posisi: 'People & Operations Manager', dept: 'People & Operations', penilai: 'Moch. Irsyad',
+          s1: { kpi: '94,5%', komp: '90%', akhir: '93,2%', grade: 'A' }, s2: { kpi: '', komp: '', akhir: '', grade: '' },
+          aspek1: [5, 4, 5, 4], aspek2: [], catatan: 'Sistem absen online sangat membantu. Pertahankan.',
+          kpiBulan: { tl: user.nama, bulan: ['92%', '96%', '95%', '93%', '97%', '94%', '', '', '', '', '', ''], s1: '94,5%', s2: '', tahun: '94,5%' } },
+        tidakDinilai: false,
+        menilai: tim.map(mk),
+        semua: tim.map(x => Object.assign(mk(x), { s1: { kpi: '91%', komp: nilai(db.rp[x.id][0]), akhir: db.rp[x.id][0].length ? '88,5%' : '', grade: db.rp[x.id][0].length ? 'B' : '' }, s2: { kpi: '', komp: '', akhir: '', grade: '' }, bisaNilai: true,
+          kpiBulan: { bulan: ['90%', '92%', '91%', '', '', '', '', '', '', '', '', ''] } })),
+      };
+    };
+    if (b.action === 'rapor') return ok(rpData());
+    if (b.action === 'raporNilai') {
+      if (!db.rp[b.idk]) return fail('Anda tidak bisa mengisi nilainya.');
+      if (!b.nilai || b.nilai.length !== 4 || b.nilai.some(v => !(v >= 1 && v <= 5))) return fail('Isi keempat aspek dengan nilai 1 sampai 5.');
+      db.rp[b.idk][b.semester === 2 ? 1 : 0] = b.nilai; db.rp[b.idk][2] = b.catatan || '';
+      simpan();
+      return ok(Object.assign(rpData(), { pesan: 'Nilai kompetensi semester ' + b.semester + ' tersimpan.' }));
+    }
+    if (b.action === 'status') return ok({ user: user, hariIni: status(), lokasi: db.lokasi || lokasi, shift: shift, aturan: { wajibFoto: true, tolakDiLuar: false, toleransi: 0, istirahat: 60 }, pengajuan: pgRingkas(), lembur: { saldo: 1.75 },
+      tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true });
     if (b.action === 'ubahBiodata') {
       if (db.pgj.some(x => x.idk === 'DEMO' && x.jenis === 'Ubah Biodata' && x.status === 'Menunggu')) return fail('Perubahan biodata Anda sebelumnya masih menunggu persetujuan HRD. Batalkan dulu di menu Pengajuan bila ingin mengubah lagi.');
       const lab = {}; DEMO_UBAH.forEach(f => { lab[f.kunci] = f; });
