@@ -230,6 +230,10 @@
   .bio-edit h4 { margin: 6px 0 -4px; font-size: 15px; color: var(--berry); }
   .bio-edit textarea { min-height: 64px; }
   .bio-status { text-align: center; font-size: 14px; }
+  .telat-box { margin-top: 12px; background: var(--amber-bg); border-radius: 14px; padding: 10px 14px; font-size: 14.5px; }
+  .telat-judul { font-weight: 700; color: var(--amber); margin-bottom: 4px; }
+  .telat-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+  .telat-row small { color: var(--muted); }
   .req-note { font-size: 13.5px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #EFE9F1; }
   .req-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
   .btn.sm { width: auto; padding: 9px 16px; font-size: 14.5px; border-radius: 12px; }
@@ -520,7 +524,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.2.0';
+  const VERSI = '3.3.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -764,8 +768,12 @@
     $('catatan').placeholder = tugas ? 'Misal: stock opname gudang, persiapan event' : 'Misal: kunjungan ke toko cabang';
     const sel = $('shiftSel');
     sel.innerHTML = state.shift.map(s => '<option value="' + esc(s.nama) + '">' + esc(s.nama) + ' (' + esc(s.masuk) + '–' + esc(s.pulang) + ')</option>').join('');
-    const terakhir = localStorage.getItem('absen_shift');
-    if (terakhir && state.shift.some(s => s.nama === terakhir)) sel.value = terakhir;
+    // pilihan awal: shift yang jam masuknya paling dekat dengan jam sekarang
+    if (state.shift.length > 1) {
+      const hm = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.now() + offset)).split(':'), m = +hm[0] * 60 + +hm[1];
+      const jarak = s => { const p = s.masuk.split(':'), d = Math.abs(p[0] * 60 + +p[1] - m); return Math.min(d, 1440 - d); };
+      sel.value = state.shift.slice().sort((a, b) => jarak(a) - jarak(b))[0].nama;
+    }
     $('shiftField').classList.toggle('hidden', jenis !== 'Masuk' || !state.shift.length);
     const w = jenis === 'Pulang' ? wajibPulang() : null;
     const kurang = w ? Math.ceil((w.ts - (Date.now() + offset)) / 60000) : 0;
@@ -1100,6 +1108,13 @@
     setBadge(ant.length);
   }
 
+  function teksTelat(tl) {
+    if (!tl) return '';
+    const baris = (judul, x) => '<div class="telat-row"><span>' + judul + ' <small>(' + esc(x.bulan) + ')</small></span><b class="num">' +
+      (x.kali ? x.kali + ' kali · ' + teksMenit(x.menit) : 'Tidak pernah') + '</b></div>';
+    return '<div class="telat-box"><div class="telat-judul">Terlambat</div>' + baris('Bulan ini', tl.ini) + (tl.lalu ? baris('Bulan lalu', tl.lalu) : '') + '</div>';
+  }
+
   function tampilRekap(rk, lembur) {
     const el = $('rekapCard');
     if (!rk) { el.classList.add('hidden'); return; }
@@ -1107,8 +1122,10 @@
     el.innerHTML = '<h3>Rekap tahun ' + esc(rk.tahun) + '</h3>' +
       '<div class="rekap-grid num"><div><b>' + t.sakit + '</b><span>Sakit</span></div><div><b>' + t.ijin + '</b><span>Ijin</span></div>' +
       '<div><b>' + t.setengah + '</b><span>½ hari</span></div><div><b>' + t.cuti + '</b><span>Cuti</span></div></div>' +
-      (rk.bulan.length ? '<details class="rekap-bln"><summary>Lihat per bulan</summary><table class="tbl num"><thead><tr><th>Bulan</th><th>Sakit</th><th>Ijin</th><th>½ hari</th><th>Cuti</th></tr></thead><tbody>' +
-        rk.bulan.slice().reverse().map(b => '<tr><td>' + esc(b.bulan) + '</td>' + sel(b.sakit) + sel(b.ijin) + sel(b.setengah) + sel(b.cuti) + '</tr>').join('') +
+      teksTelat(rk.telat) +
+      (rk.bulan.length ? '<details class="rekap-bln"><summary>Lihat per bulan</summary><table class="tbl num"><thead><tr><th>Bulan</th><th>Sakit</th><th>Ijin</th><th>½ hari</th><th>Cuti</th><th>Telat</th></tr></thead><tbody>' +
+        rk.bulan.slice().reverse().map(b => '<tr><td>' + esc(b.bulan) + '</td>' + sel(b.sakit) + sel(b.ijin) + sel(b.setengah) + sel(b.cuti) +
+          (b.telat == null ? '<td class="nol">–</td>' : sel(b.telat)) + '</tr>').join('') +
         '</tbody></table></details>' : '') +
       (lembur != null ? '<div class="lembur-line">Saldo jam lembur bulan ini: <b class="num">' + teksJam(lembur) + ' jam</b></div>' : '');
     el.classList.remove('hidden');
@@ -1456,7 +1473,8 @@
           reimb: { plafon: 500000, total: klaim, saldo: 500000 - klaim, menunggu: jml('Reimbursement', 'nominal', 'Menunggu') },
           lembur: 1.75 },
         rekap: { tahun: hari.slice(0, 4), total: { sakit: 4, ijin: 2, setengah: 1, cuti: 3 }, bulan: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
-          .slice(0, Number(hari.slice(5, 7))).map((b, i) => ({ bulan: b, sakit: [1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0][i], ijin: [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0][i], setengah: i === 10 ? 1 : 0, cuti: i === 5 ? 3 : 0 })) },
+          .slice(0, Number(hari.slice(5, 7))).map((b, i) => ({ bulan: b, sakit: [1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0][i], ijin: [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0][i], setengah: i === 10 ? 1 : 0, cuti: i === 5 ? 3 : 0, telat: i === 10 ? 3 : null, telatMenit: i === 10 ? 41 : null })),
+          telat: { ini: { bulan: 'November', kali: 3, menit: 41 }, lalu: null } },
         antrian: db.pgj.filter(x => x.status === 'Menunggu').sort((p, q) => p.diajukan - q.diajukan),
       };
     };
