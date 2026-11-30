@@ -340,6 +340,31 @@
   .slip-gabung b { font-size: 20px; white-space: nowrap; }
   .slip-gabung span { padding-right: 10px; }
 
+  /* ---------- cashbon ---------- */
+  .ico.cash { background: #E6EEF8; color: #1F4E78; }
+  .cb-sec { display: grid; gap: 10px; }
+  .cb-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+  .cb-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .cb-top b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .cb-top .who { font-size: 13.5px; color: var(--muted); }
+  .cb-top .tag { flex: none; }
+  .cb-ket { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .cb-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
+  .cb-steps div { font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: center; }
+  .cb-steps div::before { content: ''; display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 5px; }
+  .cb-steps div.ok { color: var(--mint); } .cb-steps div.ok::before { background: var(--mint); }
+  .cb-steps div.now { color: var(--amber); } .cb-steps div.now::before { background: var(--amber); }
+  .cb-steps div.no { color: var(--red); } .cb-steps div.no::before { background: var(--red); }
+  .cb-jadwal { font-size: 13.5px; background: #F6F4F8; border-radius: 12px; padding: 8px 12px; }
+  .cb-jadwal div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .cb-jadwal .lewat { color: var(--muted); text-decoration: line-through; }
+  .cb-note { font-size: 13.5px; padding: 8px 10px; border-radius: 10px; background: #EFE9F1; }
+  .cb-bank { background: #E6EEF8; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; }
+  .cb-bank b { font-size: 17px; letter-spacing: .02em; }
+  .cb-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .cb-img { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
+  .cb-pdf { width: 100%; height: 60vh; border: 1px solid var(--line); border-radius: 14px; }
+
   .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: r .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
   @keyframes r { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .spin { animation-duration: 2s; } }
@@ -413,6 +438,7 @@
       </div>
       <div class="card hidden" id="rekapCard"></div>
       <div class="jenis-grid" id="jenisGrid"></div>
+      <div id="cbWrap" class="stack"></div>
 
       <div id="pgAntrianWrap" class="stack hidden">
         <h2 class="sec">Menunggu persetujuan Anda <span id="pgAntrianJml"></span></h2>
@@ -526,6 +552,41 @@
   </div>
 </div>
 
+<!-- SHEET CASHBON: AJUKAN -->
+<div class="sheet-wrap hidden" id="cbFormWrap">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cbTitle">
+    <div class="grab"></div>
+    <h2 id="cbTitle">Pengajuan cashbon</h2>
+    <div class="stack" style="margin-top:0">
+      <label class="field">Nominal cashbon
+        <div class="rp"><span>Rp</span><input id="cbNominal" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+      </label>
+      <label class="field">Dibayar lewat potongan gaji<select id="cbCicilan"></select></label>
+      <div class="msg info" id="cbInfo"></div>
+      <label class="field">Untuk keperluan apa?
+        <textarea id="cbAlasan" rows="3" maxlength="300" placeholder="Misal: biaya sekolah anak"></textarea>
+      </label>
+      <div id="cbMsg" class="msg err hidden" role="alert"></div>
+      <button class="btn" type="button" id="cbKirim">Ajukan cashbon</button>
+      <button class="btn ghost" type="button" id="cbBatal">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET CASHBON: TINJAU (MANAGER) / TRANSFER (FAT) / BUKTI -->
+<div class="sheet-wrap hidden" id="cbAksiWrap">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="caTitle">
+    <div class="grab"></div>
+    <h2 id="caTitle">Cashbon</h2>
+    <div class="stack" style="margin-top:0">
+      <div id="caIsi" class="stack"></div>
+      <div id="caMsg" class="msg err hidden" role="alert"></div>
+      <div id="caTombol" class="stack"></div>
+      <button class="btn ghost" type="button" id="caTutup">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <!-- SHEET SLIP GAJI -->
 <div class="sheet-wrap hidden" id="slipWrap">
   <div class="sheet full" role="dialog" aria-modal="true" aria-labelledby="slTitle">
@@ -610,7 +671,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.5.0';
+  const VERSI = '3.6.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1174,6 +1235,9 @@
     const total = s.rincian.reduce((t, d) => t + (Number(d.bersih) || 0), 0);
     $('slSlip').innerHTML = (s.revisiMulai ? '<div class="msg info" style="font-size:14px">Slip ini sedang direvisi. Versi revisi tersedia mulai ' + esc(s.revisiMulai) + '.</div>' : '') +
       s.rincian.map(satu).join('') +
+      ((s.cashbon || []).length ? '<div class="msg info" style="font-size:14px;margin-top:10px">Cicilan cashbon bulan ini ' +
+        s.cashbon.map(c => rupiah(c.nominal) + ' (cicilan ke-' + esc(String(c.ke).replace('/', ' dari ')) + ')').join(', ') +
+        ', sudah termasuk di Tagihan perusahaan.</div>' : '') +
       (s.rincian.length > 1 ? '<div class="slip-gabung"><span>Total gaji bersih ' + esc(s.bulan) + '</span><b class="num">' + rpSlip(total) + '</b></div>' : '');
   }
 
@@ -1234,6 +1298,7 @@
     'Reimbursement': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
     'Ganti PIN': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>',
     'Ubah Biodata': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 21c1-3.5 3.5-5.5 6-5.5M14 20l1-3.5 5-5 2.5 2.5-5 5z"/></svg>',
+    'Cashbon': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5v.01M18 15.5v.01"/></svg>',
   };
   const JENIS = {
     'Ijin': { judul: 'Ijin tidak masuk', sub: 'Keperluan pribadi, sehari atau setengah hari', cls: 'ijin',
@@ -1246,13 +1311,14 @@
       ket: 'Keterangan pengobatan', ph: 'Misal: periksa gigi di Klinik Sehat', lamp: 'Foto nota / kuitansi' },
     'Ganti PIN': { judul: 'Ganti PIN', cls: 'pin' },
     'Ubah Biodata': { judul: 'Ubah biodata', cls: 'pin' },
+    'Cashbon': { judul: 'Cashbon', sub: 'Pinjaman dipotong dari gaji, bisa dicicil', cls: 'cash' },
   };
   const JENIS_FORM = ['Ijin', 'Sakit', 'Cuti Tahunan', 'Reimbursement'];
   const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const TAG_STATUS = { Menunggu: 'warn', Disetujui: 'good', Ditolak: 'bad', Dibatalkan: '' };
   let pg = null, formJenis = '', lampiran = null, putusId = '', mengajukan = false;
 
-  $('jenisGrid').innerHTML = JENIS_FORM.map(k => '<button class="jenis-btn" type="button" data-jenis="' + esc(k) + '">' +
+  $('jenisGrid').innerHTML = JENIS_FORM.concat(['Cashbon']).map(k => '<button class="jenis-btn" type="button" data-jenis="' + esc(k) + '">' +
     '<span class="ico ' + JENIS[k].cls + '">' + IKON[k] + '</span><b>' + esc(JENIS[k].judul) + '</b><small>' + esc(JENIS[k].sub) + '</small></button>').join('');
 
   function rupiah(n) { return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
@@ -1320,7 +1386,9 @@
       : '<li class="empty-state small">Tidak ada pengajuan yang menunggu.</li>';
     $('pgList').innerHTML = (r.pengajuan || []).length ? r.pengajuan.map(x => itemPg(x, false)).join('')
       : '<li class="empty-state small">Belum ada pengajuan. Pilih salah satu jenis di atas untuk mengajukan.</li>';
-    setBadge(ant.length);
+    tampilCashbon(r.cashbon);
+    const cbT = r.cashbon ? (r.cashbon.antrianManager || []).length + (r.cashbon.antrianFat || []).length : 0;
+    setBadge(ant.length + cbT);
   }
 
   function teksTelat(tl, judul) {
@@ -1370,7 +1438,9 @@
 
   $('v-pengajuan').addEventListener('click', async e => {
     const jb = e.target.closest('[data-jenis]');
-    if (jb) { bukaForm(jb.dataset.jenis); return; }
+    if (jb) { if (jb.dataset.jenis === 'Cashbon') bukaCashbon(); else bukaForm(jb.dataset.jenis); return; }
+    const cbb = e.target.closest('[data-cb]');
+    if (cbb) { aksiCashbon(cbb.dataset.cb, cbb.dataset.id, cbb); return; }
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'putus') { bukaPutus(b.dataset.id); return; }
@@ -1381,6 +1451,197 @@
       catch (err) { toast(err.message, 5000); b.disabled = false; }
     }
   });
+
+  // ================= CASHBON =================
+  let cbData = null, cbAktif = null, cbBukti = null, cbProses = false;
+  const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function cbGeser(k, n) { const p = k.split('-').map(Number), t = p[0] * 12 + p[1] - 1 + n; return Math.floor(t / 12) + '-' + ('0' + (t % 12 + 1)).slice(-2); }
+  function cbBulan(k) { const p = k.split('-').map(Number); return BLN[p[1] - 1] + ' ' + p[0]; }
+  function cbJadwal(nom, n, k) { const per = Math.floor(nom / n); return Array.from({ length: n }, (_, i) => ({ bulan: cbBulan(cbGeser(k, i)), nominal: i === n - 1 ? nom - per * (n - 1) : per })); }
+  const CB_TAG = { 'Menunggu Manager': ['warn', 'Direview Manager'], 'Menunggu Transfer': ['warn', 'Menunggu transfer'],
+    'Cair': ['good', 'Sudah cair'], 'Ditolak': ['bad', 'Ditolak'], 'Dibatalkan': ['', 'Dibatalkan'] };
+  function cbTag(x) { const t = x.lunas ? ['good', 'Lunas'] : (CB_TAG[x.status] || ['', x.status]); return '<span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>'; }
+  function cbTglJam(ms) { return ms ? fmt(new Date(ms), { day: 'numeric', month: 'short' }) + ' ' + fmt(new Date(ms), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace('.', ':') : ''; }
+  function cbLangkah(x) {
+    const st = x.status;
+    const kls = [
+      'ok',
+      st === 'Menunggu Manager' ? 'now' : st === 'Ditolak' ? 'no' : st === 'Dibatalkan' ? '' : 'ok',
+      st === 'Menunggu Transfer' ? 'now' : st === 'Cair' ? 'ok' : '',
+      x.lunas ? 'ok' : st === 'Cair' ? 'now' : '',
+    ];
+    const label = ['Diajukan', st === 'Ditolak' ? 'Ditolak' : 'Disetujui', 'Ditransfer', 'Lunas'];
+    return '<div class="cb-steps">' + label.map((l, i) => '<div class="' + kls[i] + '">' + l + '</div>').join('') + '</div>';
+  }
+  function cbJadwalHtml(x) {
+    if (!x.jadwal || !x.jadwal.length) return x.cicilan > 1 && x.status !== 'Ditolak' && x.status !== 'Dibatalkan'
+      ? '<div class="cb-ket">Dicicil ' + x.cicilan + ' bulan, ' + rupiah(x.perBulan) + ' per bulan</div>' : '';
+    return '<div class="cb-jadwal">' + x.jadwal.map(j => '<div class="' + (j.lewat ? 'lewat' : '') + '"><span>Potong gaji ' + esc(j.bulan) +
+      '</span><b class="num">' + rupiah(j.nominal) + '</b></div>').join('') + '</div>';
+  }
+  function cbKartu(x, mode) {
+    const siapa = mode === 'saya' ? 'Diajukan ' + cbTglJam(x.diajukan) : esc(x.nama) + ' · ' + esc(x.management || '');
+    let isi = '<div class="cb-top"><div><b class="num">' + rupiah(x.nominal) + '</b><div class="who">' + siapa +
+      (x.cicilan > 1 ? ' · cicil ' + x.cicilan + 'x' : '') + '</div></div>' + (mode === 'manager' ? '' : cbTag(x)) + '</div>' +
+      '<div class="cb-ket">Keperluan: ' + esc(x.alasan) + '</div>';
+    if (mode === 'saya' || mode === 'tim') isi += cbLangkah(x);
+    if (mode === 'manager' && x.gajiPokok) isi += '<div class="cb-ket">Gaji pokok ' + rupiah(x.gajiPokok) + ' · maksimal cashbon ' + rupiah(x.maks) + '</div>';
+    if (mode === 'fat' && x.bank) isi += '<div class="cb-bank">Transfer ke ' + esc(x.bank.bank || '') + '<br><b class="num">' + esc(x.bank.rekening || '–') +
+      '</b><br>a.n. ' + esc(x.bank.atasNama || x.nama) + '</div>';
+    if (mode !== 'manager') isi += cbJadwalHtml(x);
+    if (x.status === 'Menunggu Transfer' && mode === 'saya') isi += '<div class="cb-note">Disetujui Manager, sedang diproses FAT (' + esc(x.fatNama) + ').</div>';
+    if (x.catatan) isi += '<div class="cb-note">Catatan Manager: ' + esc(x.catatan) + '</div>';
+    if (x.catatanFat && x.status === 'Cair') isi += '<div class="cb-note">Catatan FAT: ' + esc(x.catatanFat) + '</div>';
+    if (x.status === 'Cair' && mode !== 'fat') isi += '<div class="cb-ket">Ditransfer ' + cbTglJam(x.ditransfer) + (x.olehFat ? ' oleh ' + esc(x.olehFat) : '') + '</div>';
+    const tombol = [];
+    if (mode === 'saya' && x.status === 'Menunggu Manager') tombol.push('<button class="link-btn" type="button" data-cb="batal" data-id="' + esc(x.id) + '">Batalkan pengajuan</button>');
+    if (mode === 'manager') tombol.push('<button class="btn sm ok" type="button" data-cb="tinjau" data-id="' + esc(x.id) + '">Tinjau</button>');
+    if (mode === 'fat') tombol.push('<button class="btn sm ok" type="button" data-cb="transfer" data-id="' + esc(x.id) + '">Sudah transfer, unggah bukti</button>');
+    if (x.adaBukti) tombol.push('<button class="link-btn" type="button" data-cb="bukti" data-id="' + esc(x.id) + '">Lihat bukti transfer</button>');
+    if (tombol.length) isi += '<div class="cb-acts">' + tombol.join('') + '</div>';
+    return '<div class="cb-card">' + isi + '</div>';
+  }
+  function tampilCashbon(c) {
+    cbData = c;
+    const w = $('cbWrap');
+    if (!c) { w.innerHTML = ''; return; }
+    const sec = (judul, list, mode, kosong) => '<div class="cb-sec"><h2 class="sec">' + judul + (list.length ? ' <span>(' + list.length + ')</span>' : '') + '</h2>' +
+      (list.length ? list.map(x => cbKartu(x, mode)).join('') : '<p class="empty-state small">' + kosong + '</p>') + '</div>';
+    let h = '';
+    if (c.manager) h += sec('Cashbon menunggu persetujuan Anda', c.antrianManager || [], 'manager', 'Tidak ada cashbon yang menunggu.');
+    if (c.fat) h += sec('Cashbon siap ditransfer', c.antrianFat || [], 'fat', 'Tidak ada cashbon yang perlu ditransfer.');
+    if ((c.saya || []).length) h += sec('Cashbon saya', c.saya, 'saya', '');
+    if ((c.manager || c.fat) && (c.tim || []).length) h += sec('Cashbon tim terbaru', c.tim, 'tim', '');
+    w.innerHTML = h;
+  }
+
+  // ---- ajukan ----
+  function bukaCashbon() {
+    const b = (cbData && cbData.bisa) || { boleh: true, maksCicilan: 3 };
+    if (!b.boleh) { toast(b.alasan || 'Cashbon sebelumnya belum lunas.', 6000); return; }
+    $('cbNominal').value = ''; $('cbAlasan').value = ''; $('cbMsg').classList.add('hidden');
+    $('cbCicilan').innerHTML = Array.from({ length: b.maksCicilan || 3 }, (_, i) => '<option value="' + (i + 1) + '">' +
+      (i ? 'Dicicil ' + (i + 1) + ' bulan' : 'Sekaligus (1 bulan)') + '</option>').join('');
+    hitungCashbon();
+    $('cbFormWrap').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  }
+  function tutupCashbon() { $('cbFormWrap').classList.add('hidden'); document.body.style.overflow = ''; }
+  function angkaCb() { return Number(String($('cbNominal').value).replace(/\D/g, '')) || 0; }
+  function hitungCashbon() {
+    const b = (cbData && cbData.bisa) || {}, nom = angkaCb(), n = Number($('cbCicilan').value) || 1, info = $('cbInfo');
+    const maks = b.maks != null ? 'Maksimal ' + rupiah(b.maks) + ' (' + b.persen + '% gaji pokok). ' : '';
+    if (b.maks != null && nom > b.maks) { info.className = 'msg err'; info.textContent = 'Melebihi batas. ' + maks; return; }
+    info.className = 'msg info';
+    if (!nom) { info.textContent = maks + 'Cicilan dipotong dari gaji mulai ' + (b.bulanMulai || 'bulan ini') + ', setelah cashbon cair.'; return; }
+    const j = cbJadwal(nom, n, b.mulai || hariIniStr().slice(0, 7));
+    info.textContent = 'Potongan gaji: ' + j.map(x => x.bulan + ' ' + rupiah(x.nominal)).join(', ') + '. ' + maks;
+  }
+  $('cbNominal').addEventListener('input', () => { const n = angkaCb(); $('cbNominal').value = n ? n.toLocaleString('id-ID') : ''; hitungCashbon(); });
+  $('cbCicilan').addEventListener('change', hitungCashbon);
+  $('cbBatal').addEventListener('click', tutupCashbon);
+  $('cbFormWrap').addEventListener('click', e => { if (e.target === $('cbFormWrap') && !cbProses) tutupCashbon(); });
+  $('cbKirim').addEventListener('click', async () => {
+    if (cbProses) return;
+    const msg = $('cbMsg'), btn = $('cbKirim');
+    msg.classList.add('hidden');
+    if (!angkaCb()) { msg.textContent = 'Isi nominal cashbon.'; msg.classList.remove('hidden'); return; }
+    if ($('cbAlasan').value.trim().length < 5) { msg.textContent = 'Tuliskan keperluan cashbon.'; msg.classList.remove('hidden'); $('cbAlasan').focus(); return; }
+    cbProses = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…';
+    try {
+      const r = await api('cashbonAjukan', { nominal: angkaCb(), cicilan: Number($('cbCicilan').value), alasan: $('cbAlasan').value.trim() });
+      tutupCashbon(); tampilPengajuan(r); toast(r.pesan, 5000);
+    } catch (err) { msg.textContent = err.message; msg.classList.remove('hidden'); }
+    finally { cbProses = false; btn.disabled = false; btn.textContent = 'Ajukan cashbon'; }
+  });
+
+  // ---- tinjau / transfer / bukti ----
+  function cbCari(id) {
+    const c = cbData || {};
+    return [].concat(c.antrianManager || [], c.antrianFat || [], c.saya || [], c.tim || []).find(x => x.id === id);
+  }
+  function bukaAksi(judul, isi, tombol) {
+    $('caTitle').textContent = judul; $('caIsi').innerHTML = isi; $('caTombol').innerHTML = tombol;
+    $('caMsg').classList.add('hidden'); cbBukti = null;
+    $('cbAksiWrap').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  }
+  function tutupAksi() { $('cbAksiWrap').classList.add('hidden'); $('caIsi').innerHTML = ''; document.body.style.overflow = ''; cbBukti = null; }
+  $('caTutup').addEventListener('click', tutupAksi);
+  $('cbAksiWrap').addEventListener('click', e => { if (e.target === $('cbAksiWrap') && !cbProses) tutupAksi(); });
+  function caGagal(t) { $('caMsg').textContent = t; $('caMsg').className = 'msg err'; }
+
+  async function aksiCashbon(jenis, id, btn) {
+    const x = cbCari(id);
+    if (!x) return;
+    if (jenis === 'batal') {
+      if (!confirm('Batalkan pengajuan cashbon ini?')) return;
+      btn.disabled = true;
+      try { const r = await api('cashbonBatalkan', { id: id }); tampilPengajuan(r); toast(r.pesan); }
+      catch (err) { toast(err.message, 5000); btn.disabled = false; }
+      return;
+    }
+    if (jenis === 'tinjau') {
+      const maks = Math.max((cbData.bisa && cbData.bisa.maksCicilan) || 3, x.cicilan);
+      bukaAksi('Tinjau cashbon', cbKartu(x, 'manager').replace(/<div class="cb-acts">[\s\S]*<\/div><\/div>$/, '</div>') +
+        '<label class="field">Cicilan<select id="caCicilan">' + Array.from({ length: maks }, (_, i) => '<option value="' + (i + 1) + '"' + (i + 1 === x.cicilan ? ' selected' : '') + '>' +
+          (i ? (i + 1) + ' bulan' : 'Sekaligus') + (i + 1 === x.cicilan ? ' (pilihan karyawan)' : '') + '</option>').join('') + '</select></label>' +
+        '<label class="field">Catatan <span class="opt">(wajib bila ditolak)</span><textarea id="caCatatan" rows="2" maxlength="300"></textarea></label>',
+        '<button class="btn ok" type="button" id="caSetuju">Setujui & teruskan ke FAT</button><button class="btn danger" type="button" id="caTolak">Tolak</button>');
+      const putus = async kep => {
+        if (cbProses) return;
+        const cat = $('caCatatan').value.trim();
+        if (kep === 'Ditolak' && !cat) { caGagal('Tulis alasan penolakan supaya karyawan tahu.'); $('caCatatan').focus(); return; }
+        cbProses = true; ['caSetuju', 'caTolak'].forEach(i => { $(i).disabled = true; });
+        try {
+          const r = await api('cashbonPutuskan', { id: id, keputusan: kep, cicilan: Number($('caCicilan').value), catatan: cat });
+          tutupAksi(); tampilPengajuan(r); toast(r.pesan, 5000);
+        } catch (err) { caGagal(err.message); }
+        finally { cbProses = false; ['caSetuju', 'caTolak'].forEach(i => { if ($(i)) $(i).disabled = false; }); }
+      };
+      $('caSetuju').addEventListener('click', () => putus('Disetujui'));
+      $('caTolak').addEventListener('click', () => putus('Ditolak'));
+      return;
+    }
+    if (jenis === 'transfer') {
+      bukaAksi('Transfer cashbon', cbKartu(x, 'fat').replace(/<div class="cb-acts">[\s\S]*<\/div><\/div>$/, '</div>') +
+        '<div class="field"><span>Bukti transfer</span><div class="file-row">' +
+        '<label class="btn quiet">Ambil foto<input type="file" accept="image/*" capture="environment" id="caKamera" class="hidden"></label>' +
+        '<label class="btn quiet">Pilih file<input type="file" accept="image/*,application/pdf" id="caFile" class="hidden"></label></div>' +
+        '<div class="prev hidden" id="caPrev"></div></div>' +
+        '<label class="field">Catatan <span class="opt">(opsional)</span><input id="caCatatan" maxlength="300" placeholder="Misal: transfer BCA, ref 12345"></label>',
+        '<button class="btn ok" type="button" id="caCair">Tandai sudah cair</button>');
+      const pilih = async e => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        try {
+          cbBukti = f.type === 'application/pdf' ? await bacaDataUrl(f) : await kecilkanFoto(f);
+          const p = $('caPrev'); p.classList.remove('hidden');
+          p.innerHTML = (f.type === 'application/pdf' ? '<div class="pdf">PDF</div>' : '<img alt="" src="' + cbBukti + '">') + '<span>' + esc(f.name) + '</span>';
+        } catch (err) { caGagal(err.message); }
+      };
+      $('caKamera').addEventListener('change', pilih); $('caFile').addEventListener('change', pilih);
+      $('caCair').addEventListener('click', async () => {
+        if (cbProses) return;
+        if (!cbBukti) { caGagal('Lampirkan foto atau PDF bukti transfer.'); return; }
+        cbProses = true; const b = $('caCair'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Mengirim…';
+        try {
+          const r = await api('cashbonCair', { id: id, bukti: cbBukti, catatan: $('caCatatan').value.trim() });
+          tutupAksi(); tampilPengajuan(r); toast(r.pesan, 5000);
+        } catch (err) { caGagal(err.message); b.disabled = false; b.textContent = 'Tandai sudah cair'; }
+        finally { cbProses = false; }
+      });
+      return;
+    }
+    if (jenis === 'bukti') {
+      bukaAksi('Bukti transfer', '<p class="hint">Memuat bukti transfer…</p>', '');
+      try {
+        const r = await api('cashbonBukti', { id: id });
+        const d = r.bukti;
+        $('caIsi').innerHTML = '<div class="cb-ket">' + esc(x.nama) + ' · ' + rupiah(x.nominal) + ' · ditransfer ' + cbTglJam(x.ditransfer) + '</div>' +
+          (/pdf/.test(d.tipe) ? '<embed class="cb-pdf" type="application/pdf" src="' + d.dataUrl + '">' : '<img class="cb-img" alt="Bukti transfer" src="' + d.dataUrl + '">');
+      } catch (err) { $('caIsi').innerHTML = ''; caGagal(err.message); }
+    }
+  }
 
   // ---------- form ----------
   function aturanPg() { return (pg && pg.aturan) || { libur: [0], ijinH: 1, cutiH: 7, sakitWajibMulai: 3, sakitKe: 1, cutiTeks: '' }; }
@@ -1677,11 +1938,27 @@
       simpan();
     }
     const libur = [0];
+    function cbDemo() {
+      const pub = x => Object.assign({}, x, { adaBukti: !!x.bukti, jadwal: x.jadwal || [], lunas: false });
+      const saya = (db.cb || []).filter(x => x.idk === 'DEMO');
+      const aktif = saya.find(x => ['Menunggu Manager', 'Menunggu Transfer', 'Cair'].indexOf(x.status) >= 0);
+      const k = hari.slice(0, 7);
+      return {
+        saya: saya.slice().reverse().map(pub),
+        bisa: { boleh: !aktif, alasan: aktif ? 'Anda masih punya cashbon ' + rupiah(aktif.nominal) + '. Cashbon baru bisa diajukan setelah lunas.' : '',
+          maks: 1050000, persen: 50, maksCicilan: 3, mulai: k, bulanMulai: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][+k.slice(5) - 1] + ' ' + k.slice(0, 4) },
+        manager: true, fat: true,
+        antrianManager: (db.cb || []).filter(x => x.status === 'Menunggu Manager').map(pub),
+        antrianFat: (db.cb || []).filter(x => x.status === 'Menunggu Transfer' && x.fat === 'DEMO').map(x => Object.assign(pub(x), { bank: x.bank || { bank: 'BCA', rekening: '0332322921', atasNama: x.nama } })),
+        tim: (db.cb || []).filter(x => x.idk !== 'DEMO' && ['Cair', 'Ditolak'].indexOf(x.status) >= 0).map(pub),
+      };
+    }
     const pgData = () => {
       const milik = db.pgj.filter(x => x.idk === 'DEMO').sort((p, q) => q.diajukan - p.diajukan);
       const jml = (jenis, f, st) => milik.filter(x => x.jenis === jenis && x.status === st).reduce((t, x) => t + (Number(x[f]) || 0), 0);
       const cutiPakai = 3 + jml('Cuti Tahunan', 'hari', 'Disetujui'), klaim = 120000 + jml('Reimbursement', 'nominal', 'Disetujui');
       return {
+        cashbon: cbDemo(),
         pengajuan: milik, penyetuju: true,
         aturan: { libur: libur, ijinH: 1, cutiH: 7, sakitWajibMulai: 3, sakitKe: 1,
           cutiTeks: 'Cuti diajukan paling lambat H-7, hanya tanggal 15–31, tidak di hari Senin, tidak bersamaan dengan rekan divisi Head Office.' },
@@ -1699,6 +1976,45 @@
       const h = db.pgj.filter(x => x.idk === 'DEMO' && x.status === 'Disetujui' && x.jenis !== 'Reimbursement' && x.mulai <= hari && x.selesai >= hari)[0];
       return { hariIni: h ? { jenis: h.jenis, setengah: h.hari === 0.5 } : null, antrian: db.pgj.filter(x => x.status === 'Menunggu').length };
     };
+    // ---- cashbon (demo: akun DEMO sekaligus Manager dan FAT) ----
+    if (!db.cb) {
+      db.cb = [
+        { id: 'CB-D-0002', idk: 'D-02', nama: 'Rina Anggraini', management: 'Sudut Cantik - Store', nominal: 300000, cicilan: 2, perBulan: 150000,
+          alasan: 'Biaya servis motor untuk berangkat kerja', status: 'Menunggu Manager', diajukan: Date.now() - 3 * 36e5, gajiPokok: 1500000, maks: 750000 },
+        { id: 'CB-D-0001', idk: 'D-01', nama: 'Bayu Pratama', management: 'Hy London', nominal: 500000, cicilan: 1, perBulan: 500000,
+          alasan: 'Biaya pengobatan orang tua', status: 'Menunggu Transfer', diajukan: Date.now() - 864e5, diputus: Date.now() - 5 * 36e5, fat: 'DEMO', fatNama: 'Karyawan Demo',
+          bank: { bank: 'BCA', rekening: '0332454208', atasNama: 'Bayu Pratama' } },
+      ];
+    }
+    const kNow = hari.slice(0, 7);
+    const cbGsr = (k, n) => { const p = k.split('-').map(Number), t = p[0] * 12 + p[1] - 1 + n; return Math.floor(t / 12) + '-' + ('0' + (t % 12 + 1)).slice(-2); };
+    const cbBln = k => ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][+k.slice(5) - 1] + ' ' + k.slice(0, 4);
+    const cbCari = id => db.cb.find(x => x.id === id);
+    if (b.action === 'cashbonAjukan') {
+      if (!cbDemo().bisa.boleh) return fail(cbDemo().bisa.alasan);
+      if (b.nominal > 1050000) return fail('Maksimal cashbon Anda Rp1.050.000 (50% gaji pokok).');
+      const n = b.cicilan;
+      db.cb.push({ id: 'CB-D-' + String(db.cb.length + 1).padStart(4, '0'), idk: 'DEMO', nama: user.nama, management: user.management, nominal: b.nominal,
+        cicilan: n, perBulan: Math.floor(b.nominal / n), alasan: b.alasan, status: 'Menunggu Manager', diajukan: Date.now(), gajiPokok: 2100000, maks: 1050000 });
+      simpan(); return ok(Object.assign(pgData(), { pesan: 'Pengajuan cashbon ' + rupiah(b.nominal) + ' terkirim. Status: direview Manager.' }));
+    }
+    if (b.action === 'cashbonBatalkan') { cbCari(b.id).status = 'Dibatalkan'; simpan(); return ok(Object.assign(pgData(), { pesan: 'Pengajuan cashbon dibatalkan.' })); }
+    if (b.action === 'cashbonPutuskan') {
+      const x = cbCari(b.id);
+      if (b.keputusan === 'Ditolak' && !b.catatan) return fail('Tulis alasan penolakan supaya karyawan tahu.');
+      x.status = b.keputusan === 'Disetujui' ? 'Menunggu Transfer' : 'Ditolak'; x.catatan = b.catatan; x.diputus = Date.now();
+      if (b.keputusan === 'Disetujui') { x.cicilan = b.cicilan; x.perBulan = Math.floor(x.nominal / b.cicilan); x.fat = 'DEMO'; x.fatNama = 'Karyawan Demo'; }
+      simpan(); return ok(Object.assign(pgData(), { pesan: b.keputusan === 'Disetujui' ? 'Cashbon disetujui dan diteruskan ke FAT (Karyawan Demo).' : 'Cashbon ditolak.' }));
+    }
+    if (b.action === 'cashbonCair') {
+      const x = cbCari(b.id);
+      if (!b.bukti) return fail('Lampirkan foto atau PDF bukti transfer.');
+      x.status = 'Cair'; x.bukti = b.bukti; x.catatanFat = b.catatan; x.ditransfer = Date.now(); x.olehFat = 'Karyawan Demo';
+      const per = Math.floor(x.nominal / x.cicilan);
+      x.jadwal = Array.from({ length: x.cicilan }, (_, i) => ({ bulan: cbBln(cbGsr(kNow, i)), ke: (i + 1) + '/' + x.cicilan, nominal: i === x.cicilan - 1 ? x.nominal - per * (x.cicilan - 1) : per, lewat: false }));
+      simpan(); return ok(Object.assign(pgData(), { pesan: 'Cashbon ' + x.nama + ' ditandai sudah cair. Karyawan dan Manager sudah diberi tahu.' }));
+    }
+    if (b.action === 'cashbonBukti') { const x = cbCari(b.id); return ok({ bukti: { tipe: /^data:application\/pdf/.test(x.bukti) ? 'application/pdf' : 'image/jpeg', dataUrl: x.bukti } }); }
     if (b.action === 'pengajuan') return ok(pgData());
     if (b.action === 'ajukan') {
       if (!b.keterangan) return fail('Tulis alasan atau keterangan.');
