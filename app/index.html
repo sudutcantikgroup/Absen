@@ -369,6 +369,15 @@
   .cb-bank b { font-size: 17px; letter-spacing: .02em; }
   .cb-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .cb-img { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
+  .foto-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .foto-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 5px 10px 5px 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .foto-btn svg { width: 15px; height: 15px; color: var(--berry); flex: none; }
+  .foto-btn.luar { border-color: #EFB2AD; }
+  .foto-btn[aria-pressed=true] { background: var(--plum); border-color: var(--plum); color: #fff; }
+  .foto-btn[aria-pressed=true] svg { color: #fff; }
+  .foto-view { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px; min-height: 120px; display: grid; place-items: center; }
+  .foto-view img { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px; display: block; }
   .cb-pdf { width: 100%; height: 60vh; border: 1px solid var(--line); border-radius: 14px; }
 
 
@@ -447,6 +456,14 @@
   .rp-row b { display: block; font-size: 15px; }
   .rp-row small { display: block; font-size: 13px; color: var(--muted); }
   .rp-row .g { font-weight: 800; font-size: 18px; color: var(--plum); text-align: right; white-space: nowrap; }
+  .host-hari { display: grid; grid-template-columns: 86px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid #ECE6EF; font-size: 14px; }
+  .host-hari:first-of-type { border-top: 0; }
+  .host-hari.ini { font-weight: 700; }
+  .host-hari .h { color: var(--muted); font-weight: 600; }
+  .host-hari .ses { display: flex; flex-wrap: wrap; gap: 6px; }
+  .host-hari .ses span { background: #F6E3EE; color: var(--berry); border-radius: 8px; padding: 2px 8px; font-weight: 700; font-size: 13px; }
+  .host-hari .ses span.off { background: #EFE9F1; color: var(--muted); }
+  .host-hari small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 3px; }
   .rp-row .g small { font-size: 11.5px; font-weight: 600; }
 
   .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: r .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
@@ -502,6 +519,7 @@
     </div>
 
     <div class="punch" id="punch"></div>
+    <div class="panel hidden" id="hostWrap" style="padding-top:4px"></div>
   </div>
 
   <!-- TUGAS -->
@@ -789,7 +807,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.7.2';
+  const VERSI = '3.8.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -867,6 +885,7 @@
       state.lembur = r.lembur && r.lembur.saldo != null ? r.lembur.saldo : null;
       tampilUser(); tampilHariIni(); tampilLokasi(); tampilRingkasPg(r.pengajuan);
       tampilRingkasTugas(r.tugas); state.rapor = !!r.rapor; $('rapBtn').classList.toggle('hidden', !state.rapor);
+      tampilJadwalHost(r.jadwalHost);
     } catch (err) { toast(err.message); }
   }
 
@@ -1049,6 +1068,23 @@
     });
   }
 
+  // ================= JADWAL HOST LIVE =================
+  function teksSesi(x) { return x.mulai + '–' + x.selesai + (x.platform ? ' ' + x.platform : ''); }
+  function tampilJadwalHost(j) {
+    const w = $('hostWrap');
+    if (!j || !j.hari || !j.hari.length) { w.classList.add('hidden'); w.innerHTML = ''; return; }
+    const hariIni = j.hari[0];
+    const baris = j.hari.map((d, i) => '<div class="host-hari' + (i === 0 ? ' ini' : '') + '"><div class="h">' +
+      esc(i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : fmt(new Date(d.tanggal + 'T12:00:00+07:00'), { weekday: 'short', day: 'numeric', month: 'short' })) + '</div><div><div class="ses">' +
+      (d.off ? '<span class="off">OFF</span>' : d.sesi.map(x => '<span>' + esc(x.mulai + '–' + x.selesai) + '</span>').join('')) + '</div>' +
+      (d.off ? '' : '<small>' + esc(d.sesi.map(x => x.platform).filter((x, i, a) => x && a.indexOf(x) === i).join(' · ')) + ' · ' + teksMenit(d.kerjaMenit) +
+        (d.lemburJadwal ? ' (lembur ' + teksMenit(d.lemburJadwal) + ')' : '') + '</small>') + '</div></div>').join('');
+    w.innerHTML = '<details class="rekap-bln"' + (hariIni.off ? '' : ' open') + '><summary>Jadwal live 7 hari · jatah ' + esc(String(j.jatahJam).replace('.', ',')) + ' jam/hari</summary>' +
+      '<div style="margin-top:6px">' + baris + '</div>' +
+      '<p class="hint" style="margin:8px 0 0;font-size:13px">Absen masuk sebelum sesi pertama, absen pulang setelah sesi terakhir. Di jeda antarsesi boleh keluar kantor. Jadwal diatur koordinator live.</p></details>';
+    w.classList.remove('hidden');
+  }
+
   // ================= SARAN SHIFT =================
   let shiftManual = false, shiftSaran = '', shiftTimer = null;
   function menitSekarang() {
@@ -1079,8 +1115,17 @@
     const m = menitSekarang(), saran = saranShift(m);
     const pilihSebelum = sel.value;
     shiftSaran = saran.nama;
-    sel.innerHTML = state.shift.map(x => '<option value="' + esc(x.nama) + '">' + esc(labelShift(x)) + (state.shift.length > 1 && x.nama === saran.nama ? ' · disarankan' : '') + '</option>').join('');
+    sel.innerHTML = state.shift.map(x => '<option value="' + esc(x.nama) + '">' + esc(x.sesi ? x.nama + ' (' + x.sesi.map(teksSesi).map(t => t.split(' ')[0]).join(', ') + ')' : labelShift(x)) + (state.shift.length > 1 && x.nama === saran.nama ? ' · disarankan' : '') + '</option>').join('');
     sel.value = shiftManual && state.shift.some(x => x.nama === pilihSebelum) ? pilihSebelum : saran.nama;
+    const hj = state.shift.length === 1 && state.shift[0].sesi ? state.shift[0] : null;
+    if (jenisAktif === 'Masuk' && hj) {
+      const pk = perkiraanShift(hj, m);
+      box.className = 'msg ' + (pk.telat ? 'warn' : 'info');
+      box.innerHTML = '<b>Jadwal live hari ini:</b> ' + hj.sesi.map(x => esc(teksSesi(x))).join(', ') + '.<br>Total ' + esc(teksMenit(hj.kerjaMenit)) +
+        (hj.lemburJadwal ? ', melebihi jatah ' + esc(teksMenit(hj.jatahMenit)) + ' → <b>lembur ' + esc(teksMenit(hj.lemburJadwal)) + '</b> bila selesai sesuai jadwal' : '') +
+        '. Masuk <b>' + esc(pk.teks) + '</b>, pulang setelah ' + esc(pk.pulang) + '.';
+      return;
+    }
     if (jenisAktif !== 'Masuk' || state.shift.length < 2) { box.classList.add('hidden'); return; }
     const pilih = state.shift.find(x => x.nama === sel.value) || saran;
     const pk = perkiraanShift(pilih, m), sama = pilih.nama === saran.nama;
@@ -1281,11 +1326,49 @@
         if (d.istirahat) tags.push('<span class="tag ist">Istirahat ' + esc(d.istirahat) + '</span>');
         if (d.istLebih) tags.push('<span class="tag warn">Lebih istirahat ' + d.istLebih + ' menit</span>');
         (d.lembur || []).forEach(x => tags.push('<span class="tag lembur">Lembur ' + esc(x) + '</span>'));
+        if (d.foto && d.foto.length) fotoHari[d.tanggal] = d.foto;
         return '<li><div class="day num">' + fmt(t, { day: 'numeric' }) + '<small>' + esc(fmt(t, { weekday: 'short' }) + ', ' + fmt(t, { month: 'short' })) + '</small></div>' +
           '<div><div class="times num">' + esc(d.masuk || '--:--') + ' <span>sampai</span> ' + esc(d.pulang || '--:--') + '</div>' +
-          '<div class="tags">' + tags.join('') + '</div></div></li>';
+          '<div class="tags">' + tags.join('') + '</div>' + fotoTombol(d.tanggal, d.foto, null) + '</div></li>';
       }).join('');
+      ul.querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => bukaFoto(b.dataset.tgl, Number(b.dataset.foto))));
     } catch (err) { ul.innerHTML = '<li class="empty-state" style="display:block">' + esc(err.message) + '</li>'; }
+  }
+
+  // ================= FOTO ABSEN (RIWAYAT) =================
+  const fotoHari = {}, fotoCache = {};
+  const FOTO_LABEL = { 'Masuk': 'Masuk', 'Pulang': 'Pulang', 'Mulai Lembur': 'Mulai lembur', 'Selesai Lembur': 'Selesai lembur',
+    'Mulai Istirahat': 'Mulai istirahat', 'Selesai Istirahat': 'Selesai istirahat' };
+  const IKON_KAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  function fotoTombol(tgl, list, aktif) {
+    if (!list || !list.length) return '';
+    return '<div class="foto-row">' + list.map(f => '<button type="button" class="foto-btn' + (f.luar ? ' luar' : '') + '" data-tgl="' + esc(tgl) + '" data-foto="' + f.ts + '"' +
+      (aktif != null ? ' aria-pressed="' + (f.ts === aktif) + '"' : '') + ' aria-label="Lihat foto ' + esc((FOTO_LABEL[f.jenis] || f.jenis).toLowerCase() + ' ' + f.jam) + '">' +
+      IKON_KAMERA + esc((FOTO_LABEL[f.jenis] || f.jenis) + ' ' + f.jam) + '</button>').join('') + '</div>';
+  }
+  async function bukaFoto(tgl, ts) {
+    const list = fotoHari[tgl] || [];
+    const f = list.find(x => x.ts === ts) || { jenis: '', jam: '' };
+    const t = new Date(tgl + 'T12:00:00+07:00');
+    const judul = 'Foto absen ' + (FOTO_LABEL[f.jenis] || f.jenis).toLowerCase();
+    const info = fmt(t, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · jam ' + f.jam + (f.luar ? ' · di luar lokasi' : '');
+    const gambar = d => '<img alt="' + esc(judul) + '" src="' + d + '">';
+    lembar(judul, '<div class="cb-ket">' + esc(info) + '</div>' +
+      '<div class="foto-view" id="fotoView">' + (fotoCache[ts] ? gambar(fotoCache[ts]) : '<p class="hint">Memuat foto…</p>') + '</div>' +
+      (list.length > 1 ? fotoTombol(tgl, list, ts) : ''),
+      '<button class="btn quiet" type="button" id="fotoTutup">Tutup</button>');
+    $('fotoTutup').addEventListener('click', tutupLembar);
+    $('lbIsi').querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => bukaFoto(b.dataset.tgl, Number(b.dataset.foto))));
+    if (fotoCache[ts]) return;
+    try {
+      const r = await api('fotoAbsen', { ts: ts });
+      fotoCache[ts] = r.foto.dataUrl;
+      const v = $('fotoView');
+      if (v && $('lbTitle').textContent === judul) v.innerHTML = gambar(r.foto.dataUrl);
+    } catch (err) {
+      const v = $('fotoView');
+      if (v) v.innerHTML = '<p class="hint">' + esc(err.message) + '</p>';
+    }
   }
 
   // ================= GANTI PIN =================
@@ -2511,7 +2594,9 @@
     const user = { idk: 'DEMO', nama: 'Karyawan Demo', panggilan: 'Demo', management: 'Head Office' };
     const lokasi = [{ nama: 'Kantor Pusat (demo)', lat: pos ? pos.lat + 0.0002 : -7.8166, lng: pos ? pos.lng : 112.0114, radius: 100 }];
     if (!db.lokasi && pos) { db.lokasi = lokasi; simpan(); }
-    const shift = [{ nama: 'Reguler', masuk: '08:00', pulang: '17:00' }, { nama: 'Shift 1', masuk: '06:00', pulang: '14:00' }, { nama: 'Shift 2', masuk: '14:00', pulang: '22:00' }];
+    const shift = localStorage.getItem('demo_host') ? [{ nama: 'Jadwal Live', masuk: '16:00', pulang: '23:00', khusus: true, host: true,
+      sesi: [{ mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }, { mulai: '20:00', selesai: '23:00', platform: 'HL TikTok' }], kerjaMenit: 360, jatahMenit: 240, lemburJadwal: 120 }]
+      : [{ nama: 'Reguler', masuk: '08:00', pulang: '17:00' }, { nama: 'Shift 1', masuk: '06:00', pulang: '14:00' }, { nama: 'Shift 2', masuk: '14:00', pulang: '22:00' }];
     const tglKey = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
     const jamStr = d => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
     const hari = tglKey(new Date());
@@ -2781,6 +2866,9 @@
       return ok(Object.assign(rpData(), { pesan: 'Nilai kompetensi semester ' + b.semester + ' tersimpan.' }));
     }
     if (b.action === 'status') return ok({ user: user, hariIni: status(), lokasi: db.lokasi || lokasi, shift: shift, aturan: { wajibFoto: true, tolakDiLuar: false, toleransi: 0, istirahat: 60 }, pengajuan: pgRingkas(), lembur: { saldo: 1.75 },
+      jadwalHost: localStorage.getItem('demo_host') ? (() => { const jh = []; for (let i = 0; i < 7; i++) { const t = geserTgl(hari, i), off = i === 3;
+        jh.push({ tanggal: t, off: off, sesi: off ? [] : [{ mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }, { mulai: '20:00', selesai: '23:00', platform: 'HL TikTok' }], kerjaMenit: off ? 0 : 360, lemburJadwal: off ? 0 : 120 }); }
+        return { jatahJam: 4, hari: jh }; })() : null,
       tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true });
     if (b.action === 'ubahBiodata') {
       if (db.pgj.some(x => x.idk === 'DEMO' && x.jenis === 'Ubah Biodata' && x.status === 'Menunggu')) return fail('Perubahan biodata Anda sebelumnya masih menunggu persetujuan HRD. Batalkan dulu di menu Pengajuan bila ingin mengubah lagi.');
@@ -2869,6 +2957,8 @@
       let lb = null;
       db.log.forEach(r => {
         const d = per[r.tgl] = per[r.tgl] || { tanggal: r.tgl, masuk: '', pulang: '', telat: 0, cepat: 0, luar: false, shift: '' };
+        const tglF = r.jenis === 'Selesai Lembur' && lb ? lb.tgl : r.tgl;
+        (per[tglF].foto = per[tglF].foto || []).push({ ts: r.ts, jenis: r.jenis, jam: r.jam, luar: r.status === 'Di luar lokasi' });
         if (r.jenis === 'Mulai Lembur') { lb = r; return; }
         if (r.jenis === 'Selesai Lembur') { if (lb) (per[lb.tgl].lembur = per[lb.tgl].lembur || []).push(lb.jam + '–' + r.jam); lb = null; return; }
         if (r.jenis === 'Mulai Istirahat') { d.istirahat = r.jam + '–…'; return; }
@@ -2877,6 +2967,14 @@
         if (r.status === 'Di luar lokasi') d.luar = true;
       });
       return ok({ riwayat: Object.keys(per).sort().reverse().map(k => per[k]) });
+    }
+    if (b.action === 'fotoAbsen') {
+      const r = db.log.find(x => x.ts === b.ts);
+      if (!r) return fail('Foto tidak ditemukan.');
+      const warna = { 'Masuk': '#127A5E', 'Pulang': '#5A0F33', 'Mulai Lembur': '#9A5B00', 'Selesai Lembur': '#9A5B00' }[r.jenis] || '#4A3B52';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640"><rect width="480" height="640" fill="#EFE9F1"/><circle cx="240" cy="250" r="90" fill="#D9CCDF"/><rect x="120" y="360" width="240" height="190" rx="100" fill="#D9CCDF"/>' +
+        '<rect y="560" width="480" height="80" fill="' + warna + '"/><text x="24" y="610" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff">' + r.jam + '  ' + r.jenis + '</text></svg>';
+      return ok({ foto: { tipe: 'image/svg+xml', dataUrl: 'data:image/svg+xml;base64,' + btoa(svg), jenis: r.jenis, jam: r.jam, tanggal: r.tgl } });
     }
     if (b.action === 'gantiPin') {
       if (b.pinLama !== db.pin) return fail('PIN lama salah.');
