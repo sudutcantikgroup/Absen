@@ -357,7 +357,13 @@
   .cb-steps div.no { color: var(--red); } .cb-steps div.no::before { background: var(--red); }
   .cb-jadwal { font-size: 13.5px; background: #F6F4F8; border-radius: 12px; padding: 8px 12px; }
   .cb-jadwal div { display: flex; justify-content: space-between; padding: 2px 0; }
-  .cb-jadwal .lewat { color: var(--muted); text-decoration: line-through; }
+  .cb-jadwal .lewat > span:first-child, .cb-jadwal .lewat b { color: var(--muted); text-decoration: line-through; }
+  .cb-jadwal .baris { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 0; border-top: 1px solid #ECE6EF; }
+  .cb-jadwal .baris:first-child { border-top: 0; }
+  .cb-jadwal .baris small { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; }
+  .cb-jadwal small.s-dipotong { color: var(--mint); } .cb-jadwal small.s-diajukan, .cb-jadwal small.s-tercatat { color: #1F4E78; }
+  .cb-jadwal small.s-terjadwal { color: var(--muted); } .cb-jadwal small.s-kurang { color: var(--red); }
+  .cb-sisa { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; padding: 8px 0 2px; border-top: 1px dashed #D9D0DE; margin-top: 4px; }
   .cb-note { font-size: 13.5px; padding: 8px 10px; border-radius: 10px; background: #EFE9F1; }
   .cb-bank { background: #E6EEF8; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; }
   .cb-bank b { font-size: 17px; letter-spacing: .02em; }
@@ -783,7 +789,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.7.1';
+  const VERSI = '3.7.2';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1646,8 +1652,13 @@
   function cbJadwalHtml(x) {
     if (!x.jadwal || !x.jadwal.length) return x.cicilan > 1 && x.status !== 'Ditolak' && x.status !== 'Dibatalkan'
       ? '<div class="cb-ket">Dicicil ' + x.cicilan + ' bulan, ' + rupiah(x.perBulan) + ' per bulan</div>' : '';
-    return '<div class="cb-jadwal">' + x.jadwal.map(j => '<div class="' + (j.lewat ? 'lewat' : '') + '"><span>Potong gaji ' + esc(j.bulan) +
-      '</span><b class="num">' + rupiah(j.nominal) + '</b></div>').join('') + '</div>';
+    const ikon = { dipotong: '✓ ', diajukan: '⏳ ', tercatat: '• ', terjadwal: '○ ' };
+    const ada = x.jadwal.some(j => j.status);
+    return '<div class="cb-jadwal">' + x.jadwal.map(j => '<div class="baris' + (j.lewat ? ' lewat' : '') + '"><span>Potong gaji ' + esc(j.bulan) +
+      '</span><b class="num">' + rupiah(j.nominal) + '</b>' +
+      (j.status ? '<small class="s-' + (j.kurang ? 'kurang' : j.status) + '">' + (j.kurang ? '⚠ ' : ikon[j.status] || '') + esc(j.label) + '</small>' : '') + '</div>').join('') +
+      (ada && x.status === 'Cair' ? '<div class="cb-sisa"><span>Sudah terpotong ' + rupiah(x.terpotong || 0) + '</span><span>' +
+        (x.lunas ? 'Lunas' : 'Sisa ' + rupiah(x.sisa != null ? x.sisa : x.nominal)) + '</span></div>' : '') + '</div>';
   }
   function cbKartu(x, mode) {
     const siapa = mode === 'saya' ? 'Diajukan ' + cbTglJam(x.diajukan) : esc(x.nama) + ' · ' + esc(x.management || '');
@@ -2604,7 +2615,8 @@
       if (!b.bukti) return fail('Lampirkan foto atau PDF bukti transfer.');
       x.status = 'Cair'; x.bukti = b.bukti; x.catatanFat = b.catatan; x.ditransfer = Date.now(); x.olehFat = 'Karyawan Demo';
       const per = Math.floor(x.nominal / x.cicilan);
-      x.jadwal = Array.from({ length: x.cicilan }, (_, i) => ({ bulan: cbBln(cbGsr(kNow, i)), ke: (i + 1) + '/' + x.cicilan, nominal: i === x.cicilan - 1 ? x.nominal - per * (x.cicilan - 1) : per, lewat: false }));
+      x.jadwal = Array.from({ length: x.cicilan }, (_, i) => ({ bulan: cbBln(cbGsr(kNow, i)), ke: (i + 1) + '/' + x.cicilan, nominal: i === x.cicilan - 1 ? x.nominal - per * (x.cicilan - 1) : per, lewat: false,
+        status: i === 0 ? 'tercatat' : 'terjadwal', label: i === 0 ? 'Tercatat di Laporan Gaji' : 'Terjadwal' }));
       simpan(); return ok(Object.assign(pgData(), { pesan: 'Cashbon ' + x.nama + ' ditandai sudah cair. Karyawan dan Manager sudah diberi tahu.' }));
     }
     if (b.action === 'cashbonBukti') { const x = cbCari(b.id); return ok({ bukti: { tipe: /^data:application\/pdf/.test(x.bukti) ? 'application/pdf' : 'image/jpeg', dataUrl: x.bukti } }); }
