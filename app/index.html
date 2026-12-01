@@ -536,6 +536,112 @@
   .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: r .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
   @keyframes r { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .spin { animation-duration: 2s; } }
+  /* ---------- live (laporan sesi live host) ---------- */
+  .ico-in { width: 20px; height: 20px; vertical-align: -4px; margin-right: 8px; }
+  .seg.wrap { flex-wrap: wrap; overflow: visible; }
+  .lv-lbl { font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .lv-jadwal { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .lv-jadwal li { display: flex; align-items: center; gap: 10px; }
+  .lv-jadwal li > span:not(.tag) { flex: 1; color: var(--muted); font-size: 14.5px; }
+  .lv-on { background: linear-gradient(150deg, #2A1B2E, #5A0F33); color: #fff; border: 0; text-align: center; }
+  .lv-onhead { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 12.5px; letter-spacing: .1em; background: rgba(255,255,255,.12); padding: 5px 12px; border-radius: 99px; }
+  .lv-dot { width: 9px; height: 9px; border-radius: 50%; background: #FF4D6D; animation: lvp 1.2s infinite; }
+  @keyframes lvp { 50% { opacity: .25; } }
+  .lv-timer { font-size: 46px; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 2px; }
+  .lv-onsub { margin: 0 0 16px; opacity: .85; font-size: 14.5px; }
+  .lv-on .btn { background: #fff; color: var(--plum); }
+  .lv-on .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); font-size: 15px; padding: 12px; }
+  .lv-links { display: grid; gap: 0; }
+  .lv-link { background: none; border: 0; color: var(--muted); font-size: 14.5px; padding: 8px; text-align: center; }
+  .lv-link b { color: var(--berry); }
+  .lv-link.kiri { text-align: left; padding: 0; color: var(--berry); font-weight: 700; }
+  .lv-item { cursor: pointer; align-items: flex-start; }
+  .dok-item small.lv-flag { color: var(--amber); font-weight: 600; }
+  .dok-item small.lv-jelas { font-style: italic; }
+  .lv-act { display: grid; gap: 6px; flex: none; }
+  .lp-info { display: grid; gap: 2px; }
+  .lp-info b { font-size: 17px; line-height: 1.3; }
+  .lp-info > span { color: var(--muted); font-size: 14.5px; }
+  .lp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lp-ss { display: grid; gap: 8px; border: 1.5px dashed #D5C9DB; border-radius: 16px; padding: 14px; }
+  .lp-ss .hint { font-size: 13.5px; }
+  .lp-pilih { text-align: center; padding: 12px; font-size: 15.5px; }
+  .lp-thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lp-thumbs:empty { display: none; }
+  .lp-th { position: relative; }
+  .lp-th img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .lp-th button { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: var(--ink); color: #fff; font-weight: 800; line-height: 1; padding: 0; }
+  .lp-cek { display: flex; gap: 8px; align-items: center; font-size: 14.5px; }
+  .lp-plat { font-weight: 800; font-size: 14px; padding: 9px 12px; border-radius: 12px; background: #EFE9F1; }
+  .lp-plat.tiktok { background: #161823; color: #fff; }
+  .lp-plat.shopee { background: #EE4D2D; color: #fff; }
+  .lp-grup h4 { margin: 2px 0 8px; font-size: 13px; color: var(--plum); text-transform: uppercase; letter-spacing: .04em; }
+  .lp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lp-f { font-size: 13px; align-content: end; gap: 5px; }
+  .lp-f.lebar { grid-column: 1 / -1; }
+  .lp-in { display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); padding: 0 12px; }
+  .lp-in:focus-within { border-color: var(--berry); }
+  .lp-in i { font-style: normal; color: var(--muted); font-weight: 600; font-size: 14px; }
+  .field .lp-in input { border: 0; padding: 11px 0; font-size: 16px; border-radius: 0; background: transparent; min-width: 0; width: 100%; }
+  .lp-f.lebar .lp-in input { font-size: 19px; font-weight: 700; }
+  .lp-f.auto .lp-in { background: var(--mint-bg); border-color: #9BD3C1; }
+  .wajib { color: var(--red); }
+  .lv-stat { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .lv-stat > div { padding: 9px 11px; display: grid; gap: 2px; align-content: start; box-shadow: inset -1px -1px 0 var(--line); }
+  .lp-grup + .lp-grup { margin-top: 6px; }
+  .lv-stat small { color: var(--muted); font-size: 12px; line-height: 1.25; }
+  .lv-stat b { font-size: 15px; }
+  .lv-ul { margin: 6px 0 0; padding-left: 18px; }
+  .lv-img { width: 100%; border-radius: 14px; margin-top: 8px; border: 1px solid var(--line); }
+  .lv-bulan { display: flex; align-items: center; justify-content: space-between; }
+  .lv-bulan b { font-size: 17px; }
+  .lv-bulan .chip { width: 42px; padding: 7px 0; text-align: center; font-size: 17px; }
+  .lv-bulan .chip:disabled { opacity: .3; }
+  .lv-akum .k { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .lv-akum .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .lv-vs { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .lv-vs.naik { color: var(--mint); }
+  .lv-vs.turun { color: var(--red); }
+  .lv-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .lv-grid4 b { display: block; font-size: 15.5px; }
+  .lv-grid4 small { color: var(--muted); font-size: 12.5px; }
+  .lv-akun { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+  .lv-akun b { color: var(--ink); }
+  .lv-foot { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .lv-foot b { color: var(--mint); }
+  .lv-hari { display: grid; gap: 6px; }
+  .lv-hari-h { display: flex; justify-content: space-between; font-size: 15.5px; margin-top: 4px; }
+  .lv-hari > small { color: var(--muted); font-size: 13px; margin-top: -4px; }
+  .lv-kal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .lv-kal > span { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .lv-d { position: relative; border: 0; border-radius: 10px; background: #F1ECF3; min-height: 50px; padding: 5px 1px; display: grid; align-content: start; justify-items: center; gap: 1px; color: var(--ink); }
+  .lv-d b { font-size: 13px; }
+  .lv-d small { font-size: 10.5px; font-weight: 700; }
+  .lv-d:disabled { background: transparent; color: #B7ACBC; }
+  .lv-d.l1 { background: #F6DCE8; } .lv-d.l2 { background: #EBA9C7; } .lv-d.l3 { background: #C9487F; color: #fff; } .lv-d.l4 { background: #8A1449; color: #fff; }
+  .lv-d.pilih { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+  .lv-d.kini b { text-decoration: underline; text-underline-offset: 2px; }
+  .lv-d em { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 1.5px #fff; }
+  .lv-streak { display: flex; gap: 14px; align-items: center; }
+  .lv-api { font-size: 38px; line-height: 1; }
+  .lv-streak b { font-size: 26px; font-weight: 800; display: block; line-height: 1.1; }
+  .lv-streak small { color: var(--muted); font-size: 13.5px; }
+  .lv-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 150px; }
+  .lv-bar > div { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+  .lv-bar small { font-size: 10.5px; font-weight: 700; color: var(--muted); min-height: 14px; }
+  .lv-bw { flex: 1; width: 100%; position: relative; display: block; }
+  .lv-bw i { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 70%; max-width: 32px; background: var(--berry); border-radius: 8px 8px 3px 3px; }
+  .lv-bw i.nol { background: var(--line); }
+  .lv-bar span { font-size: 12px; color: var(--muted); }
+  .lv-top { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: n; }
+  .lv-top li { display: flex; align-items: center; gap: 10px; counter-increment: n; }
+  .lv-top li::before { content: counter(n); width: 26px; height: 26px; border-radius: 50%; background: #EFE9F1; color: var(--plum); font-weight: 800; font-size: 13px; display: grid; place-items: center; flex: none; }
+  .lv-top li div { flex: 1; min-width: 0; }
+  .lv-top li div b { display: block; font-size: 14.5px; }
+  .lv-top li div small { color: var(--muted); font-size: 12.5px; }
+  .lv-top li > b { font-size: 16px; white-space: nowrap; }
+  .lv-top li > b small { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .spin.gelap { border-color: rgba(90,15,51,.25); border-top-color: var(--plum); }
 </style>
 </head>
 <body>
@@ -670,6 +776,18 @@
     </div>
   </div>
 
+  <!-- LIVE (host live & pemeriksa) -->
+  <div class="view hidden" id="v-live">
+    <button type="button" class="back-link hidden" id="lvKembali">‹ Karyawan</button>
+    <h1 class="page-title">Live</h1>
+    <p class="page-sub" id="lvSub">Laporan sesi live</p>
+    <div class="panel" style="padding-top:4px">
+      <div class="seg" id="lvSeg" role="group" aria-label="Pilih tampilan"></div>
+      <div id="lvIsi" class="stack"></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
   <!-- AKUN -->
   <div class="view hidden" id="v-akun">
     <h1 class="page-title">Akun</h1>
@@ -716,6 +834,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Tugas<span class="badge hidden" id="tgBadge"></span></button>
     <button data-tab="pengajuan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Pengajuan<span class="badge hidden" id="pgBadge"></span></button>
+    <button data-tab="live" id="tabLive" class="hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></svg>Live<span class="badge hidden" id="lvBadge"></span></button>
     <button data-tab="dokumen" id="tabDok">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg>Dokumen<span class="badge hidden" id="dokBadge"></span></button>
     <button data-tab="karyawan" id="tabKr" class="hidden">
@@ -746,7 +866,7 @@
         </label>
         <div id="shiftInfo" class="msg info hidden" aria-live="polite"></div>
       </div>
-      <label class="field"><span id="catatanLabel">Catatan (opsional)</span>
+      <label class="field" id="catatanField"><span id="catatanLabel">Catatan (opsional)</span>
         <input id="catatan" maxlength="300" placeholder="Misal: kunjungan ke toko cabang">
       </label>
       <div id="sheetMsg" class="msg hidden" role="alert"></div>
@@ -919,7 +1039,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.0';
+  const VERSI = '4.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -927,7 +1047,7 @@
   let state = { user: null, hariIni: null, lokasi: [], shift: [], aturan: {}, lembur: null };
   let offset = 0;            // selisih jam server - jam HP
   let pos = null, posErr = null, watchId = null;
-  let stream = null, foto = null, jenisAktif = 'Masuk', mengirim = false;
+  let stream = null, foto = null, jenisAktif = 'Masuk', mengirim = false, liveKirim = null;
 
   $('brandName').textContent = CFG.NAMA_PERUSAHAAN || '';
   $('verText').textContent = 'Absen Online versi ' + VERSI + (DEMO ? ' (demo)' : '');
@@ -979,7 +1099,7 @@
     const ep = localStorage.getItem('notif_ep');
     if (manual && token && ep) api('notifHapus', { endpoint: ep }).catch(() => {});
     localStorage.removeItem('notif_reg'); state.notif = null; renderNotif();
-    state.karyawan = null; dok = null; kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' }; terapkanPeran();
+    state.karyawan = null; state.live = null; clearInterval(lvTimer); lv = { seg: '', hari: null, data: null, dataKey: '', bulan: '', tampil: 'tanggal', filter: 'Semua', hariPilih: '', idk: '', perf: null, rekap: null, rekapKey: '', akun: '', jenis: '' }; dok = null; kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' }; terapkanPeran();
     token = ''; localStorage.removeItem('absen_token');
     stopGps(); tutupSlip(); slipDaftarCache = [];
     lbSibuk = false; tutupLembar(); tg = null; rp = null; tgSeg = ''; state.tugas = null; setTgBadge(0);
@@ -987,7 +1107,7 @@
   }
   $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(true); });
 
-  const TABS = ['absen', 'tugas', 'riwayat', 'pengajuan', 'dokumen', 'karyawan', 'akun'];
+  const TABS = ['absen', 'tugas', 'riwayat', 'pengajuan', 'live', 'dokumen', 'karyawan', 'akun'];
   async function bukaApp() {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     const dariNotif = (location.hash || '').slice(1);
@@ -1007,7 +1127,7 @@
       tampilRingkasTugas(r.tugas); state.rapor = !!r.rapor; $('rapBtn').classList.toggle('hidden', !state.rapor);
       tampilJadwalHost(r.jadwalHost);
       state.notif = r.notif || null; renderNotif(); nfSinkron();
-      state.karyawan = r.karyawan || null; terapkanPeran();
+      state.karyawan = r.karyawan || null; state.live = r.live || null; terapkanPeran();
     } catch (err) { toast(err.message); }
   }
 
@@ -1266,7 +1386,8 @@
       if (!confirm('Masih ada ' + tt.perluReport + ' tugas yang belum di-report hari ini:\n' + daftar +
         '\n\nReport dulu sebelum jam ' + (tt.batas || 'pulang') + ' supaya tidak tercatat terlambat.\n\nOK = tetap absen pulang, Batal = buka menu Tugas')) { pilihTab('tugas'); return; }
     }
-    jenisAktif = jenis; foto = null;
+    jenisAktif = jenis; foto = null; liveKirim = null;
+    $('catatanField').classList.remove('hidden');
     $('sheetTitle').textContent = 'Absen ' + jenis.toLowerCase();
     $('sendBtn').textContent = 'Kirim absen ' + jenis.toLowerCase();
     $('sheetMsg').classList.add('hidden');
@@ -1305,7 +1426,7 @@
   }
 
   function tutupSheet() {
-    stopKamera(); clearInterval(shiftTimer);
+    stopKamera(); clearInterval(shiftTimer); liveKirim = null;
     $('sheetWrap').classList.add('hidden');
     document.body.style.overflow = '';
   }
@@ -1375,11 +1496,23 @@
   }
 
   function siapKirim() {
-    $('sendBtn').disabled = state.aturan.wajibFoto !== false && !foto;
+    $('sendBtn').disabled = (!!liveKirim || state.aturan.wajibFoto !== false) && !foto;
   }
 
   $('sendBtn').addEventListener('click', async () => {
     if (mengirim) return;
+    if (liveKirim) {
+      // foto mulai / selesai live (menu Live)
+      const fn = liveKirim, b = $('sendBtn'), m = $('sheetMsg'), label = b.textContent;
+      if (!foto) return;
+      mengirim = true; b.disabled = true; b.innerHTML = '<span class="spin"></span>Mengirim…'; m.classList.add('hidden');
+      let lanjut = null;
+      try { lanjut = await fn(foto); tutupSheet(); if (navigator.vibrate) navigator.vibrate(60); }
+      catch (err) { m.textContent = err.message; m.className = 'msg err'; }
+      finally { mengirim = false; b.textContent = label; siapKirim(); }
+      if (typeof lanjut === 'function') lanjut();
+      return;
+    }
     const btn = $('sendBtn'), msg = $('sheetMsg');
     msg.classList.add('hidden');
     if (jenisAktif === 'Mulai Lembur' && $('catatan').value.trim().length < 3) {
@@ -1421,8 +1554,9 @@
     if (t === 'karyawan' && !timSaya()) t = 'dokumen';
     TABS.forEach(x => $('v-' + x).classList.toggle('hidden', x !== t));
     // riwayat dibuka dari halaman Absen; dokumen milik Manager/CEO dibuka dari Akun
-    const nav = t === 'riwayat' ? 'absen' : t === 'dokumen' && timSaya() ? 'akun' : t;
-    $('dokKembali').classList.toggle('hidden', !(t === 'dokumen' && timSaya()));
+    const nav = t === 'riwayat' ? 'absen' : t === 'dokumen' && (timSaya() || lvTabSendiri()) ? 'akun' : t === 'live' && !lvTabSendiri() && timSaya() ? 'karyawan' : t;
+    $('dokKembali').classList.toggle('hidden', !(t === 'dokumen' && (timSaya() || lvTabSendiri())));
+    if (t !== 'live') clearInterval(lvTimer);
     document.querySelectorAll('nav.tabs button').forEach(b => {
       if (b.dataset.tab === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -1432,6 +1566,7 @@
     if (t === 'pengajuan') muatPengajuan();
     if (t === 'dokumen') muatDokumen();
     if (t === 'karyawan') muatKaryawan();
+    if (t === 'live') muatLive();
     if (t === 'akun') { muatBiodata(); muatSlipDaftar(); renderNotif(); }
     if (t === 'absen' && token) muatStatus();
   }
@@ -2293,13 +2428,16 @@
   let kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' };
   function timSaya() { return !!(state.karyawan && state.karyawan.tim); }
   function terapkanPeran() {
-    const tim = timSaya();
-    $('tabDok').classList.toggle('hidden', tim);
+    const tim = timSaya(), tabLive = lvTabSendiri();
+    // host live / pemeriksa (bukan Manager): slot ke-4 = Live, Dokumen pindah ke menu Akun
+    $('tabLive').classList.toggle('hidden', !tabLive);
+    $('tabDok').classList.toggle('hidden', tim || tabLive);
     $('tabKr').classList.toggle('hidden', !tim);
-    $('dokBtn').classList.toggle('hidden', !tim || !token);
+    $('dokBtn').classList.toggle('hidden', !(tim || tabLive) || !token);
+    lvSetBadge();
     const n = state.karyawan ? state.karyawan.spBelumDibaca || 0 : 0;
     $('dokBadge').textContent = n > 9 ? '9+' : String(n);
-    $('dokBadge').classList.toggle('hidden', !n || tim);
+    $('dokBadge').classList.toggle('hidden', !n || tim || tabLive);
     $('dokBtnSub').textContent = n ? n + ' surat peringatan belum dibaca' : 'Kontrak kerja dan surat peringatan';
   }
   function tglId(iso, pendek) { return iso ? fmt(new Date(iso + 'T12:00:00+07:00'), pendek ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
@@ -2409,9 +2547,11 @@
     $('krJml').textContent = rk.total || '';
     const spAktif = (krTim.sp || []).filter(x => x.status === 'Aktif').length;
     const segs = [['daftar', 'Karyawan', rk.kontrakSegera], ['keputusan', 'Keputusan', 0], ['sp', 'Surat peringatan', spAktif]];
+    if (lvPeriksa() && !lvTabSendiri()) segs.push(['live', 'Live host', (state.live || {}).periksa || 0]);
     $('krSeg').innerHTML = segs.map(x => '<button type="button" class="chip" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === kr.seg) + '">' + x[1] +
       (x[2] ? ' (' + x[2] + ')' : '') + '</button>').join('');
     $('krSeg').querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.seg === 'live') { pilihTab('live'); return; }
       kr.seg = b.dataset.seg; tampilKaryawan(); if (kr.seg === 'keputusan') muatKeputusan();
     }));
     $('krSub').textContent = kr.seg === 'daftar' ? 'Ketuk nama untuk melihat biodata, kontrak, dan surat peringatan'
@@ -2857,6 +2997,608 @@
         else if (t === 'dokumen') muatDokumen(); else if (t === 'karyawan') muatKaryawan();
       }
     }
+  });
+
+  // ================= LIVE (laporan sesi live host) =================
+  let lv = { seg: '', hari: null, data: null, dataKey: '', bulan: '', tampil: 'tanggal', filter: 'Semua', hariPilih: '', idk: '', perf: null, rekap: null, rekapKey: '', akun: '', jenis: '' };
+  let lvTimer = null, lvForm = null, lvDet = null;
+  const lvDemoFile = {};
+  const LV_TAG = { 'Berjalan': ['bad', 'Sedang live'], 'Belum lapor': ['warn', 'Belum lapor'], 'Terlapor': ['', 'Terlapor'], 'Valid': ['good', 'Valid'], 'Ditolak': ['bad', 'Ditolak'] };
+  const IK_KAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ico-in"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+  function lvHost() { return !!(state.live && state.live.host); }
+  function lvPeriksa() { return !!(state.live && state.live.pemeriksa); }
+  function lvTabSendiri() { return !!(state.live && (state.live.host || (state.live.pemeriksa && !timSaya()))); }
+  function lvJenisAkun(p) { return /tik\s*tok/i.test(p || '') ? 'TikTok' : /shopee/i.test(p || '') ? 'Shopee' : 'Lainnya'; }
+  function rpPendek(n) {
+    n = Number(n) || 0;
+    const f = (x, s) => (Math.round(x * 10) / 10).toString().replace('.', ',') + s;
+    return n >= 1e9 ? f(n / 1e9, 'M') : n >= 1e6 ? f(n / 1e6, 'jt') : n >= 1e3 ? Math.round(n / 1e3) + 'rb' : String(Math.round(n));
+  }
+  function jamMenit(m) { m = Math.round(m || 0); const j = Math.floor(m / 60), n = m % 60; return j ? j + ' j' + (n ? ' ' + n + ' m' : '') : n + ' m'; }
+  function teksDetik(d) { d = Math.round(d || 0); const j = Math.floor(d / 3600), m = Math.floor(d % 3600 / 60), s = d % 60; return (j ? j + ' j ' : '') + m + ' mnt' + (s ? ' ' + s + ' dtk' : ''); }
+  function lvTag(x) {
+    if (x.perlu) return '<span class="tag warn">Perlu klarifikasi</span>';
+    const t = LV_TAG[x.status] || ['', x.status];
+    return '<span class="tag ' + t[0] + '">' + t[1] + '</span>';
+  }
+  function lvJamRentang(x) { return jamDari(x.mulai) + (x.selesai ? '–' + jamDari(x.selesai) : ''); }
+  function lvSetBadge() {
+    const l = state.live;
+    const n = l ? (l.host ? (l.belumLapor || 0) + (l.klarifikasi || 0) : 0) + (l.pemeriksa ? l.periksa || 0 : 0) : 0;
+    $('lvBadge').textContent = n > 9 ? '9+' : String(n);
+    $('lvBadge').classList.toggle('hidden', !n);
+  }
+  function lvSegs() {
+    const s = [];
+    if (lvHost() || !state.live) s.push(['input', 'Input'], ['riwayat', 'Riwayat'], ['performa', 'Performaku']);
+    if (lvPeriksa()) s.push(['periksa', 'Periksa', (state.live || {}).periksa || 0], ['rekap', 'Rekap host']);
+    return s;
+  }
+  function lvSegRender() {
+    const segs = lvSegs();
+    $('lvSeg').innerHTML = segs.map(x => '<button type="button" class="chip" data-lvseg="' + x[0] + '" aria-pressed="' + (x[0] === lv.seg) + '">' + x[1] +
+      (x[2] ? '<span class="n">' + x[2] + '</span>' : '') + '</button>').join('');
+    $('lvSeg').classList.toggle('hidden', segs.length < 2);
+    const sub = { input: 'Foto saat mulai dan selesai live, lalu kirim laporannya', riwayat: 'Akumulasi dan riwayat sesi live', performa: 'Konsistensi dan jam live terbaik, 90 hari terakhir',
+      periksa: 'Laporan yang perlu dicek dan diklarifikasi', rekap: 'GMV dan jam live semua host' };
+    $('lvSub').textContent = sub[lv.seg] || '';
+  }
+  $('lvSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-lvseg]'); if (!b) return;
+    lv.seg = b.dataset.lvseg; lv.hariPilih = ''; if (lv.seg !== 'rekap') lv.idk = '';
+    muatLive();
+  });
+  $('lvKembali').addEventListener('click', () => pilihTab('karyawan'));
+  function lvMuat(teks) { $('lvIsi').innerHTML = '<p class="empty-state small">' + (teks || 'Memuat…') + '</p>'; }
+  function lvGagal(err) { $('lvIsi').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+
+  async function muatLive() {
+    clearInterval(lvTimer);
+    const segs = lvSegs();
+    if (!segs.some(s => s[0] === lv.seg)) lv.seg = segs[0][0];
+    lvSegRender();
+    $('lvKembali').classList.toggle('hidden', !(timSaya() && !lvHost()));
+    if (lv.seg === 'input') return muatLiveInput();
+    if (lv.seg === 'riwayat') return muatLiveRiwayat();
+    if (lv.seg === 'performa') return muatLivePerforma();
+    return muatLiveRekap();
+  }
+  function lvSegar() { lv.hari = null; lv.data = null; lv.dataKey = ''; lv.perf = null; lv.rekap = null; lv.rekapKey = ''; }
+
+  // ---------- Input ----------
+  async function muatLiveInput() {
+    if (!lv.hari) lvMuat();
+    try { lv.hari = await api('liveHariIni'); if (lv.seg === 'input') tampilLiveInput(); }
+    catch (err) { lvGagal(err); }
+  }
+  function lvTagJadwal(st) {
+    const t = { 'Sudah live': ['good', 'Sudah live'], 'Berjalan': ['bad', 'Sedang live'], 'Sekarang': ['hot', 'Sekarang'], 'Terlewat': ['bad', 'Terlewat'], 'Nanti': ['', 'Nanti'] }[st] || ['', st];
+    return '<span class="tag ' + t[0] + '">' + t[1] + '</span>';
+  }
+  function lvChip(nilai, aktif, attr) { return '<button type="button" class="chip" ' + attr + '="' + esc(nilai) + '" aria-pressed="' + (nilai === aktif) + '">' + esc(nilai) + '</button>'; }
+  function kartuMulaiLive(h) {
+    if (!lv.akun || h.akun.indexOf(lv.akun) < 0) {
+      const j = h.jadwal.find(s => s.status === 'Sekarang') || h.jadwal.find(s => s.status === 'Nanti');
+      lv.akun = j ? j.platform : h.akun[0] || '';
+    }
+    if (!lv.jenis) {
+      // baru selesai live di akun yang sama kurang dari 1 jam lalu -> kemungkinan lanjutan shift
+      const akhir = h.hariIni.filter(s => s.platform === lv.akun && s.selesai).sort((a, b) => b.selesai - a.selesai)[0];
+      lv.jenis = akhir && Date.now() + offset - akhir.selesai < 3600000 ? 'Lanjutan shift' : 'Sesi baru';
+    }
+    let j;
+    if (!h.berjadwal) j = '<p class="hint">Jadwal live kamu belum ada di file JADWAL LIVE. Tetap bisa mulai live.</p>';
+    else if (!h.jadwal.length) j = '<p class="hint">Hari ini tidak ada jadwal live (OFF).</p>';
+    else j = '<ul class="lv-jadwal">' + h.jadwal.map(s => '<li><b class="num">' + s.mulai + '–' + s.selesai + '</b><span>' + esc(s.platform) + '</span>' + lvTagJadwal(s.status) + '</li>').join('') + '</ul>';
+    return '<div class="card"><h3>Jadwal hari ini</h3>' + j + '</div>' +
+      '<div class="card stack"><h3 style="margin:0">Mulai live</h3>' +
+      '<div><div class="lv-lbl">Akun</div><div class="seg wrap">' + h.akun.map(a => lvChip(a, lv.akun, 'data-akun')).join('') + '</div></div>' +
+      '<div><div class="lv-lbl">Jenis sesi</div><div class="seg wrap">' + h.sesiJenis.map(a => lvChip(a, lv.jenis, 'data-jsesi')).join('') + '</div>' +
+      '<p class="hint" style="margin-top:6px">Lanjutan shift = live lagi setelah jeda, masih di jadwal yang sama.</p></div>' +
+      '<button class="btn" type="button" id="lvMulai">' + IK_KAMERA + 'Foto, terus langsung live</button></div>';
+  }
+  function lvItem(s, tombol, flag, nama) {
+    const ket = s.status === 'Ditolak' ? 'Ditolak: ' + (s.catPeriksa || '') : (s.flag || []).join(' · ');
+    return '<li class="dok-item lv-item" data-detail="' + esc(s.id) + '"><div><b>' + (nama ? esc(depan(s.nama)) + ' · ' : '') + esc(s.platform) + ' · <span class="num">' + lvJamRentang(s) + '</span></b>' +
+      '<small>' + tglPendek(s.tgl) + (s.durasi != null ? ' · ' + jamMenit(s.durasi) : '') + (s.gmv != null ? ' · ' + rupiah(s.gmv) : '') + (s.terjual != null ? ' · ' + s.terjual + ' terjual' : '') + '</small>' +
+      (flag && ket ? '<small class="lv-flag">' + esc(ket) + '</small>' : '') +
+      (flag && s.penjelasan ? '<small class="lv-jelas">Penjelasan: ' + esc(s.penjelasan) + '</small>' : '') +
+      '<div class="tags">' + lvTag(s) + (s.cara === 'Manual' ? '<span class="tag">Manual</span>' : '') + '</div></div>' + (tombol || '') + '</li>';
+  }
+  function tampilLiveInput() {
+    const h = lv.hari;
+    clearInterval(lvTimer);
+    if (state.live) { state.live.belumLapor = h.belumLapor.length; state.live.klarifikasi = h.klarifikasi.length; state.live.berjalan = h.berjalan; lvSetBadge(); }
+    let x = '';
+    if (h.berjalan) {
+      const b = h.berjalan, batal = Date.now() + offset - b.mulai < h.aturan.batalMenit * 60000;
+      x += '<div class="card lv-on"><div class="lv-onhead"><span class="lv-dot"></span>SEDANG LIVE</div>' +
+        '<div class="lv-timer num" id="lvTimer">00:00:00</div>' +
+        '<p class="lv-onsub">' + esc(b.platform) + ' · ' + esc(b.jenis) + ' · mulai ' + jamDari(b.mulai) + (b.jadwal ? '<br>Jadwal ' + esc(b.jadwal) : '') + '</p>' +
+        '<button class="btn" type="button" id="lvSelesai">' + IK_KAMERA + 'Foto selesai live</button>' +
+        (batal ? '<button class="btn ghost" type="button" id="lvBatal" style="margin-top:8px">Batalkan (salah akun / tidak jadi live)</button>' : '') + '</div>';
+    } else x += kartuMulaiLive(h);
+    if (h.belumLapor.length) x += '<h3 class="sub-h">Isi laporan <span class="tag warn">' + h.belumLapor.length + '</span></h3><ul class="dok-list">' +
+      h.belumLapor.map(s => lvItem(s, '<button class="btn sm" type="button" data-lapor="' + esc(s.id) + '">Isi laporan</button>', true)).join('') + '</ul>';
+    if (h.klarifikasi.length) x += '<h3 class="sub-h">Perlu klarifikasi <span class="tag warn">' + h.klarifikasi.length + '</span></h3><ul class="dok-list">' +
+      h.klarifikasi.map(s => lvItem(s, '<button class="btn sm quiet" type="button" data-detail="' + esc(s.id) + '">' + (s.status === 'Ditolak' ? 'Perbaiki' : 'Jelaskan') + '</button>', true)).join('') + '</ul>';
+    const selesai = h.hariIni.filter(s => s.status !== 'Berjalan' && s.status !== 'Belum lapor');
+    if (selesai.length) x += '<h3 class="sub-h">Live hari ini</h3><ul class="dok-list">' + selesai.map(s => lvItem(s)).join('') + '</ul>';
+    x += '<div class="lv-links"><button type="button" class="lv-link" id="lvIzin">Nggak bisa live? <b>Ajukan izin</b></button>' +
+      (h.aturan.manual ? '<button type="button" class="lv-link" id="lvManual">Lupa foto? <b>Input manual</b></button>' : '') + '</div>';
+    if (h.besok) x += '<p class="hint" style="text-align:center">' + (h.besok.length ? 'Jadwal besok: ' + h.besok.map(s => s.mulai + '–' + s.selesai + ' ' + esc(s.platform)).join(', ') : 'Besok tidak ada jadwal live.') + '</p>';
+    $('lvIsi').innerHTML = x;
+    $('lvIsi').querySelectorAll('[data-akun]').forEach(c => c.addEventListener('click', () => { lv.akun = c.dataset.akun; lv.jenis = ''; tampilLiveInput(); }));
+    $('lvIsi').querySelectorAll('[data-jsesi]').forEach(c => c.addEventListener('click', () => { lv.jenis = c.dataset.jsesi; tampilLiveInput(); }));
+    if ($('lvMulai')) $('lvMulai').addEventListener('click', () => {
+      const slot = h.jadwal.find(s => s.platform === lv.akun && s.status === 'Sekarang');
+      bukaKameraLive('Mulai Live', 'Mulai live', 'Mulai live sekarang',
+        lv.akun + ' · ' + lv.jenis + (slot ? ' · jadwal ' + slot.mulai + '–' + slot.selesai : '') + '. Jam mulai tercatat saat foto dikirim.',
+        async f => {
+          const r = await api('liveMulai', { platform: lv.akun, jenis: lv.jenis, foto: f });
+          toast(r.pesan, 5000); lvSegar(); lv.jenis = ''; await muatLiveInput();
+        });
+    });
+    if ($('lvSelesai')) $('lvSelesai').addEventListener('click', () => {
+      const b = h.berjalan;
+      bukaKameraLive('Selesai Live', 'Selesai live', 'Kirim foto selesai', b.platform + ' sejak ' + jamDari(b.mulai) + '. Jam selesai tercatat saat foto dikirim.', async f => {
+        const r = await api('liveSelesai', { id: b.id, foto: f });
+        toast(r.pesan, 5000); lvSegar(); await muatLiveInput();
+        return () => bukaLaporan(r.sesi);
+      });
+    });
+    if ($('lvBatal')) $('lvBatal').addEventListener('click', async () => {
+      if (!confirm('Batalkan live ' + h.berjalan.platform + ' yang dimulai ' + jamDari(h.berjalan.mulai) + '? Catatannya dihapus.')) return;
+      try { const r = await api('liveBatal', { id: h.berjalan.id }); toast(r.pesan); lvSegar(); muatLiveInput(); } catch (err) { toast(err.message, 6000); }
+    });
+    $('lvIzin').addEventListener('click', () => { pilihTab('pengajuan'); setTimeout(() => bukaForm('Ijin'), 250); });
+    if ($('lvManual')) $('lvManual').addEventListener('click', () => bukaLaporan(null));
+    if (h.berjalan) {
+      const t = () => {
+        const el = $('lvTimer'); if (!el) { clearInterval(lvTimer); return; }
+        const d = Math.max(0, Math.floor((Date.now() + offset - h.berjalan.mulai) / 1000));
+        el.textContent = [Math.floor(d / 3600), Math.floor(d % 3600 / 60), d % 60].map(n => String(n).padStart(2, '0')).join(':');
+      };
+      t(); lvTimer = setInterval(t, 1000);
+    }
+  }
+
+  // kamera selfie memakai lembar absen
+  function bukaKameraLive(jenis, judul, tombol, info, kirim) {
+    jenisAktif = jenis; foto = null; liveKirim = kirim;
+    $('sheetTitle').textContent = judul; $('sendBtn').textContent = tombol;
+    $('shiftField').classList.add('hidden'); $('catatanField').classList.add('hidden');
+    $('sheetMsg').className = 'msg info'; $('sheetMsg').textContent = info;
+    $('cam').classList.remove('hidden'); $('camActions').classList.remove('hidden');
+    $('sheetWrap').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+    mulaiKamera();
+  }
+
+  // ---------- form laporan ----------
+  function lvFieldsUntuk(platform) {
+    if (lvForm && lvForm.field && lvForm.sesi && lvJenisAkun(lvForm.sesi.platform) === lvJenisAkun(platform)) return lvForm.field;
+    const map = (lv.hari && lv.hari.field) || lv.fieldMap || {};
+    return map[lvJenisAkun(platform)] || [];
+  }
+  function lpFormat(v, t) {
+    if (v == null || v === '') return '';
+    if (typeof v !== 'number') return String(v);
+    if (t === 'rp' || t === 'int') return Math.round(v).toLocaleString('id-ID');
+    return String(v).replace('.', ',');
+  }
+  function lpSimpanNilai() {
+    if (!lvForm) return;
+    document.querySelectorAll('#lpFields input[data-k]').forEach(i => { lvForm.nilai[i.dataset.k] = i.value.trim(); });
+  }
+  function lpRenderFields() {
+    const jenis = lvJenisAkun(lvForm.platform), fields = lvFieldsUntuk(lvForm.platform);
+    const grup = [];
+    fields.forEach(f => { let g = grup.find(x => x.g === f.g); if (!g) grup.push(g = { g: f.g, f: [] }); g.f.push(f); });
+    $('lpFields').innerHTML = '<div class="lp-plat ' + jenis.toLowerCase() + '">' + (jenis === 'Lainnya' ? 'Hasil live' : 'Hasil live ' + jenis) + '</div>' +
+      grup.map(g => '<div class="lp-grup"><h4>' + esc(g.g) + '</h4><div class="lp-grid">' + g.f.map(f =>
+        '<label class="field lp-f' + (f.w && f.t === 'rp' ? ' lebar' : '') + (lvForm.auto[f.k] ? ' auto' : '') + '"><span>' + esc(f.l) + (f.w ? ' <b class="wajib">*</b>' : '') + '</span>' +
+        '<span class="lp-in">' + (f.t === 'rp' ? '<i>Rp</i>' : '') + '<input data-k="' + f.k + '" data-t="' + f.t + '" inputmode="' + (f.t === 'dur' ? 'text' : 'decimal') + '" autocomplete="off" placeholder="' +
+        (f.t === 'dur' ? '00:00:00' : f.t === 'pct' || f.t === 'dec' ? '0,00' : '0') + '" value="' + esc(lpFormat(lvForm.nilai[f.k], f.t)) + '">' + (f.t === 'pct' ? '<i>%</i>' : '') + '</span></label>').join('') +
+        '</div></div>').join('');
+    $('lpFields').querySelectorAll('input').forEach(i => {
+      i.addEventListener('input', () => { i.closest('.lp-f').classList.remove('auto'); delete lvForm.auto[i.dataset.k]; });
+      i.addEventListener('blur', () => {
+        if (i.dataset.t !== 'rp' && i.dataset.t !== 'int') return;
+        const d = i.value.replace(/[^\d]/g, '');
+        if (d && /^[\d.\s]+$/.test(i.value.replace(/^rp\s*/i, ''))) i.value = Number(d).toLocaleString('id-ID');
+      });
+    });
+  }
+  function lpThumbs() {
+    $('lpThumbs').innerHTML = lvForm.ss.map((s, i) => '<span class="lp-th"><img src="' + s + '" alt="Screenshot ' + (i + 1) + '"><button type="button" data-hapus-ss="' + i + '" aria-label="Hapus screenshot">×</button></span>').join('');
+    $('lpThumbs').querySelectorAll('[data-hapus-ss]').forEach(b => b.addEventListener('click', () => { lvForm.ss.splice(Number(b.dataset.hapusSs), 1); lpThumbs(); }));
+  }
+  // salinan khusus OCR: abu-abu, latar gelap dibalik, kontras dinaikkan, kecil diperbesar
+  function siapkanOcr(f) {
+    return new Promise((ok, no) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const s = w < 1400 ? Math.min(2, 1400 / w) : Math.min(1, 2200 / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+        let total = 0, min = 255, max = 0;
+        for (let i = 0; i < p.length; i += 4) { const g = p[i] * .299 + p[i + 1] * .587 + p[i + 2] * .114; p[i] = g; total += g; }
+        const gelap = total / (p.length / 4) < 128;
+        for (let i = 0; i < p.length; i += 4) { const g = gelap ? 255 - p[i] : p[i]; p[i] = g; if (g < min) min = g; if (g > max) max = g; }
+        const k = max > min ? 255 / (max - min) : 1;
+        for (let i = 0; i < p.length; i += 4) { const g = (p[i] - min) * k; p[i] = p[i + 1] = p[i + 2] = g; }
+        x.putImageData(d, 0, 0);
+        ok(c.toDataURL('image/jpeg', 0.92));
+      };
+      img.onerror = () => no(new Error('Screenshot tidak bisa dibuka.'));
+      img.src = URL.createObjectURL(f);
+    });
+  }
+  async function lpTambahSs(files) {
+    const arr = Array.from(files || []).slice(0, Math.max(0, 3 - lvForm.ss.length));
+    if (!arr.length) { toast('Maksimal 3 screenshot.'); return; }
+    for (const f of arr) {
+      try { lvForm.ss.push(await kecilkanFoto(f)); lpThumbs(); } catch (e) { lbGagal(e.message); continue; }
+      await lpScan(f);
+    }
+  }
+  async function lpScan(f) {
+    const st = $('lpScan');
+    st.className = 'msg info'; st.innerHTML = '<span class="spin gelap"></span>Membaca angka di screenshot…';
+    try {
+      const g = await siapkanOcr(f);
+      lpSimpanNilai();
+      const r = await api('liveScan', { platform: lvForm.platform, gambar: g });
+      let isi = 0;
+      Object.keys(r.nilai || {}).forEach(k => { if (lvForm.nilai[k] == null || lvForm.nilai[k] === '') { lvForm.nilai[k] = r.nilai[k]; lvForm.auto[k] = 1; isi++; } });
+      if (r.waktu && (r.waktu.durasiDetik || r.waktu.mulai)) {
+        lvForm.waktu = r.waktu;
+        if (lvForm.manual && r.waktu.mulai && !$('lpMulai').value) { $('lpMulai').value = r.waktu.mulai; $('lpSelesai').value = r.waktu.selesai || ''; }
+      }
+      lpRenderFields();
+      st.className = isi ? 'msg ok' : 'msg warn';
+      st.textContent = (isi ? isi + ' kolom terisi otomatis (hijau).' : 'Tidak ada angka baru yang terbaca.') + ' Cocokkan lagi dengan screenshot sebelum kirim.' +
+        (r.waktu && r.waktu.durasiDetik ? ' Durasi di screenshot: ' + teksDetik(r.waktu.durasiDetik) + (r.waktu.mulai ? ' (' + r.waktu.mulai + '–' + r.waktu.selesai + ')' : '') + '.' : '');
+    } catch (err) { st.className = 'msg warn'; st.textContent = err.message; }
+  }
+  function bukaLaporan(sesi, opsi) {
+    opsi = opsi || {};
+    const h = lv.hari || {}, aturan = h.aturan || { wajibSs: true };
+    const manual = !sesi;
+    lvForm = { sesi: sesi, manual: manual, ss: [], waktu: null, gantiSs: false, auto: {}, field: opsi.field || null,
+      platform: sesi ? sesi.platform : (lv.akun || (h.akun || [])[0] || ''), nilai: Object.assign({}, (sesi && sesi.nilai) || {}) };
+    let x = '';
+    if (manual) {
+      x += '<div class="msg warn">Input manual hanya untuk yang lupa foto mulai/selesai. Laporan ini otomatis ditandai perlu klarifikasi.</div>' +
+        '<label class="field">Akun<select id="lpAkun">' + (h.akun || []).map(a => '<option' + (a === lvForm.platform ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></label>' +
+        '<div class="lp-2"><label class="field">Tanggal<input type="date" id="lpTgl" value="' + hariIniStr() + '" max="' + hariIniStr() + '" min="' + geserTgl(hariIniStr(), -7) + '"></label>' +
+        '<label class="field">Jenis sesi<select id="lpJenis"><option>Sesi baru</option><option>Lanjutan shift</option></select></label></div>' +
+        '<div class="lp-2"><label class="field">Jam mulai<input type="time" id="lpMulai"></label><label class="field">Jam selesai<input type="time" id="lpSelesai"></label></div>';
+    } else {
+      x += '<div class="lp-info"><b>' + esc(sesi.platform) + ' · ' + esc(sesi.jenis) + '</b><span>' + tglPanjangIso(sesi.tgl) + ' · <span class="num">' + lvJamRentang(sesi) + '</span>' +
+        (sesi.durasi != null ? ' (' + jamMenit(sesi.durasi) + ')' : '') + '</span></div>';
+      if (sesi.status === 'Ditolak') x += '<div class="msg err">Ditolak' + (sesi.oleh ? ' oleh ' + esc(depan(sesi.oleh)) : '') + ': ' + esc(sesi.catPeriksa) + '</div>';
+    }
+    x += '<div class="lp-ss"><div class="lv-lbl">Screenshot ringkasan live' + (aturan.wajibSs ? ' <b class="wajib">*</b>' : '') + '</div>' +
+      '<p class="hint">Halaman ringkasan sesi di TikTok LIVE Center / Shopee Live, seperti contoh. Bisa sampai 3 screenshot.</p>' +
+      '<div class="lp-thumbs" id="lpThumbs"></div>' +
+      '<label class="btn quiet lp-pilih">Pilih screenshot<input type="file" accept="image/*" multiple id="lpFile" class="hidden"></label>' +
+      '<div id="lpScan" class="hint">Angka di screenshot dibaca otomatis. Tetap cek lagi sebelum kirim.</div>' +
+      (sesi && sesi.ada && sesi.ada.ss ? '<label class="lp-cek"><input type="checkbox" id="lpGanti"> Ganti ' + sesi.ada.ss + ' screenshot yang sudah terkirim</label>' : '') + '</div>' +
+      '<div id="lpFields"></div>' +
+      '<label class="field">Jeda (menit) <span class="opt">total jeda selama sesi ini</span><input id="lpJeda" inputmode="numeric" value="' + (sesi && sesi.jeda ? sesi.jeda : '') + '" placeholder="0"></label>' +
+      '<label class="field">Catatan <span class="opt">(opsional)</span><textarea id="lpCatatan" maxlength="500" placeholder="Misal: koneksi putus 5 menit">' + esc((sesi && sesi.catatan) || '') + '</textarea></label>';
+    lembar(manual ? 'Input manual live' : 'Laporan live', x, '<button class="btn" type="button" id="lpKirim">Kirim laporan</button>', true);
+    lpRenderFields();
+    $('lpFile').addEventListener('change', e => { const f = e.target.files; lpTambahSs(f); e.target.value = ''; });
+    if ($('lpAkun')) $('lpAkun').addEventListener('change', e => { lpSimpanNilai(); lvForm.platform = e.target.value; lpRenderFields(); });
+    if ($('lpGanti')) $('lpGanti').addEventListener('change', e => { lvForm.gantiSs = e.target.checked; });
+    $('lpKirim').addEventListener('click', function () { lbKirim(this, 'Kirim laporan', kirimLaporan); });
+  }
+  async function kirimLaporan() {
+    lpSimpanNilai();
+    const fields = lvFieldsUntuk(lvForm.platform);
+    const kurang = fields.filter(f => f.w && (lvForm.nilai[f.k] == null || String(lvForm.nilai[f.k]).trim() === ''));
+    if (kurang.length) throw new Error('Isi "' + kurang[0].l + '" sesuai screenshot (isi 0 bila memang nol).');
+    const wajibSs = ((lv.hari || {}).aturan || { wajibSs: true }).wajibSs;
+    const adaLama = lvForm.sesi && lvForm.sesi.ada && lvForm.sesi.ada.ss && !lvForm.gantiSs;
+    if (wajibSs && !lvForm.ss.length && !adaLama) throw new Error('Pilih screenshot ringkasan live sebagai bukti.');
+    const nilai = {}; fields.forEach(f => { if (lvForm.nilai[f.k] != null && lvForm.nilai[f.k] !== '') nilai[f.k] = lvForm.nilai[f.k]; });
+    const data = { nilai: nilai, jeda: $('lpJeda').value.trim(), catatan: $('lpCatatan').value.trim(), screenshot: lvForm.ss, gantiSs: lvForm.gantiSs, waktu: lvForm.waktu };
+    if (lvForm.manual) data.manual = { tanggal: $('lpTgl').value, mulai: $('lpMulai').value, selesai: $('lpSelesai').value, platform: lvForm.platform, jenis: $('lpJenis').value };
+    else data.id = lvForm.sesi.id;
+    const r = await api('liveLapor', data);
+    lbSibuk = false; tutupLembar(); toast(r.pesan, 6000);
+    lvSegar(); muatLive();
+  }
+
+  // ---------- detail sesi ----------
+  async function bukaDetailLive(id) {
+    lembar('Detail live', '<p class="empty-state small">Memuat…</p>', '', true);
+    try { lvDet = await api('liveDetail', { id: id }); tampilDetailLive(); }
+    catch (err) { lbGagal(err.message); }
+  }
+  function lvBaris(k, v) { return '<div><small>' + k + '</small><b class="num">' + v + '</b></div>'; }
+  function tampilDetailLive() {
+    const r = lvDet, s = r.sesi, saya = state.user && s.idk === state.user.idk;
+    let x = '<div class="lp-info"><b>' + (saya ? '' : esc(s.nama) + '<br>') + esc(s.platform) + ' · ' + esc(s.jenis) + '</b><span>' + tglPanjangIso(s.tgl) +
+      (s.cara === 'Manual' ? ' · input manual' : '') + '</span><div class="tags">' + lvTag(s) + (s.dihitung ? '<span class="tag good">Dihitung</span>' : '') + '</div></div>';
+    if (s.flag.length) x += '<div class="msg warn"><b>Perlu klarifikasi</b><ul class="lv-ul">' + s.flag.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul></div>';
+    if (s.penjelasan) x += '<div class="msg info"><b>Penjelasan host</b><br>' + esc(s.penjelasan) + '</div>';
+    if (s.oleh) x += '<div class="msg ' + (s.status === 'Ditolak' ? 'err' : 'ok') + '"><b>' + esc(s.status) + ' · ' + esc(depan(s.oleh)) + (s.diperiksa ? ', ' + waktuId(s.diperiksa) : '') + '</b>' + (s.catPeriksa ? '<br>' + esc(s.catPeriksa) : '') + '</div>';
+    x += '<div class="lv-stat">' + lvBaris('Jadwal', s.jadwal ? esc(s.jadwal) : '–') + lvBaris('Mulai', s.mulai ? jamDari(s.mulai) : '–') + lvBaris('Selesai', s.selesai ? jamDari(s.selesai) : '–') +
+      lvBaris('Durasi', s.durasi != null ? jamMenit(s.durasi) : '–') + lvBaris('Jeda', s.jeda ? jamMenit(s.jeda) : '0') + lvBaris('Live aktif', s.aktif != null ? jamMenit(s.aktif) : '–') + '</div>';
+    if (s.nilai && Object.keys(s.nilai).length) {
+      const grup = [];
+      r.field.forEach(f => { let g = grup.find(z => z.g === f.g); if (!g) grup.push(g = { g: f.g, f: [] }); g.f.push(f); });
+      const nilai = (f, v) => v == null || v === '' ? '–' : f.t === 'rp' ? rupiah(v) : f.t === 'pct' ? String(v).replace('.', ',') + '%' : f.t === 'dec' ? String(v).replace('.', ',') : f.t === 'dur' ? esc(v) : Number(v).toLocaleString('id-ID');
+      x += grup.map(g => '<div class="lp-grup"><h4>' + esc(g.g) + '</h4><div class="lv-stat">' + g.f.map(f => lvBaris(esc(f.l), nilai(f, s.nilai[f.k]))).join('') + '</div></div>').join('');
+    }
+    if (s.wss) x += '<p class="hint">Waktu di screenshot: ' + esc(s.wss) + '</p>';
+    if (s.catatan) x += '<div class="msg info"><b>Catatan host</b><br>' + esc(s.catatan) + '</div>';
+    const bukti = [];
+    if (s.ada.mulai) bukti.push(['mulai', 0, 'Foto mulai']);
+    if (s.ada.selesai) bukti.push(['selesai', 0, 'Foto selesai']);
+    for (let i = 0; i < s.ada.ss; i++) bukti.push(['ss', i, 'Screenshot' + (s.ada.ss > 1 ? ' ' + (i + 1) : '')]);
+    if (bukti.length) x += '<div class="lv-lbl">Bukti</div><div class="seg wrap">' + bukti.map(b => '<button type="button" class="chip" data-file="' + b[0] + '" data-ke="' + b[1] + '">' + b[2] + '</button>').join('') + '</div><div id="lvFileBox"></div>';
+    let t = '';
+    if (saya && s.status === 'Belum lapor') t += '<button class="btn" type="button" id="ldLapor">Isi laporan</button>';
+    if (saya && (s.status === 'Terlapor' || s.status === 'Ditolak')) t += '<button class="btn' + (s.status === 'Ditolak' ? '' : ' quiet') + '" type="button" id="ldLapor">Perbaiki laporan</button>';
+    if (saya && ((s.flag.length && s.status === 'Terlapor') || s.status === 'Ditolak')) t += '<button class="btn ' + (s.status === 'Ditolak' ? 'quiet' : '') + '" type="button" id="ldJelas">' + (s.penjelasan ? 'Ubah penjelasan' : 'Beri penjelasan') + '</button>';
+    if (r.bolehPeriksa && ['Terlapor', 'Valid', 'Ditolak'].indexOf(s.status) >= 0) {
+      t += '<div class="lp-2">' + (s.status !== 'Valid' ? '<button class="btn ok" type="button" id="ldValid">Valid</button>' : '') + (s.status !== 'Ditolak' ? '<button class="btn danger" type="button" id="ldTolak">Tolak</button>' : '') + '</div>';
+    }
+    lembar('Detail live', x, t, true);
+    document.querySelectorAll('#lbIsi [data-file]').forEach(b => b.addEventListener('click', async () => {
+      const box = $('lvFileBox'); box.innerHTML = '<p class="empty-state small">Membuka…</p>';
+      try { const f = await api('liveFile', { id: s.id, jenis: b.dataset.file, ke: Number(b.dataset.ke) }); box.innerHTML = '<img class="lv-img" src="' + f.file.dataUrl + '" alt="' + esc(b.textContent) + '">'; }
+      catch (err) { box.innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+    }));
+    if ($('ldLapor')) $('ldLapor').addEventListener('click', () => bukaLaporan(s, { field: r.field }));
+    if ($('ldJelas')) $('ldJelas').addEventListener('click', () => formJelaskan(s));
+    if ($('ldValid')) $('ldValid').addEventListener('click', function () { lbKirim(this, 'Valid', () => periksaLive(s.id, 'Valid', '')); });
+    if ($('ldTolak')) $('ldTolak').addEventListener('click', () => formTolak(s.id));
+  }
+  function formJelaskan(s) {
+    lembar('Penjelasan', '<div class="msg warn">' + s.flag.map(esc).join('<br>') + (s.status === 'Ditolak' ? '<br><b>Ditolak:</b> ' + esc(s.catPeriksa) : '') + '</div>' +
+      '<label class="field">Penjelasan untuk pemeriksa<textarea id="ljTeks" maxlength="600" placeholder="Misal: ring light mati 15 menit, jadi mulai terlambat"></textarea></label>',
+    '<button class="btn" type="button" id="ljKirim">Kirim penjelasan</button>', true);
+    $('ljKirim').addEventListener('click', function () {
+      lbKirim(this, 'Kirim penjelasan', async () => {
+        const r = await api('liveJelaskan', { id: s.id, teks: $('ljTeks').value });
+        lbSibuk = false; tutupLembar(); toast(r.pesan); lvSegar(); muatLive();
+      });
+    });
+  }
+  function formTolak(id) {
+    lembar('Tolak laporan', '<p class="hint">Host menerima notifikasi dan bisa memperbaiki laporannya.</p><label class="field">Alasan ditolak<textarea id="ltTeks" maxlength="500" placeholder="Misal: GMV tidak sama dengan screenshot"></textarea></label>',
+      '<button class="btn danger" type="button" id="ltKirim">Tolak laporan</button>', true);
+    $('ltKirim').addEventListener('click', function () { lbKirim(this, 'Tolak laporan', () => periksaLive(id, 'Ditolak', $('ltTeks').value)); });
+  }
+  async function periksaLive(id, keputusan, catatan) {
+    const r = await api('livePeriksa', { id: id, keputusan: keputusan, catatan: catatan });
+    lbSibuk = false; tutupLembar(); toast(r.pesan);
+    if (state.live && state.live.periksa && r.sesi && !r.sesi.perlu) state.live.periksa = Math.max(0, state.live.periksa - 1);
+    lvSetBadge(); lvSegar(); muatLive();
+  }
+
+  // ---------- akumulasi ----------
+  function lvAkum(list) {
+    const a = { gmv: 0, dihitung: 0, menunggu: 0, terjual: 0, aktif: 0, jeda: 0, sesi: 0, belum: 0, akun: {} };
+    list.forEach(s => {
+      if (s.status === 'Berjalan') return;
+      a.sesi++;
+      if (s.status === 'Belum lapor') a.belum++;
+      a.aktif += Number(s.aktif != null ? s.aktif : s.durasi) || 0;
+      a.jeda += Number(s.jeda) || 0;
+      if (s.status === 'Terlapor' || s.status === 'Valid') {
+        a.gmv += Number(s.gmv) || 0; a.terjual += Number(s.terjual) || 0;
+        a.akun[s.platform] = (a.akun[s.platform] || 0) + (Number(s.gmv) || 0);
+      }
+      if (s.dihitung) a.dihitung += Number(s.gmv) || 0;
+      if (s.perlu) a.menunggu += Number(s.gmv) || 0;
+    });
+    return a;
+  }
+  function lvBanding(a, b, label) {
+    if (!b) return '<div class="lv-vs">Belum ada data ' + label + '</div>';
+    const p = Math.round((a - b) / b * 100);
+    return '<div class="lv-vs ' + (p >= 0 ? 'naik' : 'turun') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% dari ' + label + '</div>';
+  }
+  function kartuAkum(A, B, bulanLalu) {
+    const akun = Object.keys(A.akun);
+    return '<div class="card lv-akum"><div class="k">GMV dari laporan</div><div class="v num">' + rupiah(A.gmv) + '</div>' + lvBanding(A.gmv, B.gmv, bulanLalu) +
+      '<div class="lv-grid4"><div><b class="num">' + A.terjual.toLocaleString('id-ID') + '</b><small>terjual</small></div><div><b class="num">' + jamMenit(A.aktif) + '</b><small>live aktif</small></div>' +
+      '<div><b class="num">' + jamMenit(A.jeda) + '</b><small>total jeda</small></div><div><b class="num">' + A.sesi + '</b><small>sesi</small></div></div>' +
+      (akun.length > 1 ? '<div class="lv-akun">' + akun.map(k => '<span>' + esc(k) + ' <b>' + rpPendek(A.akun[k]) + '</b></span>').join('') + '</div>' : '') +
+      '<p class="lv-foot">Dihitung (dasar komisi) <b>' + rupiah(A.dihitung) + '</b>' + (A.menunggu ? ' · menunggu klarifikasi ' + rupiah(A.menunggu) : '') + (A.belum ? ' · ' + A.belum + ' sesi belum lapor' : '') + '</p></div>';
+  }
+  // bulan berjalan dibandingkan dengan periode yang sama bulan lalu (tgl 1 s.d. hari ini)
+  function lvSetara(lalu) {
+    const kini = hariIniStr();
+    if (lv.bulan !== kini.slice(0, 7)) return lalu;
+    return lalu.filter(s => s.tgl.slice(8) <= kini.slice(8));
+  }
+  function lvLabelLalu() {
+    const kini = hariIniStr(), nm = cbBulan(cbGeser(lv.bulan, -1)).split(' ')[0];
+    return lv.bulan === kini.slice(0, 7) ? '1–' + Number(kini.slice(8)) + ' ' + nm : nm;
+  }
+  function navBulan() {
+    const kini = hariIniStr().slice(0, 7);
+    return '<div class="lv-bulan"><button type="button" class="chip" data-bulan="-1" aria-label="Bulan sebelumnya">‹</button><b>' + cbBulan(lv.bulan) + '</b>' +
+      '<button type="button" class="chip" data-bulan="1" aria-label="Bulan berikutnya"' + (lv.bulan >= kini ? ' disabled' : '') + '>›</button></div>';
+  }
+
+  // ---------- Riwayat ----------
+  async function muatLiveRiwayat() {
+    if (!lv.bulan) lv.bulan = hariIniStr().slice(0, 7);
+    const key = (lv.idk || '') + '|' + lv.bulan;
+    if (lv.dataKey !== key || !lv.data) lvMuat();
+    try {
+      const r = await api('liveData', { bulan: lv.bulan, idk: lv.idk || undefined });
+      lv.data = r; lv.dataKey = key;
+      if (lv.seg === 'riwayat' || lv.seg === 'rekap') tampilLiveRiwayat();
+    } catch (err) { lvGagal(err); }
+  }
+  function tampilLiveRiwayat() {
+    const all = lv.data.sesi, ini = all.filter(s => s.tgl.slice(0, 7) === lv.bulan), lalu = all.filter(s => s.tgl.slice(0, 7) !== lv.bulan);
+    const nama = lv.idk ? ((lv.data.host || []).find(h => h.idk === lv.idk) || {}).nama || (ini[0] || {}).nama || lv.idk : '';
+    let x = (lv.idk ? '<button type="button" class="lv-link kiri" data-kembali="1">‹ Semua host</button><h3 class="sub-h" style="margin-top:0">' + esc(nama) + '</h3>' : '') +
+      navBulan() + kartuAkum(lvAkum(ini), lvAkum(lvSetara(lalu)), lvLabelLalu());
+    x += '<div class="seg">' + [['tanggal', 'Per tanggal'], ['kalender', 'Kalender'], ['sesi', 'Semua sesi']].map(v => '<button type="button" class="chip" data-view="' + v[0] + '" aria-pressed="' + (lv.tampil === v[0]) + '">' + v[1] + '</button>').join('') + '</div>';
+    if (!ini.length) x += '<p class="empty-state small">Belum ada sesi live di ' + cbBulan(lv.bulan) + '.</p>';
+    else if (lv.tampil === 'kalender') x += lvKalender(ini);
+    else if (lv.tampil === 'sesi') {
+      const F = ['Semua', 'Perlu klarifikasi', 'Belum lapor', 'Ditolak', 'Valid'];
+      const cocokF = s => lv.filter === 'Semua' || (lv.filter === 'Perlu klarifikasi' ? s.perlu : s.status === lv.filter);
+      const n = f => ini.filter(s => f === 'Semua' || (f === 'Perlu klarifikasi' ? s.perlu : s.status === f)).length;
+      x += '<div class="seg wrap">' + F.filter(f => f === 'Semua' || n(f)).map(f => '<button type="button" class="chip" data-filter="' + f + '" aria-pressed="' + (lv.filter === f) + '">' + f + ' ' + n(f) + '</button>').join('') + '</div>';
+      const list = ini.filter(cocokF).sort((a, b) => b.mulai - a.mulai);
+      x += list.length ? '<ul class="dok-list">' + list.map(s => lvItem(s, '', true)).join('') + '</ul>' : '<p class="empty-state small">Tidak ada.</p>';
+    } else {
+      const tgl = Array.from(new Set(ini.map(s => s.tgl))).sort().reverse();
+      x += tgl.map(t => lvHari(t, ini.filter(s => s.tgl === t))).join('');
+    }
+    $('lvIsi').innerHTML = x;
+  }
+  function lvHari(t, list) {
+    const a = lvAkum(list);
+    list = list.slice().sort((p, q) => p.mulai - q.mulai);
+    return '<div class="lv-hari"><div class="lv-hari-h"><b>' + fmt(new Date(t + 'T12:00:00+07:00'), { weekday: 'short', day: 'numeric', month: 'short' }) + '</b><b class="num">' + rupiah(a.gmv) + '</b></div>' +
+      '<small>' + a.terjual + ' terjual · live aktif ' + jamMenit(a.aktif) + ' · ' + list.length + ' sesi</small><ul class="dok-list">' + list.map(s => lvItem(s, '', true)).join('') + '</ul></div>';
+  }
+  function lvKalender(ini) {
+    const p = lv.bulan.split('-').map(Number), awal = new Date(Date.UTC(p[0], p[1] - 1, 1)), jml = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    const geser = (awal.getUTCDay() + 6) % 7;
+    const per = {}; ini.forEach(s => { (per[s.tgl] = per[s.tgl] || []).push(s); });
+    const gmv = t => lvAkum(per[t] || []).gmv;
+    const maks = Math.max(1, ...Object.keys(per).map(gmv));
+    const hariIni = hariIniStr();
+    let x = '<div class="lv-kal"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>';
+    for (let i = 0; i < geser; i++) x += '<i></i>';
+    for (let d = 1; d <= jml; d++) {
+      const t = lv.bulan + '-' + String(d).padStart(2, '0'), list = per[t] || [], g = gmv(t);
+      const lvl = list.length ? 1 + Math.min(3, Math.floor(g / maks * 3.999)) : 0;
+      const tanda = list.some(s => s.perlu || s.status === 'Belum lapor' || s.status === 'Ditolak');
+      x += '<button type="button" class="lv-d l' + lvl + (t === lv.hariPilih ? ' pilih' : '') + (t === hariIni ? ' kini' : '') + '" data-cal="' + t + '"' + (list.length ? '' : ' disabled') + '>' +
+        '<b>' + d + '</b>' + (list.length ? '<small>' + (g ? rpPendek(g) : list.length + ' sesi') + '</small>' : '') + (tanda ? '<em></em>' : '') + '</button>';
+    }
+    x += '</div><p class="hint">Warna makin pekat = GMV makin besar. Titik merah = perlu dicek.</p>';
+    if (lv.hariPilih && per[lv.hariPilih]) x += lvHari(lv.hariPilih, per[lv.hariPilih]);
+    return x;
+  }
+
+  // ---------- Performaku ----------
+  async function muatLivePerforma() {
+    if (!lv.perf) {
+      lvMuat();
+      try { lv.perf = await api('liveData', { hari: 90 }); } catch (err) { lvGagal(err); return; }
+    }
+    if (lv.seg === 'performa') tampilLivePerforma();
+  }
+  function tampilLivePerforma() {
+    const all = lv.perf.sesi.filter(s => s.status !== 'Berjalan');
+    const lapor = all.filter(s => s.status === 'Terlapor' || s.status === 'Valid');
+    const kini = hariIniStr();
+    if (!all.length) { $('lvIsi').innerHTML = '<p class="empty-state small">Belum ada sesi live dalam 90 hari terakhir.</p>'; return; }
+    // streak: hari live berturut-turut dengan foto mulai/selesai & laporan lengkap tanpa masalah
+    const per = {}; all.forEach(s => { (per[s.tgl] = per[s.tgl] || []).push(s); });
+    let streak = 0;
+    for (const t of Object.keys(per).sort().reverse()) {
+      const beres = per[t].every(s => s.cara === 'Foto' && (s.status === 'Terlapor' || s.status === 'Valid') && !s.perlu);
+      if (!beres) { if (t === kini && !streak) continue; break; }
+      streak++;
+    }
+    // 7 hari
+    const hari7 = Array.from({ length: 7 }, (_, i) => geserTgl(kini, i - 6));
+    const g7 = hari7.map(t => lapor.filter(s => s.tgl === t).reduce((a, s) => a + (Number(s.gmv) || 0), 0));
+    const m7 = hari7.map(t => all.filter(s => s.tgl === t).reduce((a, s) => a + (Number(s.aktif != null ? s.aktif : s.durasi) || 0), 0));
+    const maks = Math.max(1, ...g7);
+    // jam live terbaik & per akun (GMV per jam live aktif)
+    const kelompok = kunci => {
+      const o = {};
+      lapor.forEach(s => {
+        const k = kunci(s), m = Number(s.aktif != null ? s.aktif : s.durasi) || 0;
+        const z = o[k] = o[k] || { k: k, gmv: 0, menit: 0, n: 0 }; z.gmv += Number(s.gmv) || 0; z.menit += m; z.n++;
+      });
+      return Object.values(o).filter(z => z.menit >= 30).map(z => Object.assign(z, { pj: z.gmv / (z.menit / 60) })).sort((a, b) => b.pj - a.pj);
+    };
+    const jam = kelompok(s => s.platform + ' ' + (s.jadwal || jamDari(s.mulai).slice(0, 2) + ':00'));
+    const akun = kelompok(s => s.platform);
+    const baru = all.filter(s => s.jenis === 'Sesi baru' && s.cara === 'Foto');
+    const tepat = baru.filter(s => !(s.flag || []).some(f => /^Mulai \d+ menit/.test(f))).length;
+    const totG = lapor.reduce((a, s) => a + (Number(s.gmv) || 0), 0), totM = all.reduce((a, s) => a + (Number(s.aktif != null ? s.aktif : s.durasi) || 0), 0);
+    let x = '<div class="card lv-streak"><div class="lv-api">🔥</div><div><b class="num">' + streak + ' hari</b><small>berturut-turut live dengan foto mulai–selesai dan laporan lengkap</small></div></div>';
+    x += '<div class="card"><h3>7 hari terakhir</h3><div class="lv-bar">' + hari7.map((t, i) => '<div><small class="num">' + (g7[i] ? rpPendek(g7[i]) : '') + '</small><b class="lv-bw"><i style="height:' + Math.max(3, Math.round(g7[i] / maks * 100)) + '%"' + (g7[i] ? '' : ' class="nol"') + '></i></b>' +
+      '<span>' + fmt(new Date(t + 'T12:00:00+07:00'), { weekday: 'short' }).slice(0, 3) + '</span></div>').join('') + '</div>' +
+      '<p class="lv-foot">GMV ' + rupiah(g7.reduce((a, b) => a + b, 0)) + ' · live aktif ' + jamMenit(m7.reduce((a, b) => a + b, 0)) + '</p></div>';
+    x += '<div class="card"><h3>Jam live terbaik</h3>' + (jam.length ? '<ol class="lv-top">' + jam.slice(0, 3).map(z => '<li><div><b>' + esc(z.k) + '</b><small>' + z.n + ' sesi · ' + rupiah(z.gmv) + '</small></div><b class="num">' + rpPendek(z.pj) + '<small>/jam</small></b></li>').join('') + '</ol>' : '<p class="hint">Belum cukup data.</p>') +
+      '<p class="lv-foot">Diurutkan dari GMV per jam live aktif.</p></div>';
+    if (akun.length > 1) x += '<div class="card"><h3>Per akun</h3><ol class="lv-top">' + akun.map(z => '<li><div><b>' + esc(z.k) + '</b><small>' + z.n + ' sesi · ' + jamMenit(z.menit) + '</small></div><b class="num">' + rpPendek(z.pj) + '<small>/jam</small></b></li>').join('') + '</ol></div>';
+    x += '<div class="saldo"><div class="card"><div class="k">Mulai tepat waktu</div><div class="v">' + (baru.length ? Math.round(tepat / baru.length * 100) + '%' : '–') + '</div><div class="s">' + tepat + ' dari ' + baru.length + ' sesi baru</div></div>' +
+      '<div class="card"><div class="k">Rata-rata per sesi</div><div class="v">' + rpPendek(lapor.length ? totG / lapor.length : 0) + '</div><div class="s">' + jamMenit(all.length ? totM / all.length : 0) + ' live aktif</div></div></div>';
+    x += '<p class="hint" style="text-align:center">90 hari terakhir: ' + all.length + ' sesi, ' + rupiah(totG) + ', ' + jamMenit(totM) + ' live aktif</p>';
+    $('lvIsi').innerHTML = x;
+  }
+
+  // ---------- Pemeriksa: Periksa & Rekap host ----------
+  async function muatLiveRekap() {
+    if (lv.seg === 'rekap' && lv.idk) return muatLiveRiwayat();
+    if (!lv.bulan) lv.bulan = hariIniStr().slice(0, 7);
+    const bulan = lv.seg === 'periksa' ? hariIniStr().slice(0, 7) : lv.bulan;
+    const key = 'semua|' + bulan;
+    if (lv.rekapKey !== key || !lv.rekap) lvMuat();
+    try {
+      lv.rekap = await api('liveData', { bulan: bulan, semua: true }); lv.rekapKey = key;
+      if (state.live) { state.live.periksa = lv.rekap.sesi.filter(s => s.perlu).length; lvSetBadge(); lvSegRender(); }
+      if (lv.seg === 'periksa') tampilLivePeriksa(); else if (lv.seg === 'rekap' && !lv.idk) tampilLiveRekapHost();
+    } catch (err) { lvGagal(err); }
+  }
+  function tampilLivePeriksa() {
+    const s = lv.rekap.sesi, saya = (state.user || {}).idk;
+    const perlu = s.filter(x => x.perlu).sort((a, b) => a.mulai - b.mulai);
+    const jalan = s.filter(x => x.status === 'Berjalan'), belum = s.filter(x => x.status === 'Belum lapor').sort((a, b) => a.selesai - b.selesai);
+    let x = '<h3 class="sub-h" style="margin-top:0">Perlu klarifikasi <span class="tag ' + (perlu.length ? 'warn' : 'good') + '">' + perlu.length + '</span></h3>';
+    x += perlu.length ? '<ul class="dok-list">' + perlu.map(z => lvItem(z, z.idk === saya ? '' : '<div class="lv-act"><button class="btn sm ok" type="button" data-valid="' + esc(z.id) + '">Valid</button><button class="btn sm danger" type="button" data-tolak="' + esc(z.id) + '">Tolak</button></div>', true, true)).join('') + '</ul>'
+      : '<p class="empty-state small">Semua laporan aman. Laporan tanpa masalah otomatis dihitung.</p>';
+    if (jalan.length) x += '<h3 class="sub-h">Sedang live</h3><ul class="dok-list">' + jalan.map(z => lvItem(z, '', false, true)).join('') + '</ul>';
+    if (belum.length) x += '<h3 class="sub-h">Belum lapor</h3><ul class="dok-list">' + belum.map(z => lvItem(z, '', true, true)).join('') + '</ul>';
+    $('lvIsi').innerHTML = x;
+  }
+  function tampilLiveRekapHost() {
+    const r = lv.rekap, ini = r.sesi.filter(s => s.tgl.slice(0, 7) === lv.bulan), lalu = r.sesi.filter(s => s.tgl.slice(0, 7) !== lv.bulan);
+    const host = (r.host || []).slice();
+    ini.forEach(s => { if (!host.some(h => h.idk === s.idk)) host.push({ idk: s.idk, nama: s.nama, panggilan: '' }); });
+    const baris = host.map(h => { const list = ini.filter(s => s.idk === h.idk); return { h: h, a: lvAkum(list), n: list.length }; }).sort((p, q) => q.a.dihitung - p.a.dihitung || q.a.gmv - p.a.gmv);
+    let x = navBulan() + kartuAkum(lvAkum(ini), lvAkum(lvSetara(lalu)), lvLabelLalu());
+    x += '<ul class="kr-list">' + baris.map(b => {
+      const perlu = ini.filter(s => s.idk === b.h.idk && s.perlu).length;
+      return '<li><button type="button" class="kr-row" data-host="' + esc(b.h.idk) + '"><span class="kr-av">' + esc(inisial(b.h.nama)) + '</span><span class="kr-tx"><b>' + esc(b.h.nama) + '</b>' +
+        '<small style="text-transform:none">' + (b.n ? rupiah(b.a.gmv) + ' · ' + jamMenit(b.a.aktif) + ' · ' + (b.a.aktif ? rpPendek(b.a.gmv / (b.a.aktif / 60)) + '/jam' : '') : 'Belum ada sesi') + '</small>' +
+        '<span class="kr-tags">' + (b.n ? '<span class="tag">' + b.n + ' sesi</span>' : '') + (perlu ? '<span class="tag warn">' + perlu + ' perlu klarifikasi</span>' : '') + (b.a.belum ? '<span class="tag warn">' + b.a.belum + ' belum lapor</span>' : '') + '</span></span></button></li>';
+    }).join('') + '</ul>';
+    $('lvIsi').innerHTML = x;
+  }
+
+  // klik di daftar Live (satu pendengar untuk semua tampilan)
+  $('lvIsi').addEventListener('click', e => {
+    const t = e.target.closest('button, [data-detail]');
+    if (!t || !$('lvIsi').contains(t)) return;
+    const d = t.dataset;
+    const cari = id => [].concat(lv.hari ? [].concat(lv.hari.belumLapor, lv.hari.klarifikasi, lv.hari.hariIni) : [], lv.data ? lv.data.sesi : []).find(s => s && s.id === id);
+    if (d.lapor) { const s = cari(d.lapor); if (s) bukaLaporan(s); return; }
+    if (d.valid) { const b = t; b.disabled = true; periksaLive(d.valid, 'Valid', '').catch(err => { b.disabled = false; toast(err.message, 6000); }); return; }
+    if (d.tolak) { formTolak(d.tolak); return; }
+    if (d.bulan) { lv.bulan = cbGeser(lv.bulan, Number(d.bulan)); lv.hariPilih = ''; if (lv.seg === 'riwayat' || lv.idk) muatLiveRiwayat(); else muatLiveRekap(); return; }
+    if (d.view) { lv.tampil = d.view; lv.hariPilih = ''; tampilLiveRiwayat(); return; }
+    if (d.filter) { lv.filter = d.filter; tampilLiveRiwayat(); return; }
+    if (d.cal) { lv.hariPilih = lv.hariPilih === d.cal ? '' : d.cal; tampilLiveRiwayat(); return; }
+    if (d.host) { lv.idk = d.host; lv.tampil = 'tanggal'; muatLiveRiwayat(); return; }
+    if (d.kembali) { lv.idk = ''; muatLiveRekap(); return; }
+    if (d.detail) bukaDetailLive(d.detail);
   });
 
   // ================= LEMBAR UMUM (TUGAS & RAPOR) =================
@@ -3627,13 +4369,164 @@
       simpan();
       return ok(Object.assign(rpData(), { pesan: 'Nilai kompetensi semester ' + b.semester + ' tersimpan.' }));
     }
+    // ---- laporan live (demo: localStorage demo_host = '1' untuk tampilan host; tanpa itu akun DEMO = Manager/pemeriksa) ----
+    const lvDb = () => {
+      if (db.lv && db.lv.v === 2) return db.lv;
+      let seed = 7; const acak = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const host = [['DEMO', 'Karyawan Demo', 'HL TikTok', [[16, 19], [20, 23]]], ['SCG-68', 'Muhammad Lukmanul Hidayat', 'HL TikTok', [[16, 19], [20, 23]]],
+        ['SCG-31', 'Nanda Nafi Arum Sari', 'HL Shopee', [[6, 10]]], ['SCG-08', 'Yovi Rahmania Masada', 'HL TikTok', [[19, 23]]], ['SCG-42', 'Nimal Maulina Pertiwi', 'HL Shopee', [[19, 23]]]];
+      const ms = (t, m) => new Date(t + 'T00:00:00+07:00').getTime() + m * 60000;
+      const sesi = [];
+      for (let n = 62; n >= 1; n--) {
+        const t = geserTgl(hari, -n);
+        host.forEach((h, hi) => {
+          if ((n + hi * 2) % 7 === 3) return;
+          h[3].forEach((sl, si) => {
+            const lanjut = si > 0 && acak() < .15;
+            const telat = Math.round(acak() < .18 ? 11 + acak() * 25 : -3 + acak() * 9), mulai = ms(t, sl[0] * 60 + telat), selesai = ms(t, sl[1] * 60 - Math.round(acak() * 8));
+            const durasi = Math.round((selesai - mulai) / 60000), jeda = Math.round(acak() * 14), sp = /Shopee/.test(h[2]);
+            const pj = (sp ? 520000 : 430000) * (sl[0] >= 19 ? 1.35 : sl[0] < 12 ? .8 : 1) * (.45 + acak() * 1.2);
+            const gmv = Math.round(pj * (durasi - jeda) / 60 / 1000) * 1000, terjual = Math.max(0, Math.round(gmv / (sp ? 158000 : 142000)));
+            const penonton = Math.round(140 + acak() * 900);
+            const nilai = sp ? { sPenjualan: gmv, sPesanan: terjual, sDilihat: penonton * 3, sPenonton: Math.round(penonton / 60), sDurasi: '00:00:' + String(30 + Math.round(acak() * 29)), sProduk: Math.round(penonton / 20), sTerkait: Math.round(penonton / 9),
+              sSuka: Math.round(penonton * .7), sShare: Math.round(acak() * 6), sPengikut: Math.round(acak() * 12), sKomentar: Math.round(penonton / 14), sVoucherLihat: Math.round(penonton / 3), sVoucherPakai: Math.round(terjual * .7), sKoin: 0, sKoinKlaim: 0, sKonversi: Math.round(acak() * 300) / 100, sPerPembeli: terjual ? Math.round(gmv / terjual) : 0 }
+              : { gmv: gmv, terjual: terjual, penonton: penonton, impresi: penonton * 14, tayangan: Math.round(penonton * 1.25), gmvJam: Math.round(gmv / (durasi / 60)), impresiJam: Math.round(penonton * 14 / (durasi / 60)), gpm: Math.round(gmv / (penonton * 14) * 1000),
+                tonton: '00:00:' + String(20 + Math.round(acak() * 39)), komentarPct: Math.round(acak() * 1200) / 100, follower: Math.round(acak() * 300) / 100 };
+            const flag = telat > 10 && !lanjut ? ['Mulai ' + telat + ' menit setelah jadwal ' + String(sl[0]).padStart(2, '0') + ':00'] : [];
+            let status = flag.length ? (n > 4 ? 'Valid' : 'Terlapor') : (acak() < .5 ? 'Valid' : 'Terlapor');
+            if (acak() < .02 && n > 3) status = 'Ditolak';
+            sesi.push({ id: 'LV-' + h[0] + '-' + t + '-' + si, tgl: t, idk: h[0], nama: h[1], platform: h[2], jenisAkun: sp ? 'Shopee' : 'TikTok', jenis: lanjut ? 'Lanjutan shift' : 'Sesi baru',
+              jadwal: String(sl[0]).padStart(2, '0') + ':00–' + String(sl[1]).padStart(2, '0') + ':00', mulai, selesai, durasi, jeda, aktif: durasi - jeda, gmv, terjual, status, flag,
+              catatan: '', penjelasan: flag.length && status === 'Valid' ? 'Persiapan produk baru datang, jadi mulai telat.' : '', catPeriksa: status === 'Ditolak' ? 'GMV tidak sama dengan screenshot' : '',
+              oleh: status === 'Valid' || status === 'Ditolak' ? 'Niken Safitri' : '', diperiksa: status === 'Valid' || status === 'Ditolak' ? selesai + 86400000 : null, cara: 'Foto',
+              ada: { mulai: true, selesai: true, ss: 1 }, wss: '', nilai });
+          });
+        });
+      }
+      // sesi kemarin milik DEMO belum dilaporkan
+      const kmr = sesi.filter(s => s.idk === 'DEMO' && s.tgl === geserTgl(hari, -1)).pop();
+      if (kmr) Object.assign(kmr, { status: 'Belum lapor', gmv: null, terjual: null, nilai: {}, jeda: null, aktif: kmr.durasi, ada: { mulai: true, selesai: true, ss: 0 }, oleh: '', diperiksa: null });
+      db.lv = { v: 2, sesi }; simpan();
+      return db.lv;
+    };
+    const LVF = {
+      TikTok: [['gmv', 'Perolehan GMV (Rp)', 'rp', 'Utama', 1, 'gmv'], ['terjual', 'Produk terjual di LIVE', 'int', 'Utama', 1, 'terjual'], ['penonton', 'Penonton', 'int', 'Utama'], ['impresi', 'Impresi', 'int', 'Performa LIVE'],
+        ['tayangan', 'Tayangan', 'int', 'Performa LIVE'], ['gmvJam', 'GMV per jam', 'rp', 'Performa LIVE'], ['impresiJam', 'Impresi per jam', 'int', 'Performa LIVE'], ['gpm', 'GPM Sesi LIVE', 'rp', 'Performa LIVE'],
+        ['tonton', 'Durasi menonton rata-rata per tayangan', 'dur', 'Performa LIVE'], ['komentarPct', 'Persentase komentar', 'pct', 'Performa LIVE'], ['follower', 'Rasio Follower', 'pct', 'Performa LIVE']],
+      Shopee: [['sPenjualan', 'Penjualan (Rp)', 'rp', 'Penjualan', 1, 'gmv'], ['sPesanan', 'Pesanan', 'int', 'Penjualan', 1, 'terjual'], ['sDilihat', 'Dilihat', 'int', 'Kunjungan'], ['sPenonton', 'Penonton Terbanyak', 'int', 'Kunjungan'],
+        ['sDurasi', 'Rata-rata Durasi Menonton', 'dur', 'Kunjungan'], ['sProduk', 'Produk Diklik', 'int', 'Kunjungan'], ['sTerkait', 'Produk Terkait Diklik', 'int', 'Kunjungan'], ['sSuka', 'Suka', 'int', 'Engagement'],
+        ['sShare', 'Share', 'int', 'Engagement'], ['sPengikut', 'Jumlah Pengikut Baru', 'int', 'Engagement'], ['sKomentar', 'Komentar', 'int', 'Engagement'], ['sVoucherLihat', 'Voucher Dilihat', 'int', 'Promosi'],
+        ['sVoucherPakai', 'Voucher Digunakan', 'int', 'Promosi'], ['sKoin', 'Berapa Kali Koin Diklaim', 'int', 'Promosi'], ['sKoinKlaim', 'Koin per Klaim', 'dec', 'Promosi'], ['sKonversi', 'Tingkat Konversi', 'pct', 'Pesanan Siap Dikirim'],
+        ['sPerPembeli', 'Penjualan per Pembeli', 'rp', 'Pesanan Siap Dikirim']],
+      Lainnya: [['gmv', 'GMV (Rp)', 'rp', 'Utama', 1, 'gmv'], ['terjual', 'Produk terjual', 'int', 'Utama', 1, 'terjual'], ['penonton', 'Penonton', 'int', 'Utama']],
+    };
+    const lvField = {}; Object.keys(LVF).forEach(p => { lvField[p] = LVF[p].map(f => ({ k: f[0], l: f[1], t: f[2], g: f[3], w: f[4] || 0, inti: f[5] || '' })); });
+    const lvHostDemo = !!localStorage.getItem('demo_host');
+    const lvPerlu = s => s.flag.length > 0 && s.status === 'Terlapor';
+    const lvPub = s => Object.assign({}, s, { perlu: lvPerlu(s), dihitung: s.status === 'Valid' || (s.status === 'Terlapor' && !s.flag.length), jenisAkun: /Shopee/.test(s.platform) ? 'Shopee' : /TikTok/.test(s.platform) ? 'TikTok' : 'Lainnya' });
+    const lvJadwalDemo = [['HL TikTok', 16, 19], ['HL TikTok', 20, 23]];
+    const lvMenit = t => { const d = new Date(t), p = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).split(':'); return +p[0] * 60 + +p[1]; };
+    const lvSlot = (platform, m) => lvJadwalDemo.find(j => j[0] === platform && m >= j[1] * 60 - 60 && m < j[2] * 60);
+    const lvFlagDemo = s => {
+      const f = [];
+      if (s.cara === 'Manual') f.push('Input manual tanpa foto');
+      const m = lvMenit(s.mulai), sl = lvSlot(s.platform, m);
+      if (!sl) f.push('Di luar jadwal ' + s.platform);
+      else if (s.jenis === 'Sesi baru' && m - sl[1] * 60 > 10) f.push('Mulai ' + (m - sl[1] * 60) + ' menit setelah jadwal ' + String(sl[1]).padStart(2, '0') + ':00');
+      if (s.durasi > 360) f.push('Durasi ' + teksMenit(s.durasi) + ', lebih dari batas 6 jam (lupa foto selesai?)');
+      if (s.wssDetik && s.cara !== 'Manual' && Math.abs(s.wssDetik / 60 - s.durasi) > 30) f.push('Durasi di screenshot ' + teksMenit(Math.round(s.wssDetik / 60)) + ', beda ' + Math.round(Math.abs(s.wssDetik / 60 - s.durasi)) + ' menit dari foto mulai–selesai');
+      if (s.jeda && s.jeda > s.durasi / 2) f.push('Jeda lebih dari separuh durasi live');
+      return f;
+    };
+    if (/^live/.test(b.action)) {
+      const L = lvDb(), now = Date.now();
+      const milik = id => { const s = L.sesi.find(x => x.id === id); if (!s) throw new Error('Laporan live tidak ditemukan.'); return s; };
+      try {
+        if (b.action === 'liveHariIni') {
+          if (!lvHostDemo) return fail('Menu Live khusus host live.');
+          const saya = L.sesi.filter(s => s.idk === 'DEMO'), ini = saya.filter(s => s.tgl === hari), mNow = lvMenit(now);
+          return ok({ berjadwal: true, jadwal: lvJadwalDemo.map(j => { const lbl = String(j[1]).padStart(2, '0') + ':00–' + String(j[2]).padStart(2, '0') + ':00', tk = ini.filter(s => s.jadwal === lbl);
+            return { mulai: lbl.slice(0, 5), selesai: lbl.slice(6), platform: j[0], status: tk.some(s => s.status === 'Berjalan') ? 'Berjalan' : tk.length ? 'Sudah live' : mNow >= j[2] * 60 ? 'Terlewat' : mNow >= j[1] * 60 - 60 ? 'Sekarang' : 'Nanti' }; }),
+            besok: [{ mulai: '12:00', selesai: '14:00', platform: 'HL TikTok' }, { mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }],
+            berjalan: (saya.find(s => s.status === 'Berjalan') && lvPub(saya.find(s => s.status === 'Berjalan'))) || null, hariIni: ini.map(lvPub),
+            belumLapor: saya.filter(s => s.status === 'Belum lapor').map(lvPub), klarifikasi: saya.filter(s => (lvPerlu(s) && !s.penjelasan) || (s.status === 'Ditolak' && s.diperiksa > now - 14 * 864e5)).map(lvPub),
+            akun: ['HL TikTok', 'HL Shopee'], field: lvField, sesiJenis: ['Sesi baru', 'Lanjutan shift'], aturan: { manual: true, wajibSs: true, maksJam: 6, toleransi: 10, batalMenit: 30 } });
+        }
+        if (b.action === 'liveMulai') {
+          if (L.sesi.some(s => s.idk === 'DEMO' && s.status === 'Berjalan')) return fail('Masih ada live yang berjalan. Foto selesai live dulu.');
+          const m = lvMenit(now), sl = lvSlot(b.platform, m);
+          const s = { id: 'LV-' + now.toString(36).toUpperCase(), tgl: hari, idk: 'DEMO', nama: user.nama, platform: b.platform, jenis: b.jenis, jadwal: sl ? String(sl[1]).padStart(2, '0') + ':00–' + String(sl[2]).padStart(2, '0') + ':00' : '',
+            mulai: now, selesai: null, durasi: null, jeda: null, aktif: null, gmv: null, terjual: null, status: 'Berjalan', flag: [], cara: 'Foto', ada: { mulai: true, selesai: false, ss: 0 }, nilai: {}, wss: '' };
+          lvDemoFile[s.id + 'mulai'] = b.foto; L.sesi.push(s); simpan();
+          const telat = sl && b.jenis === 'Sesi baru' ? m - sl[1] * 60 : 0;
+          return ok({ sesi: lvPub(s), pesan: 'Live ' + b.platform + ' dimulai ' + jamStr(new Date(now)) + '. Semangat!' + (telat > 10 ? ' Terlambat ' + telat + ' menit dari jadwal.' : '') });
+        }
+        if (b.action === 'liveSelesai') {
+          const s = milik(b.id); s.selesai = now; s.durasi = Math.round((now - s.mulai) / 60000); s.status = 'Belum lapor'; s.ada.selesai = true; s.flag = lvFlagDemo(s);
+          lvDemoFile[s.id + 'selesai'] = b.foto; simpan();
+          return ok({ sesi: lvPub(s), pesan: 'Live selesai ' + jamStr(new Date(now)) + ' (' + teksMenit(s.durasi) + '). Sekarang isi laporannya.' });
+        }
+        if (b.action === 'liveBatal') { L.sesi = L.sesi.filter(s => s.id !== b.id); simpan(); return ok({ pesan: 'Live dibatalkan.' }); }
+        if (b.action === 'liveScan') {
+          await new Promise(r => setTimeout(r, 900));
+          if (/Shopee/i.test(b.platform)) return ok({ nilai: { sDilihat: 263, sPenonton: 3, sDurasi: '00:00:54', sProduk: 9, sTerkait: 23, sSuka: 181, sShare: 1, sPengikut: 5, sKomentar: 17, sVoucherLihat: 86, sVoucherPakai: 11, sKoin: 0, sKoinKlaim: 0, sKonversi: 1.92, sPerPembeli: 158443 }, waktu: {} });
+          return ok({ nilai: { gmv: 0, terjual: 0, penonton: 191, impresi: 2770, tayangan: 239, gmvJam: 0, impresiJam: 976, gpm: 0, tonton: '00:00:30', komentarPct: 9.09, follower: 0 }, waktu: { mulai: '10:10', selesai: '13:00', tanggal: '25/11', durasiDetik: 10228 } });
+        }
+        if (b.action === 'liveLapor') {
+          let s;
+          if (b.id) s = milik(b.id);
+          else {
+            const m = b.manual, a = new Date(m.tanggal + 'T' + m.mulai + ':00+07:00').getTime();
+            if (!m.mulai || !m.selesai) return fail('Isi jam mulai dan jam selesai live.');
+            let z = new Date(m.tanggal + 'T' + m.selesai + ':00+07:00').getTime(); if (z <= a) z += 864e5;
+            const sl = lvSlot(m.platform, lvMenit(a));
+            s = { id: 'LV-' + now.toString(36).toUpperCase(), tgl: m.tanggal, idk: 'DEMO', nama: user.nama, platform: m.platform, jenis: m.jenis, jadwal: sl ? String(sl[1]).padStart(2, '0') + ':00–' + String(sl[2]).padStart(2, '0') + ':00' : '',
+              mulai: a, selesai: z, durasi: Math.round((z - a) / 60000), cara: 'Manual', ada: { mulai: false, selesai: false, ss: 0 }, nilai: {}, flag: [] };
+            L.sesi.push(s);
+          }
+          const f = lvField[/Shopee/.test(s.platform) ? 'Shopee' : /TikTok/.test(s.platform) ? 'TikTok' : 'Lainnya'], nilai = {};
+          const angka = (v, t) => { if (v == null || v === '') return null; if (typeof v === 'number') return v; v = String(v).replace(/^rp\s*/i, ''); return t === 'pct' || t === 'dec' ? Number(v.replace(/\./g, '').replace(',', '.')) : Number(v.replace(/[.,]/g, '')); };
+          for (const x of f) { const v = x.t === 'dur' ? (b.nilai[x.k] || '') : angka(b.nilai[x.k], x.t); if ((v === null || v === '' || isNaN(v)) && x.w) return fail('Isi "' + x.l + '" sesuai screenshot (isi 0 bila memang nol).'); if (v !== null && v !== '') nilai[x.k] = v; }
+          s.nilai = nilai; s.gmv = nilai[f.find(x => x.inti === 'gmv').k]; s.terjual = nilai[f.find(x => x.inti === 'terjual').k]; s.jeda = Number(b.jeda) || 0; s.aktif = s.durasi - s.jeda;
+          s.catatan = b.catatan || ''; if (b.screenshot && b.screenshot.length) { s.ada.ss = (b.gantiSs ? 0 : s.ada.ss) + b.screenshot.length; b.screenshot.forEach((x, i) => { lvDemoFile[s.id + 'ss' + i] = x; }); }
+          if (b.waktu && b.waktu.durasiDetik) { s.wssDetik = b.waktu.durasiDetik; s.wss = (b.waktu.mulai ? b.waktu.mulai + '–' + b.waktu.selesai + ' ' : '') + '(' + teksDetik(b.waktu.durasiDetik) + ')'; }
+          s.status = 'Terlapor'; s.oleh = ''; s.diperiksa = null; s.flag = lvFlagDemo(s); simpan();
+          return ok({ sesi: lvPub(s), pesan: 'Laporan live terkirim.' + (s.flag.length ? ' Ada yang perlu dijelaskan: ' + s.flag[0] + '.' : '') });
+        }
+        if (b.action === 'liveJelaskan') { const s = milik(b.id); if (String(b.teks || '').trim().length < 5) return fail('Tuliskan penjelasannya.'); s.penjelasan = b.teks; simpan(); return ok({ sesi: lvPub(s), pesan: 'Penjelasan terkirim ke pemeriksa.' }); }
+        if (b.action === 'livePeriksa') {
+          const s = milik(b.id); if (b.keputusan === 'Ditolak' && String(b.catatan || '').trim().length < 3) return fail('Tulis alasan laporan ditolak.');
+          Object.assign(s, { status: b.keputusan, catPeriksa: b.catatan || '', oleh: user.nama, diperiksa: now }); simpan();
+          return ok({ sesi: lvPub(s), pesan: 'Laporan ' + s.nama.split(' ')[0] + ' ditandai ' + b.keputusan + '.' });
+        }
+        if (b.action === 'liveData') {
+          let dari, sampai = hari;
+          if (b.hari) dari = geserTgl(hari, -b.hari);
+          else { const k = b.bulan || hari.slice(0, 7); dari = cbGeser(k, -1) + '-01'; sampai = k + '-31'; }
+          const idk = lvHostDemo ? 'DEMO' : (b.idk || '');
+          return ok({ sesi: L.sesi.filter(s => s.tgl >= dari && s.tgl <= sampai && (!idk || s.idk === idk)).map(lvPub), pemeriksa: !lvHostDemo,
+            host: lvHostDemo ? undefined : [['DEMO', 'Karyawan Demo'], ['SCG-68', 'Muhammad Lukmanul Hidayat'], ['SCG-31', 'Nanda Nafi Arum Sari'], ['SCG-08', 'Yovi Rahmania Masada'], ['SCG-42', 'Nimal Maulina Pertiwi']].map(h => ({ idk: h[0], nama: h[1], panggilan: '' })) });
+        }
+        if (b.action === 'liveDetail') { const s = milik(b.id); return ok({ sesi: lvPub(s), field: lvField[lvPub(s).jenisAkun], bolehPeriksa: !lvHostDemo && s.idk !== 'DEMO' }); }
+        if (b.action === 'liveFile') {
+          let f = lvDemoFile[b.id + b.jenis + (b.jenis === 'ss' ? b.ke : '')];
+          if (!f) { const c = document.createElement('canvas'); c.width = 480; c.height = 600; const x = c.getContext('2d'); x.fillStyle = b.jenis === 'ss' ? '#161823' : '#5A0F33'; x.fillRect(0, 0, 480, 600);
+            x.fillStyle = '#fff'; x.font = '700 28px sans-serif'; x.fillText(b.jenis === 'ss' ? 'Screenshot live (demo)' : 'Foto ' + b.jenis + ' (demo)', 40, 300); f = c.toDataURL('image/jpeg', .7); }
+          return ok({ file: { tipe: 'image/jpeg', dataUrl: f } });
+        }
+      } catch (e) { return fail(e.message); }
+    }
     if (b.action === 'status') return ok({ user: user, hariIni: status(), lokasi: db.lokasi || lokasi, shift: shift, aturan: { wajibFoto: true, tolakDiLuar: false, toleransi: 0, istirahat: 60 }, pengajuan: pgRingkas(), lembur: { saldo: 1.75 },
       jadwalHost: localStorage.getItem('demo_host') ? (() => { const jh = []; for (let i = 0; i < 7; i++) { const t = geserTgl(hari, i), off = i === 3;
         jh.push({ tanggal: t, off: off, sesi: off ? [] : [{ mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }, { mulai: '20:00', selesai: '23:00', platform: 'HL TikTok' }], kerjaMenit: off ? 0 : 360, lemburJadwal: off ? 0 : 120 }); }
         return { jatahJam: 4, hari: jh }; })() : null,
       tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true,
       notif: { aktif: true, kunci: 'demo', belum: nfDemo().filter(n => n.baru).length },
-      karyawan: { tim: !localStorage.getItem('demo_team'), level: localStorage.getItem('demo_team') ? 1 : 3, spBelumDibaca: krDb().sp.filter(x => x.idk === 'DEMO' && !x.dibaca && x.status !== 'Dicabut').length } });
+      live: localStorage.getItem('demo_host') ? (() => { const L = lvDb(), s = L.sesi.filter(x => x.idk === 'DEMO'), j = s.find(x => x.status === 'Berjalan');
+        return { host: true, pemeriksa: false, tim: false, berjalan: j ? { id: j.id, platform: j.platform, mulai: j.mulai } : null, belumLapor: s.filter(x => x.status === 'Belum lapor').length,
+          klarifikasi: s.filter(x => (lvPerlu(x) && !x.penjelasan) || x.status === 'Ditolak' && x.diperiksa > Date.now() - 14 * 864e5).length, periksa: 0 }; })()
+        : !localStorage.getItem('demo_team') ? { host: false, pemeriksa: true, tim: true, berjalan: null, belumLapor: 0, klarifikasi: 0, periksa: lvDb().sesi.filter(lvPerlu).length } : null,
+      karyawan: { tim: !localStorage.getItem('demo_team') && !localStorage.getItem('demo_host'), level: localStorage.getItem('demo_team') || localStorage.getItem('demo_host') ? 1 : 3, spBelumDibaca: krDb().sp.filter(x => x.idk === 'DEMO' && !x.dibaca && x.status !== 'Dicabut').length } });
     // ---- karyawan & dokumen (demo: akun DEMO = Manager; localStorage demo_team = '1' untuk tampilan karyawan biasa) ----
     if (/^(dokumen|dokumenFile|spBaca|tim|timDetail|kontrakUnggah|kontrakHapus|spBuat|spCabut|keputusan)$/.test(b.action)) {
       const K = krDb(), timOk = !localStorage.getItem('demo_team');
