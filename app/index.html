@@ -604,9 +604,12 @@
       <label class="btn quiet" style="text-align:center">Pilih kamera HP<input type="file" accept="image/*" capture="user" id="fileIn" class="hidden"></label>
     </div>
     <div class="stack">
-      <label class="field" id="shiftField">Shift
-        <select id="shiftSel"></select>
-      </label>
+      <div class="stack" id="shiftField" style="gap:8px">
+        <label class="field">Shift
+          <select id="shiftSel"></select>
+        </label>
+        <div id="shiftInfo" class="msg info hidden" aria-live="polite"></div>
+      </div>
       <label class="field"><span id="catatanLabel">Catatan (opsional)</span>
         <input id="catatan" maxlength="300" placeholder="Misal: kunjungan ke toko cabang">
       </label>
@@ -780,7 +783,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.7.0';
+  const VERSI = '3.7.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1040,6 +1043,48 @@
     });
   }
 
+  // ================= SARAN SHIFT =================
+  let shiftManual = false, shiftSaran = '', shiftTimer = null;
+  function menitSekarang() {
+    const hm = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.now() + offset)).split(':');
+    return +hm[0] * 60 + +hm[1];
+  }
+  function jamDariMenit(m) { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function menitJam(j) { const p = String(j || '0:0').split(':'); return +p[0] * 60 + +(p[1] || 0); }
+  // menit sekarang dikurangi jam masuk shift, -720..+720 (positif = terlambat, negatif = lebih awal)
+  function selisihShift(sh, m) { let d = m - menitJam(sh.masuk); if (d > 720) d -= 1440; if (d < -720) d += 1440; return d; }
+  function labelShift(sh) { return sh ? sh.nama + ' (' + sh.masuk + '–' + sh.pulang + ')' : ''; }
+  function saranShift(m) {
+    // jam masuk paling dekat; kalau sama dekat, pilih shift yang belum mulai
+    return state.shift.slice().sort((a, b) => Math.abs(selisihShift(a, m)) - Math.abs(selisihShift(b, m)) || selisihShift(a, m) - selisihShift(b, m))[0];
+  }
+  function perkiraanShift(sh, m) {
+    const d = selisihShift(sh, m), tol = Number(state.aturan.toleransi) || 0;
+    const telat = d > tol ? d : 0;
+    return {
+      telat: telat,
+      teks: telat ? 'terlambat ' + teksMenit(telat) : d < -60 ? teksMenit(-d) + ' lebih awal dari jam masuk' : 'tepat waktu',
+      pulang: telat ? jamDariMenit(menitJam(sh.pulang) + telat) : sh.pulang,
+    };
+  }
+  function perbaruiSaranShift() {
+    const sel = $('shiftSel'), box = $('shiftInfo');
+    if (!state.shift.length) { sel.innerHTML = ''; box.classList.add('hidden'); return; }
+    const m = menitSekarang(), saran = saranShift(m);
+    const pilihSebelum = sel.value;
+    shiftSaran = saran.nama;
+    sel.innerHTML = state.shift.map(x => '<option value="' + esc(x.nama) + '">' + esc(labelShift(x)) + (state.shift.length > 1 && x.nama === saran.nama ? ' · disarankan' : '') + '</option>').join('');
+    sel.value = shiftManual && state.shift.some(x => x.nama === pilihSebelum) ? pilihSebelum : saran.nama;
+    if (jenisAktif !== 'Masuk' || state.shift.length < 2) { box.classList.add('hidden'); return; }
+    const pilih = state.shift.find(x => x.nama === sel.value) || saran;
+    const pk = perkiraanShift(pilih, m), sama = pilih.nama === saran.nama;
+    box.className = 'msg ' + (sama && !pk.telat ? 'info' : 'warn');
+    box.innerHTML = (sama ? '<b>Disarankan sistem</b> karena jam masuknya paling dekat dengan jam sekarang (' + jamDariMenit(m) + '). Anda tetap bisa memilih shift lain.'
+      : '<b>Berbeda dari saran sistem.</b> Untuk jam sekarang (' + jamDariMenit(m) + ') sistem menyarankan ' + esc(labelShift(saran)) + '.') +
+      '<br>Dengan ' + esc(pilih.nama) + ': masuk <b>' + esc(pk.teks) + '</b>, jam pulang <b>' + esc(pk.pulang) + '</b>' + (pk.telat ? ' (mundur karena terlambat)' : '') + '.';
+  }
+  $('shiftSel').addEventListener('change', () => { shiftManual = true; perbaruiSaranShift(); });
+
   // ================= SHEET + KAMERA =================
   function bukaSheet(jenis) {
     const tt = state.tugas;
@@ -1056,15 +1101,12 @@
     const tugas = jenis === 'Mulai Lembur';
     $('catatanLabel').textContent = tugas ? 'Tugas lembur (wajib diisi)' : 'Catatan (opsional)';
     $('catatan').placeholder = tugas ? 'Misal: stock opname gudang, persiapan event' : 'Misal: kunjungan ke toko cabang';
-    const sel = $('shiftSel');
-    sel.innerHTML = state.shift.map(s => '<option value="' + esc(s.nama) + '">' + esc(s.nama) + ' (' + esc(s.masuk) + '–' + esc(s.pulang) + ')</option>').join('');
-    // pilihan awal: shift yang jam masuknya paling dekat dengan jam sekarang
-    if (state.shift.length > 1) {
-      const hm = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.now() + offset)).split(':'), m = +hm[0] * 60 + +hm[1];
-      const jarak = s => { const p = s.masuk.split(':'), d = Math.abs(p[0] * 60 + +p[1] - m); return Math.min(d, 1440 - d); };
-      sel.value = state.shift.slice().sort((a, b) => jarak(a) - jarak(b))[0].nama;
-    }
+    // shift: pilihan awal = saran sistem (jam masuk paling dekat dengan jam sekarang), karyawan tetap bisa mengganti
+    shiftManual = false; shiftSaran = '';
+    perbaruiSaranShift();
     $('shiftField').classList.toggle('hidden', jenis !== 'Masuk' || !state.shift.length);
+    clearInterval(shiftTimer);
+    if (jenis === 'Masuk' && state.shift.length > 1) shiftTimer = setInterval(perbaruiSaranShift, 20000);
     const jatahIst = Number(state.aturan.istirahat) || 0, Ist = (state.hariIni || {}).istirahat;
     if (jenis === 'Mulai Istirahat') {
       $('sheetMsg').className = 'msg info';
@@ -1090,7 +1132,7 @@
   }
 
   function tutupSheet() {
-    stopKamera();
+    stopKamera(); clearInterval(shiftTimer);
     $('sheetWrap').classList.add('hidden');
     document.body.style.overflow = '';
   }
@@ -1169,6 +1211,16 @@
     msg.classList.add('hidden');
     if (jenisAktif === 'Mulai Lembur' && $('catatan').value.trim().length < 3) {
       msg.textContent = 'Tuliskan tugas lembur yang akan dikerjakan.'; msg.className = 'msg err'; $('catatan').focus(); return;
+    }
+    if (jenisAktif === 'Masuk' && state.shift.length > 1) {
+      const m = menitSekarang(), pilih = state.shift.find(x => x.nama === $('shiftSel').value) || state.shift[0];
+      const saran = state.shift.find(x => x.nama === shiftSaran), pk = perkiraanShift(pilih, m);
+      const ok = confirm('KONFIRMASI SHIFT\n\n' +
+        'Anda absen masuk untuk:\n' + labelShift(pilih) + '\n' +
+        (saran && saran.nama !== pilih.nama ? '(BERBEDA dari saran sistem: ' + labelShift(saran) + ')\n' : '(sesuai saran sistem)\n') +
+        '\nJam sekarang ' + jamDariMenit(m) + ', masuk ' + pk.teks + '.\nJam pulang hari ini: ' + pk.pulang + '.\n\n' +
+        'Shift ini dipakai untuk menghitung keterlambatan, jam pulang, dan lembur hari ini. Sudah benar?\n\nOK = kirim absen, Batal = ganti shift');
+      if (!ok) { $('shiftSel').focus(); return; }
     }
     mengirim = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…';
     try {
