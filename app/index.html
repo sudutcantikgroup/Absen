@@ -218,6 +218,32 @@
   .jenis-btn:active { transform: scale(.98); }
   .jenis-btn b { font-size: 15.5px; line-height: 1.25; }
   .jenis-btn small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+  /* ---------- notifikasi ---------- */
+  .hero-act { display: flex; align-items: center; gap: 10px; }
+  .bell { position: relative; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff;
+    display: grid; place-items: center; border: 0; padding: 0; flex: none; }
+  .bell svg { width: 22px; height: 22px; }
+  .bell-n { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px;
+    background: var(--red); color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--plum); }
+  .nf-ajak { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; }
+  .nf-ajak b { display: block; font-size: 15.5px; }
+  .nf-ajak p { margin: 2px 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .nf-ajak .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ico.nf { background: #F6E3EE; color: var(--berry); }
+  .ico.nf-tugas { background: #E7EEF9; color: #2B5BA8; }
+  .ico.nf-uang { background: var(--mint-bg); color: var(--mint); }
+  .nf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .nf-item { display: flex; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px 14px; color: inherit; font: inherit; align-items: flex-start; }
+  .nf-item.baru { border-color: #E9B8CF; background: #FFF7FA; }
+  .nf-item b { display: block; font-size: 15px; line-height: 1.3; }
+  .nf-item small { display: block; font-size: 13.5px; margin-top: 3px; line-height: 1.4; color: #4A3B52; }
+  .nf-item time { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+  .nf-item .dot-baru { width: 8px; height: 8px; border-radius: 50%; background: var(--berry); flex: none; margin-top: 7px; margin-left: auto; }
+  .nf-status { display: flex; gap: 12px; align-items: center; }
+  .nf-status b { display: block; font-size: 16px; }
+  .nf-status small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 1px; line-height: 1.4; }
+  .nf-langkah { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #4A3B52; }
   .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
   .ico svg { width: 21px; height: 21px; }
   .ico.ijin { background: var(--amber-bg); color: var(--amber); }
@@ -502,13 +528,20 @@
     <header class="hero">
       <div class="hero-top">
         <p class="hello"><span id="helloName">Halo</span><small id="helloSub"></small></p>
-        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div class="hero-act">
+          <button type="button" class="bell hidden" id="bellBtn" aria-label="Notifikasi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="bell-n hidden" id="bellN"></span>
+          </button>
+          <div class="avatar" id="avatar" aria-hidden="true"></div>
+        </div>
       </div>
       <p class="clock num" aria-live="off"><span id="clkHM">--:--</span><span class="sec" id="clkS">--</span></p>
       <p class="date" id="clkDate"></p>
     </header>
 
     <div class="panel">
+      <div id="nfAjak" class="hidden"></div>
       <div class="today" aria-label="Absen hari ini">
         <div><div class="k">Masuk</div><div class="v num empty" id="tMasuk">--:--</div><div class="s" id="tMasukS"></div></div>
         <div><div class="k">Pulang</div><div class="v num empty" id="tPulang">--:--</div><div class="s" id="tPulangS"></div></div>
@@ -584,6 +617,7 @@
         <span><b>Rapor kinerja</b><small id="rapBtnSub">Skor KPI, nilai kompetensi, dan grade</small></span>
         <span class="chev" aria-hidden="true">›</span>
       </button>
+      <div class="card stack" id="nfCard"></div>
       <div id="bioWrap" class="stack"></div>
       <div class="install-slot"></div>
       <form class="card stack" id="pinForm">
@@ -807,7 +841,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.8.1';
+  const VERSI = '3.9';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -862,17 +896,24 @@
     }
   });
 
-  function keluar() {
+  function keluar(manual) {
+    // perangkat ini berhenti menerima notifikasi akun ini (hanya saat keluar manual: token masih berlaku)
+    const ep = localStorage.getItem('notif_ep');
+    if (manual && token && ep) api('notifHapus', { endpoint: ep }).catch(() => {});
+    localStorage.removeItem('notif_reg'); state.notif = null; renderNotif();
     token = ''; localStorage.removeItem('absen_token');
     stopGps(); tutupSlip(); slipDaftarCache = [];
     lbSibuk = false; tutupLembar(); tg = null; rp = null; tgSeg = ''; state.tugas = null; setTgBadge(0);
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
   }
-  $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(); });
+  $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(true); });
 
+  const TABS = ['absen', 'tugas', 'riwayat', 'pengajuan', 'akun'];
   async function bukaApp() {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-    pilihTab('absen');
+    const dariNotif = (location.hash || '').slice(1);
+    if (dariNotif) history.replaceState(null, '', location.pathname + location.search);
+    pilihTab(TABS.indexOf(dariNotif) >= 0 && dariNotif !== 'absen' ? dariNotif : 'absen');
     await muatStatus();
     startGps();
   }
@@ -886,6 +927,7 @@
       tampilUser(); tampilHariIni(); tampilLokasi(); tampilRingkasPg(r.pengajuan);
       tampilRingkasTugas(r.tugas); state.rapor = !!r.rapor; $('rapBtn').classList.toggle('hidden', !state.rapor);
       tampilJadwalHost(r.jadwalHost);
+      state.notif = r.notif || null; renderNotif(); nfSinkron();
     } catch (err) { toast(err.message); }
   }
 
@@ -1304,7 +1346,7 @@
     if (t === 'riwayat') muatRiwayat();
     if (t === 'tugas') muatTugas();
     if (t === 'pengajuan') muatPengajuan();
-    if (t === 'akun') { muatBiodata(); muatSlipDaftar(); }
+    if (t === 'akun') { muatBiodata(); muatSlipDaftar(); renderNotif(); }
     if (t === 'absen' && token) muatStatus();
   }
 
@@ -2150,6 +2192,186 @@
     if (document.visibilityState === 'hidden') { stopGps(); if (!$('slipWrap').classList.contains('hidden')) tutupSlip(); }
   });
 
+  // ================= NOTIFIKASI PERANGKAT =================
+  const NF_DUKUNG = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const NF_IKON = {
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    pengajuan: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    tugas: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>',
+    uang: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  };
+  const svgIkon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + NF_IKON[k] + '</svg>';
+  function nfKeadaan() {
+    if (DEMO) return localStorage.getItem('demo_notif') === '1' ? 'aktif' : 'belum';
+    if (!NF_DUKUNG) return isIos && !standalone ? 'ios-pasang' : 'tidak-didukung';
+    if (Notification.permission === 'denied') return 'ditolak';
+    if (Notification.permission === 'granted' && localStorage.getItem('notif_ep')) return 'aktif';
+    return 'belum';
+  }
+  function nfB64(s) {
+    const b = atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(b, c => c.charCodeAt(0));
+  }
+  function namaPerangkat() {
+    const u = navigator.userAgent;
+    const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (isIos && !/iPhone/.test(u)) ? 'iPad' : /Android/.test(u) ? 'Android'
+      : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Perangkat';
+    const br = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox\//.test(u) ? 'Firefox'
+      : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+    return os + (br ? ' ' + br : '') + (standalone ? ' (aplikasi)' : '');
+  }
+  async function nfDaftarkan(tampil) {
+    const reg = await navigator.serviceWorker.ready;
+    const kunci = nfB64(state.notif.kunci);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      const lama = new Uint8Array(sub.options.applicationServerKey);
+      if (lama.length !== kunci.length || lama.some((x, i) => x !== kunci[i])) { await sub.unsubscribe(); sub = null; }
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kunci });
+    await api('notifDaftar', { sub: sub.toJSON(), perangkat: namaPerangkat() });
+    localStorage.setItem('notif_ep', sub.endpoint);
+    localStorage.setItem('notif_reg', JSON.stringify({ idk: (state.user || {}).idk, ep: sub.endpoint, ts: Date.now() }));
+    renderNotif();
+    if (tampil) toast('Notifikasi aktif. Anda akan diberi tahu saat ada tugas, pengajuan diputuskan, atau slip gaji terbit.', 5000);
+  }
+  // izin sudah ada: daftarkan ulang diam-diam bila akun berganti atau sudah 3 hari (langganan bisa diganti browser)
+  async function nfSinkron() {
+    if (DEMO || !NF_DUKUNG || Notification.permission !== 'granted' || !state.notif || !state.notif.aktif || !state.notif.kunci) return;
+    let reg = {};
+    try { reg = JSON.parse(localStorage.getItem('notif_reg') || '{}'); } catch (e) { reg = {}; }
+    if (reg.idk === (state.user || {}).idk && Date.now() - (reg.ts || 0) < 3 * 864e5) return;
+    try { await nfDaftarkan(false); } catch (e) { console.warn('Notifikasi: ' + e.message); }
+  }
+  let nfSibuk = false;
+  async function aktifkanNotif(btn) {
+    if (nfSibuk) return;
+    const k = nfKeadaan();
+    if (k === 'ios-pasang') return panduanNotif('ios');
+    if (k === 'ditolak') return panduanNotif('ditolak');
+    if (k === 'tidak-didukung') { toast('Browser ini belum mendukung notifikasi. Pakai Chrome, Edge, Firefox, atau Safari terbaru.', 5000); return; }
+    nfSibuk = true;
+    const teks = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengaktifkan…'; }
+    try {
+      if (DEMO) { await new Promise(r => setTimeout(r, 400)); localStorage.setItem('demo_notif', '1'); renderNotif(); toast('Notifikasi aktif (mode demo).'); return; }
+      if (!state.notif || !state.notif.kunci) throw new Error('Server notifikasi belum dipasang. Hubungi HRD.');
+      const izin = await Notification.requestPermission();
+      if (izin !== 'granted') { renderNotif(); if (izin === 'denied') panduanNotif('ditolak'); else toast('Notifikasi belum diizinkan.'); return; }
+      await nfDaftarkan(true);
+    } catch (err) { toast(err.message || 'Gagal mengaktifkan notifikasi.', 5000); }
+    finally { nfSibuk = false; if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = teks; } }
+  }
+  function panduanNotif(jenis) {
+    const isi = jenis === 'ios'
+      ? '<p class="hint" style="margin-top:0">Di iPhone/iPad, notifikasi hanya bisa muncul kalau aplikasi Absen sudah dipasang ke Layar Utama (minimal iOS 16.4).</p>' +
+        '<ol class="nf-langkah"><li>Buka aplikasi ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li>' +
+        '<li>Pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.</li><li>Buka <b>Absen</b> dari ikon di Layar Utama, login, lalu ketuk <b>Aktifkan notifikasi</b>.</li></ol>'
+      : '<p class="hint" style="margin-top:0">Notifikasi untuk aplikasi ini sedang diblokir di perangkat Anda. Buka blokirnya dulu:</p>' +
+        '<ol class="nf-langkah"><li><b>Android (Chrome):</b> ketuk ikon gembok/titik tiga di samping alamat, pilih <b>Izin</b> atau <b>Setelan situs</b> > <b>Notifikasi</b> > <b>Izinkan</b>. Kalau aplikasi sudah terpasang: tekan lama ikon Absen > <b>Info aplikasi</b> > <b>Notifikasi</b>.</li>' +
+        '<li><b>iPhone:</b> <b>Pengaturan</b> > <b>Notifikasi</b> > <b>Absen</b> > nyalakan <b>Izinkan Notifikasi</b>.</li>' +
+        '<li><b>Laptop:</b> klik ikon gembok di kiri alamat > <b>Notifikasi</b> > <b>Izinkan</b>, lalu muat ulang halaman.</li></ol>' +
+        '<p class="hint">Setelah itu buka lagi menu Akun dan ketuk Aktifkan notifikasi.</p>';
+    lembar(jenis === 'ios' ? 'Pasang aplikasi dulu' : 'Notifikasi diblokir', isi, '<button class="btn" type="button" id="nfPanduanOk">Mengerti</button>');
+    $('nfPanduanOk').addEventListener('click', tutupLembar);
+  }
+  function setBadgeApp(n) {
+    try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { /* tidak didukung */ }
+  }
+  function renderNotif() {
+    const n = state.notif && token ? state.notif.belum || 0 : 0;
+    $('bellBtn').classList.toggle('hidden', !(token && state.notif));
+    $('bellN').textContent = n > 9 ? '9+' : String(n);
+    $('bellN').classList.toggle('hidden', !n);
+    $('bellBtn').setAttribute('aria-label', n ? 'Notifikasi, ' + n + ' belum dibaca' : 'Notifikasi');
+    setBadgeApp(n);
+    const k = nfKeadaan();
+    const siap = !!(token && (DEMO || (state.notif && state.notif.aktif)));
+    // ajakan di halaman Absen (bisa ditunda 3 hari)
+    const nanti = Number(localStorage.getItem('notif_nanti') || 0);
+    const ajak = $('nfAjak');
+    if (siap && (k === 'belum' || k === 'ios-pasang') && Date.now() - nanti > 3 * 864e5) {
+      ajak.innerHTML = '<div class="nf-ajak"><span class="ico nf">' + svgIkon('bell') + '</span><div style="min-width:0"><b>Aktifkan notifikasi</b>' +
+        '<p>' + (k === 'ios-pasang' ? 'Pasang aplikasi ke Layar Utama supaya notifikasi tugas, pengajuan, dan slip gaji bisa muncul di iPhone Anda.'
+          : 'Supaya langsung tahu saat ada tugas baru, pengajuan disetujui atau ditolak, dan slip gaji terbit.') + '</p>' +
+        '<div class="row"><button class="btn sm" type="button" id="nfAjakYa">' + (k === 'ios-pasang' ? 'Lihat caranya' : 'Aktifkan') + '</button>' +
+        '<button class="btn sm quiet" type="button" id="nfAjakNanti">Nanti</button></div></div></div>';
+      ajak.classList.remove('hidden');
+      $('nfAjakYa').addEventListener('click', e => aktifkanNotif(e.currentTarget));
+      $('nfAjakNanti').addEventListener('click', () => { localStorage.setItem('notif_nanti', String(Date.now())); renderNotif(); });
+    } else { ajak.classList.add('hidden'); ajak.innerHTML = ''; }
+    // kartu di menu Akun
+    const kartu = $('nfCard');
+    if (!siap) { kartu.classList.add('hidden'); return; }
+    kartu.classList.remove('hidden');
+    const teks = {
+      aktif: ['Notifikasi aktif', 'Perangkat ini menerima notifikasi tugas, pengajuan, cashbon, dan slip gaji.'],
+      belum: ['Notifikasi belum aktif', 'Aktifkan supaya pemberitahuan muncul di perangkat ini, walaupun aplikasi sedang ditutup.'],
+      ditolak: ['Notifikasi diblokir', 'Izin notifikasi untuk aplikasi ini ditolak di perangkat. Buka blokirnya dulu.'],
+      'ios-pasang': ['Pasang aplikasi dulu', 'Di iPhone/iPad, notifikasi hanya muncul setelah aplikasi dipasang ke Layar Utama.'],
+      'tidak-didukung': ['Notifikasi tidak didukung', 'Browser ini belum mendukung notifikasi. Riwayat notifikasi tetap bisa dilihat di ikon lonceng.'],
+    }[k];
+    kartu.innerHTML = '<div class="nf-status"><span class="ico nf">' + svgIkon('bell') + '</span><span style="min-width:0"><b>' + teks[0] + '</b><small>' + teks[1] + '</small></span></div>' +
+      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">' +
+      (k === 'belum' ? '<button class="btn sm" type="button" id="nfAktifBtn">Aktifkan</button>' : '') +
+      (k === 'ditolak' ? '<button class="btn sm" type="button" id="nfBukaBlokir">Cara membuka blokir</button>' : '') +
+      (k === 'ios-pasang' ? '<button class="btn sm" type="button" id="nfCaraIos">Lihat caranya</button>' : '') +
+      '<button class="btn sm quiet" type="button" id="nfRiwayatBtn">Lihat riwayat</button></div>';
+    if ($('nfAktifBtn')) $('nfAktifBtn').addEventListener('click', e => aktifkanNotif(e.currentTarget));
+    if ($('nfBukaBlokir')) $('nfBukaBlokir').addEventListener('click', () => panduanNotif('ditolak'));
+    if ($('nfCaraIos')) $('nfCaraIos').addEventListener('click', () => panduanNotif('ios'));
+    $('nfRiwayatBtn').addEventListener('click', bukaNotif);
+  }
+  function waktuNotif(ts) {
+    const kini = Date.now() + offset, s = Math.max(0, Math.round((kini - ts) / 1000));
+    if (s < 60) return 'Baru saja';
+    if (s < 3600) return Math.floor(s / 60) + ' menit lalu';
+    const tk = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d));
+    if (tk(ts) === tk(kini)) return Math.floor(s / 3600) + ' jam lalu';
+    if (tk(ts) === tk(kini - 864e5)) return 'Kemarin ' + jamDari(ts);
+    return fmt(new Date(ts), { day: 'numeric', month: 'short' }) + ' ' + jamDari(ts);
+  }
+  async function bukaNotif() {
+    lembar('Notifikasi', '<p class="empty-state small" style="padding:24px 4px">Memuat…</p>', '', true);
+    try {
+      const r = await api('notif', { tandai: true });
+      if (state.notif) state.notif.belum = 0;
+      renderNotif();
+      const k = nfKeadaan();
+      const ajak = k !== 'aktif' && k !== 'tidak-didukung'
+        ? '<div class="msg info" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px"><span>Notifikasi belum muncul di perangkat ini.</span>' +
+          '<button class="btn sm" type="button" id="nfLbAktif" style="flex:none">' + (k === 'belum' ? 'Aktifkan' : 'Caranya') + '</button></div>' : '';
+      const ikon = j => /tugas/i.test(j) ? ['nf-tugas', 'tugas'] : /cashbon|slip/i.test(j) ? ['nf-uang', 'uang'] : /pengajuan/i.test(j) ? ['nf', 'pengajuan'] : ['nf', 'bell'];
+      $('lbIsi').innerHTML = ajak + (r.notif.length
+        ? '<ul class="nf-list">' + r.notif.map(n => {
+          const ic = ikon(n.jenis);
+          return '<li><button type="button" class="nf-item' + (n.baru ? ' baru' : '') + '" data-tab="' + esc(n.tab) + '"><span class="ico ' + ic[0] + '">' + svgIkon(ic[1]) + '</span>' +
+            '<span style="min-width:0"><b>' + esc(n.judul) + '</b>' + (n.isi ? '<small>' + esc(n.isi) + '</small>' : '') + '<time>' + esc(waktuNotif(n.ts)) + '</time></span>' +
+            (n.baru ? '<span class="dot-baru" aria-label="baru"></span>' : '') + '</button></li>';
+        }).join('') + '</ul>'
+        : '<p class="empty-state small" style="padding:24px 4px">Belum ada notifikasi. Pemberitahuan tugas, pengajuan, cashbon, dan slip gaji akan muncul di sini.</p>');
+      $('lbIsi').querySelectorAll('.nf-item').forEach(b => b.addEventListener('click', () => {
+        const t = b.dataset.tab; tutupLembar(); if (TABS.indexOf(t) >= 0) pilihTab(t);
+      }));
+      if ($('nfLbAktif')) $('nfLbAktif').addEventListener('click', e => { if (k === 'belum') aktifkanNotif(e.currentTarget); else { tutupLembar(); panduanNotif(k === 'ios-pasang' ? 'ios' : 'ditolak'); } });
+    } catch (err) { $('lbIsi').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+  }
+  $('bellBtn').addEventListener('click', bukaNotif);
+  // pesan dari service worker: notifikasi masuk saat aplikasi terbuka, atau notifikasi diketuk
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {};
+    if (!token) return;
+    if (d.buka && TABS.indexOf(d.buka) >= 0) { tutupLembar(); pilihTab(d.buka); }
+    if (d.notif) {
+      if (state.notif) { state.notif.belum = Math.max(Number(d.notif.belum) || 0, (state.notif.belum || 0) + 1); renderNotif(); }
+      // muat ulang data halaman yang sedang dibuka bila notifikasinya tentang halaman itu
+      const t = d.notif.tab, buka = TABS.filter(x => !$('v-' + x).classList.contains('hidden'))[0];
+      if (t && t === buka && $('lbWrap').classList.contains('hidden')) {
+        if (t === 'tugas') muatTugas(); else if (t === 'pengajuan') muatPengajuan(); else if (t === 'akun') muatSlipDaftar(); else if (t === 'absen') muatStatus();
+      }
+    }
+  });
+
   // ================= LEMBAR UMUM (TUGAS & RAPOR) =================
   let lbSibuk = false;
   function lembar(judul, isi, tombol, penuh) {
@@ -2612,6 +2834,18 @@
     };
     const ok = o => Object.assign({ ok: true, now: Date.now() }, o);
     const fail = (e, lo) => ({ ok: false, error: e, logout: !!lo, now: Date.now() });
+    // notifikasi contoh (demo): dibuat relatif terhadap waktu login pertama
+    const nfDemo = () => {
+      if (!db.nfAwal) { db.nfAwal = Date.now(); simpan(); }
+      const a = db.nfAwal, baca = db.nfBaca || 0;
+      return [
+        { id: 'N5', ts: a - 4 * 6e4, jenis: 'Tugas', judul: 'Tugas baru dari Moch. (Penting)', isi: 'Rekap absensi & lembur akhir tahun. Tenggat ' + tglPanjangIso(geserTgl(hari, 2)) + '. Report setiap hari kerja sebelum jam pulang.', tab: 'tugas' },
+        { id: 'N4', ts: a - 52 * 6e4, jenis: 'Pengajuan', judul: 'Pengajuan sakit disetujui', isi: tglPanjangIso(geserTgl(hari, -6)) + ' (2 hari). Catatan HRD: Semoga lekas sembuh', tab: 'pengajuan' },
+        { id: 'N3', ts: a - 5 * 36e5, jenis: 'Tugas', judul: 'Tugas selesai, perlu diperiksa', isi: 'Novia - Stock opname gudang belakang: Semua rak sudah dihitung, selisih 3 item sudah dicatat.', tab: 'tugas' },
+        { id: 'N2', ts: a - 26 * 36e5, jenis: 'Slip gaji', judul: 'Slip gaji November 2026 sudah terbit', isi: 'Buka menu Akun > Slip gaji, lalu masukkan PIN untuk melihat rinciannya.', tab: 'akun' },
+        { id: 'N1', ts: a - 3 * 864e5, jenis: 'Cashbon', judul: 'Cicilan cashbon November 2026 dipotong', isi: 'Cicilan ke-1 Rp50.000 sudah dipotong dari gaji November 2026. Sisa 2 cicilan.', tab: 'pengajuan' },
+      ].map(n => Object.assign(n, { baru: n.ts > baca && n.ts > a - 6 * 36e5 }));
+    };
     if (b.action === 'login') {
       if (String(b.idk).toUpperCase() !== 'DEMO' || b.pin !== db.pin) return fail('IDK atau PIN salah. Mode demo: DEMO / ' + db.pin);
       return ok({ token: 'demo', user: user });
@@ -2869,7 +3103,14 @@
       jadwalHost: localStorage.getItem('demo_host') ? (() => { const jh = []; for (let i = 0; i < 7; i++) { const t = geserTgl(hari, i), off = i === 3;
         jh.push({ tanggal: t, off: off, sesi: off ? [] : [{ mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }, { mulai: '20:00', selesai: '23:00', platform: 'HL TikTok' }], kerjaMenit: off ? 0 : 360, lemburJadwal: off ? 0 : 120 }); }
         return { jatahJam: 4, hari: jh }; })() : null,
-      tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true });
+      tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true,
+      notif: { aktif: true, kunci: 'demo', belum: nfDemo().filter(n => n.baru).length } });
+    if (b.action === 'notif') {
+      const l = nfDemo();
+      if (b.tandai) { db.nfBaca = Date.now(); simpan(); }
+      return ok({ notif: l, belum: b.tandai ? 0 : l.filter(n => n.baru).length });
+    }
+    if (b.action === 'notifDaftar' || b.action === 'notifHapus') return ok({});
     if (b.action === 'ubahBiodata') {
       if (db.pgj.some(x => x.idk === 'DEMO' && x.jenis === 'Ubah Biodata' && x.status === 'Menunggu')) return fail('Perubahan biodata Anda sebelumnya masih menunggu persetujuan HRD. Batalkan dulu di menu Pengajuan bila ingin mengubah lagi.');
       const lab = {}; DEMO_UBAH.forEach(f => { lab[f.kunci] = f; });
