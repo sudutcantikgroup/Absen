@@ -218,6 +218,47 @@
   .jenis-btn:active { transform: scale(.98); }
   .jenis-btn b { font-size: 15.5px; line-height: 1.25; }
   .jenis-btn small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+  /* ---------- karyawan & dokumen ---------- */
+  a.btn { display: block; text-align: center; text-decoration: none; }
+  .back-link { background: none; border: 0; color: var(--berry); font-weight: 700; font-size: 15px; padding: calc(16px + var(--safe-top)) 20px 0; display: flex; align-items: center; gap: 4px; }
+  .back-link + .page-title { padding-top: 6px; }
+  .ico.dok { background: #E7EEF9; color: #2B5BA8; }
+  .ico.sp { background: var(--red-bg); color: var(--red); }
+  .ico.riw, .slip-btn .ico.riw { background: #EFE9F1; color: var(--plum); }
+  .slip-btn .ico.dok { background: #E7EEF9; color: #2B5BA8; }
+  .search { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 0 16px; }
+  .search svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+  .search input { border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; padding: 12px 0; width: 100%; color: var(--ink); }
+  .kr-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  .kr-list li { display: flex; align-items: center; gap: 4px; border-top: 1px solid #F0EBF2; padding-right: 8px; }
+  .kr-list li:first-child { border-top: 0; }
+  .kr-row { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; background: none; border: 0; padding: 12px 6px 12px 14px; text-align: left; color: inherit; font: inherit; }
+  .kr-av { width: 46px; height: 46px; border-radius: 50%; background: #EFE9F1; color: var(--plum); display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: none; }
+  .kr-av.big { width: 76px; height: 76px; font-size: 26px; background: var(--plum); color: #fff; margin: 0 auto; }
+  .kr-tx { min-width: 0; }
+  .kr-tx b { display: block; font-size: 15.5px; line-height: 1.25; }
+  .kr-tx small { display: block; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; margin-top: 2px; }
+  .kr-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .kr-tags .tag { font-size: 11.5px; padding: 2px 8px; }
+  .kr-act { display: flex; gap: 2px; flex: none; }
+  .kr-act a { width: 38px; height: 38px; display: grid; place-items: center; color: #4A3B52; border-radius: 50%; }
+  .kr-act a:active { background: #EFE9F1; }
+  .kr-act svg, .kr-cta svg { width: 21px; height: 21px; }
+  .kr-head { text-align: center; display: grid; gap: 4px; padding: 4px 0 6px; }
+  .kr-head h3 { margin: 8px 0 0; font-size: 21px; letter-spacing: -.01em; }
+  .kr-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .kr-cta { display: flex; justify-content: center; gap: 18px; margin-top: 10px; }
+  .kr-cta a { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #EFE9F1; color: var(--plum); }
+  .kr-cta a.off { opacity: .35; pointer-events: none; }
+  .dok-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .dok-item { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--card); }
+  .dok-item > div { flex: 1; min-width: 0; }
+  .dok-item b { display: block; font-size: 14.5px; }
+  .dok-item small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .dok-item .btn.sm { flex: none; }
+  .tag.bad { background: var(--red-bg); color: var(--red); }
+  .bulan-h { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 8px 2px -2px; }
+  .sub-h { font-size: 16px; font-weight: 800; margin: 8px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   /* ---------- notifikasi ---------- */
   .hero-act { display: flex; align-items: center; gap: 10px; }
   .bell { position: relative; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff;
@@ -552,6 +593,13 @@
     </div>
 
     <div class="punch" id="punch"></div>
+    <div class="panel" style="padding-top:2px">
+      <button type="button" class="slip-btn" id="riwBtn">
+        <span class="ico riw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+        <span><b>Riwayat absen</b><small>31 hari terakhir, lengkap dengan foto absen</small></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+    </div>
     <div class="panel hidden" id="hostWrap" style="padding-top:4px"></div>
   </div>
 
@@ -570,7 +618,8 @@
 
   <!-- RIWAYAT -->
   <div class="view hidden" id="v-riwayat">
-    <h1 class="page-title">Riwayat</h1>
+    <button type="button" class="back-link" id="riwKembali">‹ Absen</button>
+    <h1 class="page-title">Riwayat absen</h1>
     <p class="page-sub">Absen 31 hari terakhir</p>
     <ul class="hist" id="histList"></ul>
   </div>
@@ -599,6 +648,28 @@
     </div>
   </div>
 
+  <!-- DOKUMEN (kontrak & surat peringatan milik sendiri) -->
+  <div class="view hidden" id="v-dokumen">
+    <button type="button" class="back-link hidden" id="dokKembali">‹ Akun</button>
+    <h1 class="page-title">Dokumen</h1>
+    <p class="page-sub">Kontrak kerja dan surat peringatan Anda</p>
+    <div class="panel" style="padding-top:4px">
+      <div id="dokIsi" class="stack"></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- KARYAWAN (Manager & CEO) -->
+  <div class="view hidden" id="v-karyawan">
+    <h1 class="page-title">Karyawan <span class="num" id="krJml" style="color:var(--muted)"></span></h1>
+    <p class="page-sub" id="krSub">Biodata, kontrak, dan surat peringatan</p>
+    <div class="panel" style="padding-top:4px">
+      <div class="seg" id="krSeg" role="group" aria-label="Pilih tampilan"></div>
+      <div id="krIsi" class="stack"></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
   <!-- AKUN -->
   <div class="view hidden" id="v-akun">
     <h1 class="page-title">Akun</h1>
@@ -615,6 +686,11 @@
       <button type="button" class="slip-btn hidden" id="rapBtn">
         <span class="ico rapor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-3.5 2 1-4-3-2.7 4-.3L12 6l1.5 4 4 .3-3 2.7 1 4z"/><circle cx="12" cy="12" r="10"/></svg></span>
         <span><b>Rapor kinerja</b><small id="rapBtnSub">Skor KPI, nilai kompetensi, dan grade</small></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="slip-btn hidden" id="dokBtn">
+        <span class="ico dok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg></span>
+        <span><b>Dokumen saya</b><small id="dokBtnSub">Kontrak kerja dan surat peringatan</small></span>
         <span class="chev" aria-hidden="true">›</span>
       </button>
       <div class="card stack" id="nfCard"></div>
@@ -638,10 +714,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Absen</button>
     <button data-tab="tugas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Tugas<span class="badge hidden" id="tgBadge"></span></button>
-    <button data-tab="riwayat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Riwayat</button>
     <button data-tab="pengajuan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Pengajuan<span class="badge hidden" id="pgBadge"></span></button>
+    <button data-tab="dokumen" id="tabDok">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg>Dokumen<span class="badge hidden" id="dokBadge"></span></button>
+    <button data-tab="karyawan" id="tabKr" class="hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.6c2.3.2 4 1.8 4.5 4.6"/></svg>Karyawan</button>
     <button data-tab="akun">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Akun</button>
   </nav>
@@ -841,7 +919,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '3.9';
+  const VERSI = '4.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -901,6 +979,7 @@
     const ep = localStorage.getItem('notif_ep');
     if (manual && token && ep) api('notifHapus', { endpoint: ep }).catch(() => {});
     localStorage.removeItem('notif_reg'); state.notif = null; renderNotif();
+    state.karyawan = null; dok = null; kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' }; terapkanPeran();
     token = ''; localStorage.removeItem('absen_token');
     stopGps(); tutupSlip(); slipDaftarCache = [];
     lbSibuk = false; tutupLembar(); tg = null; rp = null; tgSeg = ''; state.tugas = null; setTgBadge(0);
@@ -908,7 +987,7 @@
   }
   $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(true); });
 
-  const TABS = ['absen', 'tugas', 'riwayat', 'pengajuan', 'akun'];
+  const TABS = ['absen', 'tugas', 'riwayat', 'pengajuan', 'dokumen', 'karyawan', 'akun'];
   async function bukaApp() {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     const dariNotif = (location.hash || '').slice(1);
@@ -928,6 +1007,7 @@
       tampilRingkasTugas(r.tugas); state.rapor = !!r.rapor; $('rapBtn').classList.toggle('hidden', !state.rapor);
       tampilJadwalHost(r.jadwalHost);
       state.notif = r.notif || null; renderNotif(); nfSinkron();
+      state.karyawan = r.karyawan || null; terapkanPeran();
     } catch (err) { toast(err.message); }
   }
 
@@ -1338,14 +1418,20 @@
   // ================= TAB =================
   document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => pilihTab(b.dataset.tab)));
   function pilihTab(t) {
-    ['absen', 'tugas', 'riwayat', 'pengajuan', 'akun'].forEach(x => $('v-' + x).classList.toggle('hidden', x !== t));
+    if (t === 'karyawan' && !timSaya()) t = 'dokumen';
+    TABS.forEach(x => $('v-' + x).classList.toggle('hidden', x !== t));
+    // riwayat dibuka dari halaman Absen; dokumen milik Manager/CEO dibuka dari Akun
+    const nav = t === 'riwayat' ? 'absen' : t === 'dokumen' && timSaya() ? 'akun' : t;
+    $('dokKembali').classList.toggle('hidden', !(t === 'dokumen' && timSaya()));
     document.querySelectorAll('nav.tabs button').forEach(b => {
-      if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.tab === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
     if (t === 'riwayat') muatRiwayat();
     if (t === 'tugas') muatTugas();
     if (t === 'pengajuan') muatPengajuan();
+    if (t === 'dokumen') muatDokumen();
+    if (t === 'karyawan') muatKaryawan();
     if (t === 'akun') { muatBiodata(); muatSlipDaftar(); renderNotif(); }
     if (t === 'absen' && token) muatStatus();
   }
@@ -2192,6 +2278,406 @@
     if (document.visibilityState === 'hidden') { stopGps(); if (!$('slipWrap').classList.contains('hidden')) tutupSlip(); }
   });
 
+
+  // ================= KARYAWAN & DOKUMEN =================
+  const IK = {
+    cari: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    wa: '<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.8c0 3.3 2.9 6.2 6.2 6.2l1.3-1.6-2-1-1 .9a4.6 4.6 0 0 1-2.8-2.8l.9-1-1-2z"/>',
+    dok: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    sp: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  };
+  const ik = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK[k] + '</svg>';
+  let dok = null, krTim = null, krKep = null, krDet = null, krFile = null;
+  let kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' };
+  function timSaya() { return !!(state.karyawan && state.karyawan.tim); }
+  function terapkanPeran() {
+    const tim = timSaya();
+    $('tabDok').classList.toggle('hidden', tim);
+    $('tabKr').classList.toggle('hidden', !tim);
+    $('dokBtn').classList.toggle('hidden', !tim || !token);
+    const n = state.karyawan ? state.karyawan.spBelumDibaca || 0 : 0;
+    $('dokBadge').textContent = n > 9 ? '9+' : String(n);
+    $('dokBadge').classList.toggle('hidden', !n || tim);
+    $('dokBtnSub').textContent = n ? n + ' surat peringatan belum dibaca' : 'Kontrak kerja dan surat peringatan';
+  }
+  function tglId(iso, pendek) { return iso ? fmt(new Date(iso + 'T12:00:00+07:00'), pendek ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
+  function waktuId(ms) { return ms ? fmt(new Date(ms), { day: 'numeric', month: 'short' }) + ' ' + jamDari(ms) : ''; }
+  function sisaTeks(s) { return s < 0 ? 'lewat ' + (-s) + ' hari' : s === 0 ? 'berakhir hari ini' : s + ' hari lagi'; }
+  function sisaCls(s) { return s < 0 ? 'bad' : s <= 30 ? 'warn' : ''; }
+  function nomorWa(n) { let d = String(n || '').replace(/\D/g, ''); if (!d) return ''; if (d[0] === '0') d = '62' + d.slice(1); else if (d.slice(0, 2) !== '62') d = '62' + d; return d; }
+  function kontakLink(jenis, x, besar) {
+    const wa = nomorWa(x.wa), tel = String(x.wa || '').replace(/[^\d+]/g, '');
+    const href = jenis === 'tel' ? (tel ? 'tel:' + tel : '') : jenis === 'mail' ? (x.email ? 'mailto:' + x.email : '') : (wa ? 'https://wa.me/' + wa : '');
+    const label = { tel: 'Telepon', mail: 'Email', wa: 'WhatsApp' }[jenis] + ' ' + (x.panggilan || x.nama);
+    if (!href) return besar ? '<a class="off" aria-disabled="true">' + ik(jenis) + '</a>' : '';
+    return '<a href="' + esc(href) + '"' + (jenis === 'wa' ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(label) + '">' + ik(jenis) + '</a>';
+  }
+  function statusSpCls(st) { return st === 'Aktif' ? 'bad' : st === 'Dicabut' ? '' : 'good'; }
+
+  // ---------- buka file kontrak / SP ----------
+  async function bukaDok(jenis, id, judul, btn) {
+    const teks = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Membuka…'; }
+    try {
+      const r = await api('dokumenFile', { jenis: jenis, id: id });
+      if (krFile) { try { URL.revokeObjectURL(krFile); } catch (e) { /* abaikan */ } }
+      const blob = await (await fetch(r.file.dataUrl)).blob();
+      krFile = URL.createObjectURL(blob);
+      const gambar = /^image\//.test(r.file.tipe);
+      lembar(judul || r.file.nama, gambar ? '<div class="foto-view"><img alt="" src="' + krFile + '"></div>'
+        : '<div class="nf-status"><span class="ico dok">' + ik('dok') + '</span><span style="min-width:0"><b>' + esc(r.file.nama) + '</b><small>PDF · ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB</small></span></div>',
+        (gambar ? '' : '<a class="btn" href="' + krFile + '" target="_blank" rel="noopener">Buka PDF</a>') +
+        '<a class="btn quiet" href="' + krFile + '" download="' + esc(r.file.nama) + '">Unduh</a>' +
+        '<button class="btn ghost" type="button" id="dokTutup">Tutup</button>', false);
+      $('dokTutup').addEventListener('click', tutupLembar);
+    } catch (err) { toast(err.message, 5000); }
+    finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = teks; } }
+  }
+  function ikatDok(akar, judulDari) {
+    akar.querySelectorAll('[data-buka]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); bukaDok(b.dataset.buka, b.dataset.id, judulDari ? judulDari(b) : '', b); }));
+  }
+  function itemKontrak(x, tim) {
+    const periode = tglId(x.mulai, true) + (x.berakhir ? ' – ' + tglId(x.berakhir, true) : x.jenis.indexOf('PKWTT') === 0 ? ' · tanpa batas waktu' : '');
+    return '<li class="dok-item"><span class="ico dok">' + ik('dok') + '</span><div><b>' + esc(x.jenis) + '</b><small>' + esc(periode) +
+      (x.nomor ? ' · No. ' + esc(x.nomor) : '') + '</small>' + (tim ? '<small>Diunggah ' + esc(waktuId(x.diunggah)) + (x.oleh ? ' oleh ' + esc(depan(x.oleh)) : '') + '</small>' : '') + '</div>' +
+      (x.adaFile ? '<button class="btn sm quiet" type="button" data-buka="kontrak" data-id="' + esc(x.id) + '">Buka</button>' : '') +
+      (tim ? '<button class="x-btn" type="button" data-hapus-kontrak="' + esc(x.id) + '" aria-label="Hapus catatan kontrak" title="Hapus">×</button>' : '') + '</li>';
+  }
+  function itemSp(x, mode) {
+    const saya = mode === 'saya', tim = mode !== 'saya';
+    const aksi = [];
+    if (x.adaFile) aksi.push('<button class="btn sm quiet" type="button" data-buka="sp" data-id="' + esc(x.id) + '">Buka surat</button>');
+    if (saya && !x.dibaca && x.status !== 'Dicabut') aksi.push('<button class="btn sm" type="button" data-baca="' + esc(x.id) + '">Saya sudah membaca</button>');
+    if (tim && x.status === 'Aktif') aksi.push('<button class="link-btn" type="button" data-cabut="' + esc(x.id) + '" style="padding:0;margin-left:auto">Cabut</button>');
+    return '<li class="req"' + (mode === 'semua' ? ' data-idk="' + esc(x.idk) + '" style="cursor:pointer"' : '') + '><span class="ico sp">' + ik('sp') + '</span><div class="req-body">' +
+      '<div class="req-top"><b>' + esc(mode === 'semua' ? x.nama : x.jenis) + '</b><span class="tag ' + statusSpCls(x.status) + '">' + esc(x.status) + '</span></div>' +
+      '<div class="req-who">' + esc((mode === 'semua' ? x.jenis + ' · ' : '') + x.nomor) + '</div>' +
+      '<div class="req-sub">Berlaku ' + esc(tglId(x.mulai, true)) + ' – ' + esc(tglId(x.sampai, true)) + '</div>' +
+      (x.pelanggaran ? '<div class="req-ket">' + esc(x.pelanggaran) + '</div>' : '') +
+      (x.perbaikan && saya ? '<div class="req-note">Perbaikan yang diminta: ' + esc(x.perbaikan) + '</div>' : '') +
+      (x.catatan && tim ? '<div class="req-note">' + esc(x.catatan) + '</div>' : '') +
+      '<div class="req-ket" style="margin-top:6px">' + (x.dibaca ? 'Dibaca ' + esc(waktuId(x.dibaca)) : x.status === 'Dicabut' ? '' : '<b style="color:var(--amber)">Belum dibaca</b>') +
+      (tim ? ' · diterbitkan ' + esc(waktuId(x.diterbitkan)) + (x.oleh ? ' oleh ' + esc(depan(x.oleh)) : '') : '') + '</div>' +
+      (aksi.length ? '<div class="req-actions">' + aksi.join('') + '</div>' : '') + '</div></li>';
+  }
+
+  // ---------- menu Dokumen (milik sendiri) ----------
+  async function muatDokumen() {
+    if (!dok) $('dokIsi').innerHTML = '<p class="empty-state small">Memuat…</p>';
+    try { dok = await api('dokumen'); tampilDokumen(); }
+    catch (err) { $('dokIsi').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+  }
+  function tampilDokumen() {
+    const r = dok, k = r.kerja || {}, s = k.sisaHari;
+    const akhir = k.akhir ? esc(tglId(k.akhir)) + (s != null ? ' <span class="tag ' + sisaCls(s) + '">' + esc(sisaTeks(s)) + '</span>' : '')
+      : /tetap/i.test(k.statusKerja || '') ? 'Karyawan tetap' : 'Belum diisi HRD';
+    const belum = r.sp.filter(x => !x.dibaca && x.status !== 'Dicabut').length;
+    $('dokIsi').innerHTML =
+      (belum ? '<div class="tg-banner bad">Ada ' + belum + ' surat peringatan yang belum Anda baca.<small>Buka suratnya, lalu tekan "Saya sudah membaca".</small></div>' : '') +
+      '<div class="card stack" style="gap:12px"><div class="nf-status"><span class="ico dok">' + ik('dok') + '</span><span><b>Kontrak kerja</b><small>' + esc(k.statusKerja || '') + '</small></span></div>' +
+      '<dl class="meta">' + (k.masuk ? '<dt>Mulai bekerja</dt><dd>' + esc(tglId(k.masuk)) + '</dd><dt>Masa kerja</dt><dd>' + esc(k.masaKerja) + '</dd>' : '') +
+      '<dt>Akhir kontrak</dt><dd>' + akhir + '</dd></dl>' +
+      (r.kontrak.length ? '<ul class="dok-list">' + r.kontrak.map(x => itemKontrak(x, false)).join('') + '</ul>' : '<p class="hint" style="margin:0">File kontrak belum diunggah HRD.</p>') + '</div>' +
+      '<h2 class="sec">Surat peringatan</h2>' +
+      (r.sp.length ? '<ul class="reqs">' + r.sp.map(x => itemSp(x, 'saya')).join('') + '</ul>'
+        : '<p class="hint" style="margin:0 2px">Tidak ada surat peringatan.</p>');
+    ikatDok($('dokIsi'), b => b.dataset.buka === 'sp' ? 'Surat peringatan' : 'Kontrak kerja');
+    $('dokIsi').querySelectorAll('[data-baca]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Nyatakan Anda sudah membaca dan memahami surat peringatan ini?')) return;
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>Menyimpan…';
+      try {
+        dok = await api('spBaca', { id: b.dataset.baca });
+        if (state.karyawan) state.karyawan.spBelumDibaca = dok.sp.filter(x => !x.dibaca && x.status !== 'Dicabut').length;
+        terapkanPeran(); tampilDokumen(); toast(dok.pesan);
+      } catch (err) { toast(err.message, 5000); b.disabled = false; b.textContent = 'Saya sudah membaca'; }
+    }));
+    if (state.karyawan) { state.karyawan.spBelumDibaca = belum; terapkanPeran(); }
+  }
+
+  // ---------- menu Karyawan (Manager & CEO) ----------
+  async function muatKaryawan() {
+    if (!krTim) $('krIsi').innerHTML = '<p class="empty-state small">Memuat…</p>';
+    try { krTim = await api('tim'); tampilKaryawan(); }
+    catch (err) { $('krIsi').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+    if (kr.seg === 'keputusan') muatKeputusan();
+  }
+  function tampilKaryawan() {
+    if (!krTim) return;
+    const rk = krTim.ringkas || {};
+    $('krJml').textContent = rk.total || '';
+    const spAktif = (krTim.sp || []).filter(x => x.status === 'Aktif').length;
+    const segs = [['daftar', 'Karyawan', rk.kontrakSegera], ['keputusan', 'Keputusan', 0], ['sp', 'Surat peringatan', spAktif]];
+    $('krSeg').innerHTML = segs.map(x => '<button type="button" class="chip" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === kr.seg) + '">' + x[1] +
+      (x[2] ? ' (' + x[2] + ')' : '') + '</button>').join('');
+    $('krSeg').querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => {
+      kr.seg = b.dataset.seg; tampilKaryawan(); if (kr.seg === 'keputusan') muatKeputusan();
+    }));
+    $('krSub').textContent = kr.seg === 'daftar' ? 'Ketuk nama untuk melihat biodata, kontrak, dan surat peringatan'
+      : kr.seg === 'keputusan' ? 'Pengajuan yang sudah disetujui atau ditolak, 12 bulan terakhir' : 'Surat peringatan yang pernah diterbitkan';
+    if (kr.seg === 'daftar') tampilDaftar();
+    else if (kr.seg === 'keputusan') tampilKeputusan();
+    else tampilSemuaSp();
+  }
+  function cocok(teks, q) { return !q || String(teks).toLowerCase().indexOf(q.toLowerCase()) >= 0; }
+  function tampilDaftar() {
+    const all = krTim.karyawan || [];
+    const mgs = all.map(x => x.management).filter((x, i, a) => x && a.indexOf(x) === i).sort();
+    const daftar = all.filter(x => (!kr.mg || x.management === kr.mg) && cocok(x.nama + ' ' + x.panggilan + ' ' + x.posisi + ' ' + x.idk + ' ' + x.divisi, kr.q));
+    const ada = $('krCari');
+    if (!ada) {
+      $('krIsi').innerHTML = '<label class="search">' + ik('cari') + '<input id="krCari" type="search" placeholder="Cari nama, posisi, IDK" autocomplete="off"></label>' +
+        '<div class="seg" id="krMg"></div><ul class="kr-list" id="krList"></ul>';
+      $('krCari').value = kr.q;
+      $('krCari').addEventListener('input', e => { kr.q = e.target.value.trim(); tampilDaftar(); });
+    }
+    $('krMg').innerHTML = ['Semua'].concat(mgs).map(m => '<button type="button" class="chip" data-mg="' + esc(m === 'Semua' ? '' : m) + '" aria-pressed="' + ((m === 'Semua' ? '' : m) === kr.mg) + '">' + esc(m) + '</button>').join('');
+    $('krMg').querySelectorAll('[data-mg]').forEach(b => b.addEventListener('click', () => { kr.mg = b.dataset.mg; tampilDaftar(); }));
+    $('krList').innerHTML = daftar.length ? daftar.map(x => {
+      const tags = [];
+      if (x.sisaHari != null && x.sisaHari <= 30) tags.push('<span class="tag ' + sisaCls(x.sisaHari) + '">Kontrak ' + esc(sisaTeks(x.sisaHari)) + '</span>');
+      if (x.sp) tags.push('<span class="tag bad">' + esc(x.sp) + '</span>');
+      return '<li><button type="button" class="kr-row" data-idk="' + esc(x.idk) + '"><span class="kr-av">' + esc(inisial(x.nama)) + '</span>' +
+        '<span class="kr-tx"><b>' + esc(x.nama) + '</b><small>' + esc(x.posisi || '-') + '</small>' + (tags.length ? '<span class="kr-tags">' + tags.join('') + '</span>' : '') + '</span></button>' +
+        '<span class="kr-act">' + kontakLink('tel', x) + kontakLink('mail', x) + kontakLink('wa', x) + '</span></li>';
+    }).join('') : '<li><p class="hint" style="padding:16px">Tidak ada karyawan yang cocok.</p></li>';
+    $('krList').querySelectorAll('[data-idk]').forEach(b => b.addEventListener('click', () => bukaDetailKaryawan(b.dataset.idk)));
+  }
+
+  async function bukaDetailKaryawan(idk, data) {
+    const x0 = (krTim && krTim.karyawan || []).find(x => x.idk === idk) || { nama: '', posisi: '' };
+    if (!data) {
+      lembar('Detail karyawan', '<div class="kr-head"><div class="kr-av big">' + esc(inisial(x0.nama)) + '</div><h3>' + esc(x0.nama) + '</h3><p>' + esc(x0.posisi) + '</p></div><p class="hint" style="text-align:center">Memuat…</p>', '', true);
+      try { data = await api('timDetail', { idk: idk }); }
+      catch (err) { $('lbIsi').innerHTML = ''; lbGagal(err.message); return; }
+    }
+    krDet = data;
+    const k = data.karyawan;
+    const baris = [
+      ['Nama lengkap', k.nama], ['Nama panggilan', k.panggilan], ['ID karyawan', k.idk], ['Posisi', k.posisi], ['Jabatan / level', k.levelPosisi],
+      ['Management', k.management], ['Divisi', k.divisi], ['Status', k.statusKerja], ['No. WhatsApp', k.wa], ['Email', k.email],
+      ['Tanggal lahir', k.lahir ? tglId(k.lahir) + (k.usia ? ' (' + k.usia + ')' : '') : ''],
+      ['Mulai bekerja', k.masuk ? tglId(k.masuk) : ''], ['Masa kerja', k.masaKerja],
+      ['Akhir kontrak', k.akhir ? tglId(k.akhir) : (/tetap/i.test(k.statusKerja) ? 'Karyawan tetap' : '')],
+    ].filter(b => b[1]);
+    const spAktif = data.sp.filter(x => x.status === 'Aktif');
+    $('lbTitle').textContent = 'Detail karyawan';
+    $('lbIsi').innerHTML = '<div class="kr-head"><div class="kr-av big">' + esc(inisial(k.nama)) + '</div><h3>' + esc(k.nama) + '</h3><p>' + esc(k.posisi) + (k.management ? ' · ' + esc(k.management) : '') + '</p>' +
+      '<div class="kr-cta">' + kontakLink('tel', k, true) + kontakLink('mail', k, true) + kontakLink('wa', k, true) + '</div></div>' +
+      (k.sisaHari != null && k.sisaHari <= 30 ? '<div class="tg-banner ' + (k.sisaHari < 0 ? 'bad' : 'warn') + '">Kontrak ' + esc(sisaTeks(k.sisaHari)) + ' (' + esc(tglId(k.akhir)) + ')<small>Unggah kontrak perpanjangan bila diperpanjang.</small></div>' : '') +
+      '<dl class="meta" style="margin-top:4px">' + baris.map(b => '<dt>' + esc(b[0]) + '</dt><dd>' + esc(b[1]) + '</dd>').join('') + '</dl>' +
+      '<div class="sub-h">Kontrak kerja <button class="btn sm" type="button" id="krUnggahBtn">+ Unggah kontrak</button></div>' +
+      (data.kontrak.length ? '<ul class="dok-list">' + data.kontrak.map(x => itemKontrak(x, true)).join('') + '</ul>' : '<p class="hint" style="margin:0">Belum ada file kontrak.</p>') +
+      '<div class="sub-h">Surat peringatan' + (data.bolehSp ? ' <button class="btn sm" type="button" id="krSpBtn">+ Terbitkan SP</button>' : '') + '</div>' +
+      (data.sp.length ? '<ul class="reqs">' + data.sp.map(x => itemSp(x, 'tim')).join('') + '</ul>' : '<p class="hint" style="margin:0">Belum pernah menerima surat peringatan.</p>') +
+      (!data.bolehSp ? '<p class="hint" style="margin:0">' + (k.idk === (state.user || {}).idk ? 'Surat peringatan tidak bisa diterbitkan untuk diri sendiri.' : 'Surat peringatan untuk ' + esc(depan(k.nama)) + ' hanya bisa diterbitkan CEO.') + '</p>' : '');
+    $('lbTombol').innerHTML = '';
+    $('lbMsg').classList.add('hidden');
+    $('krUnggahBtn').addEventListener('click', () => formKontrak());
+    if ($('krSpBtn')) $('krSpBtn').addEventListener('click', () => formSp(spAktif));
+    ikatDok($('lbIsi'), b => (b.dataset.buka === 'sp' ? 'Surat peringatan ' : 'Kontrak ') + depan(k.nama));
+    $('lbIsi').querySelectorAll('[data-cabut]').forEach(b => b.addEventListener('click', () => formCabut(b.dataset.cabut)));
+    $('lbIsi').querySelectorAll('[data-hapus-kontrak]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Hapus catatan kontrak ini dari daftar? File di Drive tidak ikut terhapus.')) return;
+      try { const r = await api('kontrakHapus', { id: b.dataset.hapusKontrak }); toast(r.pesan, 4500); segarkanTim(r); }
+      catch (err) { lbGagal(err.message); }
+    }));
+  }
+  function segarkanTim(r) {
+    bukaDetailKaryawan(r.karyawan.idk, r);
+    api('tim').then(t => { krTim = t; if (!$('v-karyawan').classList.contains('hidden')) tampilKaryawan(); }).catch(() => {});
+  }
+  function kembaliKeDetail() { bukaDetailKaryawan(krDet.karyawan.idk, krDet); }
+  function pilihFileHtml(id, label) {
+    return '<div class="field"><span>' + label + '</span><div class="file-row">' +
+      '<label class="btn quiet">Ambil foto<input type="file" accept="image/*" capture="environment" id="' + id + 'Kam" class="hidden"></label>' +
+      '<label class="btn quiet">Pilih PDF / foto<input type="file" accept="application/pdf,image/*" id="' + id + 'File" class="hidden"></label></div>' +
+      '<div class="prev hidden" id="' + id + 'Prev"></div></div>';
+  }
+  function ikatFile(id, simpan) {
+    const pilih = async e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { lbGagal('File terlalu besar (maksimal 8 MB). Kecilkan dulu hasil scan-nya.'); return; }
+      try {
+        const d = f.type === 'application/pdf' ? await bacaDataUrl(f) : await kecilkanFoto(f);
+        simpan(d);
+        const p = $(id + 'Prev'); p.classList.remove('hidden');
+        p.innerHTML = (f.type === 'application/pdf' ? '<div class="pdf">PDF</div>' : '<img alt="" src="' + d + '">') + '<span>' + esc(f.name) + '</span><button type="button" id="' + id + 'Hapus">Hapus</button>';
+        $(id + 'Hapus').addEventListener('click', () => { simpan(null); p.classList.add('hidden'); p.innerHTML = ''; });
+        lbSukses();
+      } catch (err) { lbGagal(err.message); }
+    };
+    $(id + 'Kam').addEventListener('change', pilih); $(id + 'File').addEventListener('change', pilih);
+  }
+  function tglPlus(iso, hari) { return iso ? geserTgl(iso, hari) : ''; }
+
+  function formKontrak() {
+    const k = krDet.karyawan;
+    let file = null;
+    const jenis = (krTim && krTim.jenisKontrak) || ['PKWT', 'Perpanjangan PKWT', 'PKWTT (Karyawan Tetap)', 'Magang', 'Lainnya'];
+    const mulaiAwal = k.akhir ? tglPlus(k.akhir, 1) : '';
+    lembar('Unggah kontrak · ' + depan(k.nama),
+      '<label class="field">Jenis kontrak<select id="ktJenis">' + jenis.map(j => '<option' + (j === (k.akhir ? 'Perpanjangan PKWT' : 'PKWT') ? ' selected' : '') + '>' + esc(j) + '</option>').join('') + '</select></label>' +
+      '<label class="field"><span>Nomor kontrak <span class="opt">(opsional)</span></span><input id="ktNomor" maxlength="80" placeholder="Misal: 012/PKWT/HRD/XII/2026"></label>' +
+      '<div class="file-row"><label class="field">Mulai<input type="date" id="ktMulai" value="' + esc(mulaiAwal) + '"></label>' +
+      '<label class="field" id="ktAkhirF">Berakhir<input type="date" id="ktAkhir"></label></div>' +
+      pilihFileHtml('kt', 'File scan kontrak') +
+      '<label class="field"><span>Catatan <span class="opt">(opsional)</span></span><input id="ktCatatan" maxlength="300" placeholder="Misal: perpanjangan 1 tahun, gaji pokok naik"></label>' +
+      '<label class="pick-row" style="border:0;padding:4px 0"><input type="checkbox" id="ktPerbarui" checked><span><b>Perbarui akhir kontrak di Karyawan Aktif</b><small>Saat ini: ' + esc(k.akhir ? tglId(k.akhir) : 'kosong') + '</small></span></label>',
+      '<button class="btn" type="button" id="ktKirim">Simpan kontrak</button><button class="btn ghost" type="button" id="ktBatal">Kembali</button>', true);
+    const cekJenis = () => { $('ktAkhirF').classList.toggle('hidden', $('ktJenis').value.indexOf('PKWTT') === 0); };
+    $('ktJenis').addEventListener('change', cekJenis); cekJenis();
+    ikatFile('kt', d => { file = d; });
+    $('ktBatal').addEventListener('click', kembaliKeDetail);
+    $('ktKirim').addEventListener('click', e => {
+      const tetap = $('ktJenis').value.indexOf('PKWTT') === 0;
+      if (!$('ktMulai').value) { lbGagal('Isi tanggal mulai kontrak.'); return; }
+      if (!tetap && !$('ktAkhir').value) { lbGagal('Isi tanggal berakhir kontrak.'); return; }
+      if (!file) { lbGagal('Pilih file scan kontrak (PDF atau foto).'); return; }
+      lbKirim(e.currentTarget, 'Simpan kontrak', async () => {
+        const r = await api('kontrakUnggah', { idk: k.idk, jenis: $('ktJenis').value, nomor: $('ktNomor').value.trim(), mulai: $('ktMulai').value,
+          berakhir: tetap ? '' : $('ktAkhir').value, catatan: $('ktCatatan').value.trim(), perbarui: $('ktPerbarui').checked, file: file });
+        lbSibuk = false; toast(r.pesan, 5000); segarkanTim(r);
+      });
+    });
+  }
+
+  function formSp(spAktif) {
+    const k = krDet.karyawan;
+    let file = null, cara = 'otomatis';
+    const jenis = (krTim && krTim.jenisSp) || ['Teguran Tertulis', 'SP 1', 'SP 2', 'SP 3'];
+    const tertinggi = spAktif.map(x => jenis.indexOf(x.jenis)).sort((a, b) => b - a)[0];
+    const saran = jenis[Math.min(tertinggi == null || tertinggi < 0 ? 1 : tertinggi + 1, jenis.length - 1)];
+    const bulan = (krTim && krTim.spBulan) || 6;
+    const hari = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + offset));
+    lembar('Surat peringatan · ' + depan(k.nama),
+      (spAktif.length ? '<div class="tg-banner warn">Masih berlaku: ' + spAktif.map(x => esc(x.jenis) + ' sampai ' + esc(tglId(x.sampai, true))).join(', ') + '</div>' : '') +
+      '<label class="field">Jenis surat<select id="spJenis">' + jenis.map(j => '<option' + (j === saran ? ' selected' : '') + '>' + esc(j) + '</option>').join('') + '</select></label>' +
+      '<div class="field"><span>Cara membuat</span><div class="seg" id="spCara"><button type="button" class="chip" data-cara="otomatis" aria-pressed="true">Buat otomatis (PDF)</button>' +
+      '<button type="button" class="chip" data-cara="unggah" aria-pressed="false">Unggah scan</button></div></div>' +
+      '<label class="field">Berlaku mulai<input type="date" id="spMulai" value="' + esc(hari) + '"></label>' +
+      '<p class="hint" id="spMasa" style="margin:-4px 0 0"></p>' +
+      '<label class="field">Pelanggaran yang dilakukan<textarea id="spLanggar" rows="4" maxlength="1500" placeholder="Misal: terlambat masuk kerja 6 kali selama November 2026 tanpa keterangan"></textarea></label>' +
+      '<label class="field" id="spPerbaikanF">Tindakan perbaikan yang diminta<textarea id="spPerbaikan" rows="3" maxlength="1000" placeholder="Misal: datang tepat waktu sesuai jadwal shift"></textarea></label>' +
+      '<div id="spFileF" class="hidden">' + pilihFileHtml('spf', 'File scan surat peringatan') + '</div>' +
+      '<p class="hint" style="margin:0">' + esc(depan(k.nama)) + ' langsung menerima notifikasi dan email, lalu wajib menekan "Saya sudah membaca" di aplikasi.</p>',
+      '<button class="btn" type="button" id="spKirim">Terbitkan</button><button class="btn ghost" type="button" id="spBatal">Kembali</button>', true);
+    const masa = () => {
+      const m = $('spMulai').value;
+      if (!m) { $('spMasa').textContent = ''; return; }
+      const y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + bulan, d = +m.slice(8, 10);
+      const akhirBln = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+      const s = new Date(Date.UTC(y, mo, Math.min(d, akhirBln)) - 864e5).toISOString().slice(0, 10);
+      $('spMasa').textContent = 'Berlaku ' + bulan + ' bulan, sampai ' + tglId(s) + '.';
+    };
+    $('spMulai').addEventListener('change', masa); masa();
+    $('spCara').querySelectorAll('[data-cara]').forEach(b => b.addEventListener('click', () => {
+      cara = b.dataset.cara;
+      $('spCara').querySelectorAll('[data-cara]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      $('spFileF').classList.toggle('hidden', cara !== 'unggah');
+    }));
+    ikatFile('spf', d => { file = d; });
+    $('spBatal').addEventListener('click', kembaliKeDetail);
+    $('spKirim').addEventListener('click', e => {
+      const langgar = $('spLanggar').value.trim(), perbaikan = $('spPerbaikan').value.trim(), j = $('spJenis').value;
+      if (langgar.length < 10) { lbGagal('Tulis pelanggaran yang dilakukan (minimal satu kalimat).'); $('spLanggar').focus(); return; }
+      if (cara === 'otomatis' && perbaikan.length < 5) { lbGagal('Tulis tindakan perbaikan yang diminta.'); $('spPerbaikan').focus(); return; }
+      if (cara === 'unggah' && !file) { lbGagal('Pilih file scan surat peringatan.'); return; }
+      if (!confirm('Terbitkan ' + j + ' untuk ' + k.nama + '? Karyawan langsung menerima notifikasi dan email.')) return;
+      lbKirim(e.currentTarget, 'Terbitkan', async () => {
+        const r = await api('spBuat', { idk: k.idk, jenis: j, cara: cara, mulai: $('spMulai').value, pelanggaran: langgar, perbaikan: perbaikan, file: cara === 'unggah' ? file : '' });
+        lbSibuk = false; toast(r.pesan, 5000); segarkanTim(r);
+      });
+    });
+  }
+
+  function formCabut(id) {
+    const x = (krDet && krDet.sp || []).find(s => s.id === id) || (krTim && krTim.sp || []).find(s => s.id === id);
+    if (!x) return;
+    const dariDetail = !!(krDet && krDet.sp.some(s => s.id === id));
+    lembar('Cabut ' + x.jenis, '<div class="cb-ket">' + esc(x.nama + ' · ' + x.nomor) + '</div>' +
+      '<label class="field">Alasan pencabutan<textarea id="cbtAlasan" rows="3" maxlength="300" placeholder="Misal: salah input, sudah diklarifikasi"></textarea></label>' +
+      '<p class="hint" style="margin:0">Surat tetap tercatat di sheet dengan status Dicabut, dan tidak tampil lagi di aplikasi karyawan.</p>',
+      '<button class="btn danger" type="button" id="cbtKirim">Cabut surat</button><button class="btn ghost" type="button" id="cbtBatal">Kembali</button>');
+    $('cbtBatal').addEventListener('click', () => { if (dariDetail) kembaliKeDetail(); else tutupLembar(); });
+    $('cbtKirim').addEventListener('click', e => {
+      const alasan = $('cbtAlasan').value.trim();
+      if (alasan.length < 3) { lbGagal('Tulis alasan pencabutan.'); return; }
+      lbKirim(e.currentTarget, 'Cabut surat', async () => {
+        const r = await api('spCabut', { id: id, alasan: alasan });
+        lbSibuk = false; toast(r.pesan); segarkanTim(r);
+      });
+    });
+  }
+
+  function tampilSemuaSp() {
+    const semua = krTim.sp || [];
+    const list = semua.filter(x => kr.spF === 'Semua' || x.status === kr.spF);
+    $('krIsi').innerHTML = '<div class="seg" id="spF">' + ['Aktif', 'Semua'].map(f => '<button type="button" class="chip" data-f="' + f + '" aria-pressed="' + (f === kr.spF) + '">' +
+      (f === 'Aktif' ? 'Masih berlaku' : 'Semua') + '</button>').join('') + '</div>' +
+      (list.length ? '<ul class="reqs">' + list.map(x => itemSp(x, 'semua')).join('') + '</ul>'
+        : '<p class="hint" style="margin:4px 2px">' + (kr.spF === 'Aktif' ? 'Tidak ada surat peringatan yang masih berlaku.' : 'Belum ada surat peringatan.') + '</p>') +
+      '<p class="hint" style="margin:0 2px">Untuk menerbitkan SP: buka tab Karyawan, pilih nama karyawan, lalu Terbitkan SP.</p>';
+    $('spF').querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { kr.spF = b.dataset.f; tampilSemuaSp(); }));
+    ikatDok($('krIsi'), () => 'Surat peringatan');
+    $('krIsi').querySelectorAll('[data-cabut]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); formCabut(b.dataset.cabut); }));
+    $('krIsi').querySelectorAll('li[data-idk]').forEach(li => li.addEventListener('click', () => bukaDetailKaryawan(li.dataset.idk)));
+  }
+
+  // ---------- riwayat keputusan ----------
+  async function muatKeputusan() {
+    if (!krKep) $('krIsi').innerHTML = '<p class="empty-state small">Memuat…</p>';
+    try { krKep = await api('keputusan'); if (kr.seg === 'keputusan') tampilKeputusan(); }
+    catch (err) { if (kr.seg === 'keputusan') $('krIsi').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+  }
+  const KEP_JENIS = { Semua: () => true, Cuti: x => x.jenis === 'Cuti Tahunan', Ijin: x => x.jenis === 'Ijin', Sakit: x => x.jenis === 'Sakit',
+    Reimbursement: x => x.jenis === 'Reimbursement', Cashbon: x => x.jenis === 'Cashbon', Lainnya: x => x.jenis === 'Ubah Biodata' || x.jenis === 'Ganti PIN' };
+  function tampilKeputusan() {
+    if (!krKep) return;
+    const all = krKep.keputusan || [];
+    const list = all.filter(x => KEP_JENIS[kr.kepJenis](x) && (kr.kepStatus === 'Semua' || x.status === kr.kepStatus) && cocok(x.nama + ' ' + x.mg + ' ' + x.ket, kr.kepQ));
+    if (!$('kepCari')) {
+      $('krIsi').innerHTML = '<label class="search">' + ik('cari') + '<input id="kepCari" type="search" placeholder="Cari nama karyawan" autocomplete="off"></label>' +
+        '<div class="seg" id="kepJenis"></div><div class="seg" id="kepStatus"></div><p class="hint" id="kepRingkas" style="margin:0 2px"></p><div id="kepList" class="stack"></div>';
+      $('kepCari').value = kr.kepQ;
+      $('kepCari').addEventListener('input', e => { kr.kepQ = e.target.value.trim(); kr.kepN = 60; tampilKeputusan(); });
+    }
+    const n = j => all.filter(KEP_JENIS[j]).length;
+    $('kepJenis').innerHTML = Object.keys(KEP_JENIS).filter(j => j === 'Semua' || n(j)).map(j => '<button type="button" class="chip" data-j="' + j + '" aria-pressed="' + (j === kr.kepJenis) + '">' + j + '</button>').join('');
+    $('kepStatus').innerHTML = ['Semua', 'Disetujui', 'Ditolak'].map(st => '<button type="button" class="chip" data-st="' + st + '" aria-pressed="' + (st === kr.kepStatus) + '">' + (st === 'Semua' ? 'Semua status' : st) + '</button>').join('');
+    $('kepJenis').querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { kr.kepJenis = b.dataset.j; kr.kepN = 60; tampilKeputusan(); }));
+    $('kepStatus').querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { kr.kepStatus = b.dataset.st; kr.kepN = 60; tampilKeputusan(); }));
+    const setuju = list.filter(x => x.status === 'Disetujui').length;
+    $('kepRingkas').textContent = list.length ? setuju + ' disetujui, ' + (list.length - setuju) + ' ditolak' : '';
+    const grup = [];
+    list.slice(0, kr.kepN).forEach(x => {
+      const b = fmt(new Date(x.diproses), { month: 'long', year: 'numeric' });
+      if (!grup.length || grup[grup.length - 1].b !== b) grup.push({ b: b, isi: [] });
+      const j = JENIS[x.jenis] || { judul: x.jenis, cls: '' };
+      const sub = x.jenis === 'Cashbon' ? rupiah(x.nominal) + ' · cicilan ' + (x.cicilan || 1) + ' bulan' : ringkasPg(x);
+      grup[grup.length - 1].isi.push('<li class="req"><span class="ico ' + j.cls + '">' + (IKON[x.jenis] || '') + '</span><div class="req-body">' +
+        '<div class="req-top"><b>' + esc(x.nama) + '</b><span class="tag ' + (TAG_STATUS[x.status] || '') + '">' + esc(x.status) + '</span></div>' +
+        '<div class="req-who">' + esc(j.judul + (x.mg ? ' · ' + x.mg : '')) + '</div>' +
+        '<div class="req-sub num">' + esc(sub) + '</div>' +
+        (x.ket ? '<div class="req-ket">' + esc(x.ket) + '</div>' : '') +
+        (x.catatan ? '<div class="req-note">Catatan: ' + esc(x.catatan) + '</div>' : '') +
+        '<div class="req-ket" style="margin-top:6px">' + esc(x.status) + (x.oleh ? ' oleh ' + esc(x.oleh) : '') + ' · ' + esc(waktuId(x.diproses)) +
+        (x.keterangan ? ' · ' + esc(x.keterangan) : '') + '</div></div></li>');
+    });
+    $('kepList').innerHTML = list.length ? grup.map(g => '<div class="bulan-h">' + esc(g.b) + '</div><ul class="reqs">' + g.isi.join('') + '</ul>').join('') +
+      (list.length > kr.kepN ? '<button class="btn quiet" type="button" id="kepLagi">Tampilkan lebih banyak (' + (list.length - kr.kepN) + ' lagi)</button>' : '')
+      : '<p class="hint" style="margin:4px 2px">Belum ada pengajuan yang cocok.</p>';
+    if ($('kepLagi')) $('kepLagi').addEventListener('click', () => { kr.kepN += 60; tampilKeputusan(); });
+  }
+
+  $('riwBtn').addEventListener('click', () => pilihTab('riwayat'));
+  $('riwKembali').addEventListener('click', () => pilihTab('absen'));
+  $('dokBtn').addEventListener('click', () => pilihTab('dokumen'));
+  $('dokKembali').addEventListener('click', () => pilihTab('akun'));
+
   // ================= NOTIFIKASI PERANGKAT =================
   const NF_DUKUNG = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const NF_IKON = {
@@ -2368,6 +2854,7 @@
       const t = d.notif.tab, buka = TABS.filter(x => !$('v-' + x).classList.contains('hidden'))[0];
       if (t && t === buka && $('lbWrap').classList.contains('hidden')) {
         if (t === 'tugas') muatTugas(); else if (t === 'pengajuan') muatPengajuan(); else if (t === 'akun') muatSlipDaftar(); else if (t === 'absen') muatStatus();
+        else if (t === 'dokumen') muatDokumen(); else if (t === 'karyawan') muatKaryawan();
       }
     }
   });
@@ -2834,6 +3321,47 @@
     };
     const ok = o => Object.assign({ ok: true, now: Date.now() }, o);
     const fail = (e, lo) => ({ ok: false, error: e, logout: !!lo, now: Date.now() });
+    // data karyawan, kontrak, SP, keputusan contoh (demo)
+    const simpanKr = K => { db.kr = K; simpan(); };
+    const krDb = () => {
+      if (db.kr) return db.kr;
+      const t = n => geserTgl(hari, n), ms = n => Date.now() + n * 864e5;
+      const org = [
+        ['DEMO', 'Karyawan Demo', 'Demo', 'People & Operations Manager', 'Manager', 'Head Office', 'People & Operations', 'Karyawan Tetap', '087759045775', 'demo@example.com', '1993-03-19', '2020-12-30', ''],
+        ['SCG-20190001', 'Moch. Irsyad', 'Irsyad', 'CEO', 'C-Level', 'Head Office', 'Direksi', 'Karyawan Tetap', '081333993330', 'irsyad@example.com', '1992-06-26', '2018-07-17', ''],
+        ['SCG-20190003', 'Nikki Ferdiana', 'Nikki', 'SPV of FAT', 'SPV', 'Hy London', 'Finance & Accounting', 'Karyawan Kontrak', '085808331100', 'nikki@example.com', '1998-05-18', '2019-10-01', '2027-06-30'],
+        ['SCG-20190011', 'Meysha Ardhina P.N.', 'Sasa', 'FAT Team', 'Team', 'Sudut Cantik - Store', 'Finance & Accounting', 'Karyawan Kontrak', '081335873543', 'meysha@example.com', '2001-05-11', '2021-12-27', t(25)],
+        ['SCG-20190014', 'Novia Mustika Sari', 'Mustika', 'Packer Logistic Team', 'Team', 'Hy London', 'Logistic', 'Karyawan Kontrak', '087775585344', 'novia@example.com', '2003-11-05', '2022-05-10', '2027-07-31'],
+        ['SCG-20190029', 'Rengga Refanda Putra', 'Rengga', 'SPV of Marketing & Branding Store', 'SPV', 'Sudut Cantik - Store', 'Marketing Store', 'Karyawan Kontrak', '085852641161', 'rengga@example.com', '2003-10-13', '2025-05-10', '2027-07-31'],
+        ['SCG-20190043', 'Aisya Dyva Rahmanita', 'Aisya', 'Pramuniaga Kasir Store', 'Team', 'Sudut Cantik - Store', 'Pramuniaga', 'Karyawan Kontrak', '085702254601', 'aisya@example.com', '2002-06-08', '2026-01-12', t(7)],
+        ['SCG-20190045', 'Nofinda Nuzular Rohmatin', 'Nofinda', 'SPV of Logistic', 'SPV', 'Hy London', 'Logistic', 'Karyawan Kontrak', '087864114706', 'nofinda@example.com', '2002-11-23', '2026-02-19', '2027-07-31'],
+      ].map(r => ({ idk: r[0], nama: r[1], panggilan: r[2], posisi: r[3], levelPosisi: r[4], management: r[5], divisi: r[6], statusKerja: r[7], wa: r[8], email: r[9], lahir: r[10], masuk: r[11], akhir: r[12] }));
+      db.kr = {
+        org: org,
+        kontrak: [
+          { id: 'KTR-1', idk: 'SCG-20190011', nama: 'Meysha Ardhina P.N.', jenis: 'Perpanjangan PKWT', nomor: '031/PKWT/HRD/I/2026', mulai: t(-340), berakhir: t(25), catatan: '', diunggah: ms(-340), oleh: 'Karyawan Demo', adaFile: true },
+          { id: 'KTR-2', idk: 'SCG-20190003', nama: 'Nikki Ferdiana', jenis: 'PKWT', nomor: '', mulai: '2026-07-01', berakhir: '2027-06-30', catatan: '', diunggah: ms(-150), oleh: 'Karyawan Demo', adaFile: true },
+          { id: 'KTR-3', idk: 'DEMO', nama: 'Karyawan Demo', jenis: 'PKWTT (Karyawan Tetap)', nomor: '004/PKWTT/HRD/I/2023', mulai: '2023-01-02', berakhir: '', catatan: '', diunggah: ms(-30), oleh: 'Moch. Irsyad', adaFile: true },
+        ],
+        sp: [
+          { id: 'SP-1', nomor: '001/SP1/HRD-SCG/XI/2026', idk: 'SCG-20190043', nama: 'Aisya Dyva Rahmanita', jenis: 'SP 1', pelanggaran: 'Terlambat masuk kerja 6 kali selama November tanpa keterangan.', perbaikan: 'Datang tepat waktu sesuai jadwal shift.',
+            mulai: t(-12), sampai: t(170), status: 'Aktif', diterbitkan: ms(-12), dibaca: ms(-11.5), oleh: 'Karyawan Demo', cara: 'Dibuat otomatis', catatan: '', adaFile: true },
+          { id: 'SP-0', nomor: '004/TT/HRD-SCG/III/2026', idk: 'SCG-20190014', nama: 'Novia Mustika Sari', jenis: 'Teguran Tertulis', pelanggaran: 'Tidak memakai seragam saat bertugas.', perbaikan: 'Selalu memakai seragam lengkap.',
+            mulai: t(-260), sampai: t(-80), status: 'Aktif', diterbitkan: ms(-260), dibaca: ms(-259), oleh: 'Karyawan Demo', cara: 'Dibuat otomatis', catatan: '', adaFile: true },
+          { id: 'SP-D', nomor: '005/TT/HRD-SCG/XII/2026', idk: 'DEMO', nama: 'Karyawan Demo', jenis: 'Teguran Tertulis', pelanggaran: 'Lupa absen pulang 3 kali dalam satu minggu.', perbaikan: 'Selalu absen pulang sebelum meninggalkan kantor.',
+            mulai: t(-1), sampai: t(180), status: 'Aktif', diterbitkan: ms(-1), dibaca: 0, oleh: 'Moch. Irsyad', cara: 'Dibuat otomatis', catatan: '', adaFile: true },
+        ],
+        kep: [
+          { jenis: 'Cuti Tahunan', nama: 'Nikki Ferdiana', mg: 'Hy London', mulai: t(-5), selesai: t(-5), hari: 1, ket: 'Acara keluarga', status: 'Disetujui', catatan: '', diproses: ms(-14), oleh: 'Karyawan Demo' },
+          { jenis: 'Reimbursement', nama: 'Meysha Ardhina P.N.', mg: 'Sudut Cantik - Store', mulai: t(-20), selesai: t(-20), nominal: 71542, ket: 'Periksa gigi', status: 'Disetujui', catatan: '', diproses: ms(-19), oleh: 'Karyawan Demo' },
+          { jenis: 'Ijin', nama: 'Rengga Refanda Putra', mg: 'Sudut Cantik - Store', mulai: t(-9), selesai: t(-9), hari: 1, ket: 'Mengurus SIM', status: 'Ditolak', catatan: 'Hari itu ada event toko', diproses: ms(-10), oleh: 'Karyawan Demo' },
+          { jenis: 'Sakit', nama: 'Aisya Dyva Rahmanita', mg: 'Sudut Cantik - Store', mulai: t(-35), selesai: t(-34), hari: 2, ket: 'Demam', status: 'Disetujui', catatan: 'Semoga lekas sembuh', diproses: ms(-35), oleh: 'Karyawan Demo' },
+          { jenis: 'Cashbon', nama: 'Novia Mustika Sari', mg: 'Hy London', nominal: 300000, cicilan: 3, ket: 'Biaya sekolah adik', status: 'Disetujui', keterangan: 'Sudah ditransfer', catatan: '', diproses: ms(-40), oleh: 'Karyawan Demo' },
+        ],
+      };
+      simpan();
+      return db.kr;
+    };
     // notifikasi contoh (demo): dibuat relatif terhadap waktu login pertama
     const nfDemo = () => {
       if (!db.nfAwal) { db.nfAwal = Date.now(); simpan(); }
@@ -3104,7 +3632,71 @@
         jh.push({ tanggal: t, off: off, sesi: off ? [] : [{ mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }, { mulai: '20:00', selesai: '23:00', platform: 'HL TikTok' }], kerjaMenit: off ? 0 : 360, lemburJadwal: off ? 0 : 120 }); }
         return { jatahJam: 4, hari: jh }; })() : null,
       tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true,
-      notif: { aktif: true, kunci: 'demo', belum: nfDemo().filter(n => n.baru).length } });
+      notif: { aktif: true, kunci: 'demo', belum: nfDemo().filter(n => n.baru).length },
+      karyawan: { tim: !localStorage.getItem('demo_team'), level: localStorage.getItem('demo_team') ? 1 : 3, spBelumDibaca: krDb().sp.filter(x => x.idk === 'DEMO' && !x.dibaca && x.status !== 'Dicabut').length } });
+    // ---- karyawan & dokumen (demo: akun DEMO = Manager; localStorage demo_team = '1' untuk tampilan karyawan biasa) ----
+    if (/^(dokumen|dokumenFile|spBaca|tim|timDetail|kontrakUnggah|kontrakHapus|spBuat|spCabut|keputusan)$/.test(b.action)) {
+      const K = krDb(), timOk = !localStorage.getItem('demo_team');
+      const lama = (iso, ke) => { if (!iso) return ''; ke = ke || hari; let bl = (+ke.slice(0, 4) - +iso.slice(0, 4)) * 12 + (+ke.slice(5, 7) - +iso.slice(5, 7)); if (+ke.slice(8, 10) < +iso.slice(8, 10)) bl--;
+        const th = Math.floor(bl / 12), bb = bl % 12; return (th ? th + ' tahun' : '') + (th && bb ? ' ' : '') + (bb ? bb + ' bulan' : '') || 'baru'; };
+      const sisa = iso => iso ? Math.round((Date.parse(iso) - Date.parse(hari)) / 864e5) : null;
+      const status = x => x.status === 'Dicabut' ? 'Dicabut' : x.sampai < hari ? 'Tidak berlaku' : 'Aktif';
+      const spPub = x => Object.assign({}, x, { status: status(x) });
+      const detail = idk => { const d = K.org.find(x => x.idk === idk); if (!d) return fail('Karyawan tidak ditemukan.');
+        return ok({ karyawan: Object.assign({}, d, { masaKerja: lama(d.masuk), usia: lama(d.lahir).replace(/\s*\d+ bulan$/, ''), sisaHari: sisa(d.akhir) }),
+          kontrak: K.kontrak.filter(x => x.idk === idk).sort((a, c) => c.mulai.localeCompare(a.mulai)), sp: K.sp.filter(x => x.idk === idk).sort((a, c) => c.diterbitkan - a.diterbitkan).map(spPub),
+          bolehSp: idk !== 'DEMO' && d.posisi !== 'CEO', bolehKontrak: true }); };
+      if (b.action === 'dokumen' || b.action === 'spBaca') {
+        if (b.action === 'spBaca') { const x = K.sp.find(s => s.id === b.id && s.idk === 'DEMO'); if (!x) return fail('Surat peringatan tidak ditemukan.'); x.dibaca = Date.now(); simpanKr(K); }
+        const me = K.org.find(x => x.idk === 'DEMO');
+        return ok({ kerja: { statusKerja: me.statusKerja, masuk: me.masuk, masaKerja: lama(me.masuk), akhir: me.akhir, sisaHari: sisa(me.akhir) },
+          kontrak: K.kontrak.filter(x => x.idk === 'DEMO'), sp: K.sp.filter(x => x.idk === 'DEMO' && x.status !== 'Dicabut').map(spPub),
+          pesan: b.action === 'spBaca' ? 'Terima kasih, tanda sudah membaca tercatat.' : undefined });
+      }
+      if (b.action === 'dokumenFile') {
+        const x = K.kontrak.concat(K.sp).find(y => y.id === b.id);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="594" viewBox="0 0 420 594"><rect width="420" height="594" fill="#fff"/><rect x="30" y="30" width="360" height="6" fill="#5A0F33"/>' +
+          '<text x="210" y="80" font-family="Arial" font-size="20" font-weight="bold" text-anchor="middle" fill="#5A0F33">SUDUT CANTIK GROUP</text>' +
+          '<text x="210" y="130" font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">' + (x ? x.jenis : 'Dokumen') + '</text>' +
+          '<text x="210" y="160" font-family="Arial" font-size="13" text-anchor="middle" fill="#555">' + (x ? x.nama : '') + '</text>' +
+          [200, 225, 250, 275, 300, 325, 350, 375].map(y => '<rect x="50" y="' + y + '" width="' + (320 - (y % 3) * 40) + '" height="8" rx="4" fill="#E4DDE8"/>').join('') +
+          '<text x="210" y="540" font-family="Arial" font-size="12" text-anchor="middle" fill="#999">Contoh file (mode demo)</text></svg>';
+        return ok({ file: { nama: (x ? x.jenis : 'Dokumen') + '.svg', tipe: 'image/svg+xml', dataUrl: 'data:image/svg+xml;base64,' + btoa(svg) } });
+      }
+      if (!timOk) return fail('Menu ini khusus Manager dan CEO.');
+      if (b.action === 'tim') {
+        const list = K.org.map(d => { const a = K.sp.filter(x => x.idk === d.idk && status(x) === 'Aktif').map(x => x.jenis).sort().pop() || '';
+          return Object.assign({}, d, { sisaHari: sisa(d.akhir), sp: a, fileKontrak: K.kontrak.filter(x => x.idk === d.idk).length }); }).sort((a, c) => a.nama.localeCompare(c.nama));
+        return ok({ karyawan: list, sp: K.sp.slice().sort((a, c) => c.diterbitkan - a.diterbitkan).map(spPub),
+          ringkas: { total: list.length, kontrakSegera: list.filter(x => x.sisaHari != null && x.sisaHari <= 30).length, spAktif: list.filter(x => x.sp).length },
+          jenisKontrak: ['PKWT', 'Perpanjangan PKWT', 'PKWTT (Karyawan Tetap)', 'Magang', 'Lainnya'], jenisSp: ['Teguran Tertulis', 'SP 1', 'SP 2', 'SP 3'], spBulan: 6 });
+      }
+      if (b.action === 'timDetail') return detail(b.idk);
+      if (b.action === 'kontrakUnggah') {
+        const d = K.org.find(x => x.idk === b.idk);
+        K.kontrak.push({ id: 'KTR-' + Date.now(), idk: b.idk, nama: d.nama, jenis: b.jenis, nomor: b.nomor || '', mulai: b.mulai, berakhir: b.berakhir || '', catatan: b.catatan || '', diunggah: Date.now(), oleh: user.nama, adaFile: true });
+        let ubah = '';
+        if (b.perbarui !== false && (b.jenis.indexOf('PKWTT') === 0 || (b.berakhir && (!d.akhir || b.berakhir >= d.akhir)))) { d.akhir = b.berakhir || ''; ubah = ' Akhir kontrak di Karyawan Aktif: ' + (b.berakhir ? tglPanjangIso(b.berakhir) : 'dikosongkan') + '.'; }
+        simpanKr(K); const r = detail(b.idk); r.pesan = 'Kontrak ' + d.nama.split(' ')[0] + ' tersimpan.' + ubah; return r;
+      }
+      if (b.action === 'kontrakHapus') { const x = K.kontrak.find(y => y.id === b.id); K.kontrak = K.kontrak.filter(y => y.id !== b.id); simpanKr(K); const r = detail(x.idk); r.pesan = 'Catatan kontrak dihapus dari daftar.'; return r; }
+      if (b.action === 'spBuat') {
+        const d = K.org.find(x => x.idk === b.idk);
+        const y = +b.mulai.slice(0, 4), mo = +b.mulai.slice(5, 7) - 1 + 6, dd = +b.mulai.slice(8, 10);
+        const sampai = new Date(Date.UTC(y, mo, Math.min(dd, new Date(Date.UTC(y, mo + 1, 0)).getUTCDate())) - 864e5).toISOString().slice(0, 10);
+        const no = String(K.sp.length + 1).padStart(3, '0') + '/' + (b.jenis === 'Teguran Tertulis' ? 'TT' : b.jenis.replace(' ', '')) + '/HRD-SCG/XII/' + b.mulai.slice(0, 4);
+        K.sp.push({ id: 'SP-' + Date.now(), nomor: no, idk: b.idk, nama: d.nama, jenis: b.jenis, pelanggaran: b.pelanggaran, perbaikan: b.perbaikan, mulai: b.mulai, sampai: sampai,
+          status: 'Aktif', diterbitkan: Date.now(), dibaca: 0, oleh: user.nama, cara: b.cara === 'unggah' ? 'Unggah scan' : 'Dibuat otomatis', catatan: '', adaFile: true });
+        simpanKr(K); const r = detail(b.idk); r.pesan = b.jenis + ' untuk ' + d.nama.split(' ')[0] + ' terbit (' + no + '). Karyawan sudah diberi tahu.'; return r;
+      }
+      if (b.action === 'spCabut') { const x = K.sp.find(y => y.id === b.id); x.status = 'Dicabut'; x.catatan = 'Dicabut oleh ' + user.nama + ': ' + b.alasan; simpanKr(K); const r = detail(x.idk); r.pesan = x.jenis + ' dicabut.'; return r; }
+      if (b.action === 'keputusan') {
+        const pg = (db.pgj || []).filter(x => x.status === 'Disetujui' || x.status === 'Ditolak').map(x => Object.assign({}, x, { mg: x.management, diproses: x.diproses || x.diajukan + 36e5, oleh: user.nama }));
+        const cb = (db.cb || []).filter(x => ['Menunggu Transfer', 'Cair', 'Ditolak'].indexOf(x.status) >= 0).map(x => ({ jenis: 'Cashbon', nama: x.nama, mg: x.management, nominal: x.nominal, cicilan: x.cicilan,
+          ket: x.alasan, status: x.status === 'Ditolak' ? 'Ditolak' : 'Disetujui', keterangan: x.status === 'Cair' ? 'Sudah ditransfer' : x.status === 'Menunggu Transfer' ? 'Menunggu transfer FAT' : '', catatan: x.catatan || '', diproses: x.diputus || x.diajukan, oleh: user.nama }));
+        return ok({ keputusan: pg.concat(cb, K.kep).sort((a, c) => c.diproses - a.diproses), bulan: 12 });
+      }
+    }
     if (b.action === 'notif') {
       const l = nfDemo();
       if (b.tandai) { db.nfBaca = Date.now(); simpan(); }
