@@ -1039,7 +1039,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.1.2';
+  const VERSI = '4.1.3';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -3672,7 +3672,7 @@
     const aktif = l => (l || []).filter(t => TG_AKTIF.indexOf(t.status) >= 0 || t.status === 'Menunggu Review').length;
     const segs = [['saya', 'Untuk saya', aktif(r.saya), rk.perluReport]];
     if (r.bolehBeri) segs.push(['beri', 'Saya beri', aktif(r.beri), rk.review]);
-    if ((r.level || 0) >= 3) segs.push(['pantau', 'Tim', aktif(r.pantau), 0]);
+    if ((r.level || 0) >= 2) segs.push(['pantau', 'Tim', aktif(r.pantau), 0]);
     if (!segs.some(x => x[0] === tgSeg)) tgSeg = (r.saya || []).length || !r.bolehBeri ? 'saya' : 'beri';
     $('tgSeg').innerHTML = segs.length > 1 ? segs.map(x => '<button type="button" class="chip" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === tgSeg) + '">' +
       x[1] + (x[2] ? ' (' + x[2] + ')' : '') + (x[3] ? '<span class="n">' + x[3] + '</span>' : '') + '</button>').join('') : '';
