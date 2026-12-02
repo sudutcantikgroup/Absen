@@ -1073,7 +1073,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.2';
+  const VERSI = '4.2.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -3865,7 +3865,8 @@
       '<p class="hint" id="rtDipilih"></p>' +
       '<div class="field"><span>Shift</span><div class="seg wrap" id="rtShift">' + ['Semua shift'].concat(R.shiftOpsi || []).map(s => '<button type="button" class="chip" data-v="' + esc(s) + '" aria-pressed="' +
         (s === 'Semua shift' ? !shiftPilih.length : shiftPilih.indexOf(s) >= 0) + '">' + esc(s) + '</button>').join('') + '</div></div>' +
-      '<div class="field"><span>Hari</span><div class="seg wrap" id="rtHari">' + RT_HARI.map(h => '<button type="button" class="chip" data-v="' + h + '" aria-pressed="' + (hariPilih.indexOf(h) >= 0) + '">' + h.slice(0, 3) + '</button>').join('') + '</div></div>' +
+      '<div class="field"><span>Hari</span><div class="seg wrap" id="rtHari">' + RT_HARI.map(h => '<button type="button" class="chip" data-v="' + h + '" aria-pressed="' + (hariPilih.indexOf(h) >= 0) + '">' + h.slice(0, 3) + '</button>').join('') + '</div>' +
+        '<p class="hint" style="margin:6px 0 0">Untuk shift dengan libur bergantian, pilih semua hari. Checklist hanya muncul di hari karyawan absen masuk; hari libur, ijin, sakit, atau cuti tidak mendapat checklist.</p></div>' +
       '<label class="field">Batas jam <span class="opt">(kosongkan = jam pulang)</span><input type="time" id="rtBatas" value="' + esc(lama ? lama.batas : '') + '"></label>',
       '<button class="btn" type="button" id="rtSimpan">' + (lama ? 'Simpan perubahan' : 'Kirim tugas rutin') + '</button>' +
       (lama ? '<div class="two"><button class="btn quiet" type="button" id="rtAktif">' + (lama.aktif ? 'Hentikan sementara' : 'Aktifkan lagi') + '</button><button class="btn danger" type="button" id="rtHapus">Hapus</button></div>' : ''));
