@@ -642,6 +642,39 @@
   .lv-top li > b { font-size: 16px; white-space: nowrap; }
   .lv-top li > b small { font-size: 12px; color: var(--muted); font-weight: 600; }
   .spin.gelap { border-color: rgba(90,15,51,.25); border-top-color: var(--plum); }
+  /* ---------- tugas rutin ---------- */
+  .rt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rt-head .sec { margin: 0; }
+  .rt-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 6px; }
+  .rt-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: #F7F3F8; border: 1.5px solid transparent; border-radius: 14px; padding: 11px 12px; font: inherit; color: var(--ink); cursor: pointer; }
+  .rt-item:active { transform: scale(.99); }
+  .rt-item.sibuk { opacity: .55; }
+  .rt-box { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid #C9BCD0; background: #fff; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; }
+  .rt-item.ok { background: var(--mint-bg); }
+  .rt-item.ok .rt-box { background: var(--mint); border-color: var(--mint); }
+  .rt-item.ok .rt-t { color: var(--muted); }
+  .rt-t { flex: 1; font-size: 15px; line-height: 1.35; display: grid; gap: 1px; }
+  .rt-t small { font-size: 12.5px; color: var(--muted); }
+  .rt-t small.rt-wajib { color: var(--amber); font-weight: 700; }
+  .rt-cam { width: 22px; height: 22px; flex: none; color: var(--berry); }
+  .rt-tpl.mati { opacity: .7; }
+  .rt-hari { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .rt-hari > small { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+  .rt-orang { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rt-in { display: flex; gap: 8px; align-items: center; }
+  .rt-in .rt-teks { flex: 1; min-width: 0; }
+  .rt-f { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .rt-x { width: 34px; height: 34px; flex: none; border: 0; border-radius: 10px; background: #F1ECF3; color: var(--muted); font-size: 20px; line-height: 1; }
+  .rt-tgl { display: grid; gap: 6px; margin-bottom: 12px; }
+  .rt-tgl > b { font-size: 14px; color: var(--plum); }
+  .rt-det { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--card); }
+  .rt-det summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; font-size: 14.5px; list-style: none; }
+  .rt-det summary small { color: var(--muted); }
+  .rt-det summary > span:last-child { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 700; }
+  .rt-det ul { margin: 8px 0 2px; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+  .rt-det li { color: var(--red); }
+  .rt-det li.ok { color: var(--ink); }
+  .rt-det li small { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -717,6 +750,7 @@
       <div id="tgBanner" class="stack"></div>
       <div class="seg" id="tgSeg" role="group" aria-label="Pilih daftar tugas"></div>
       <button class="btn hidden" type="button" id="tgBeriBtn">+ Beri tugas</button>
+      <div id="tgRutin" class="stack"></div>
       <div id="tgList" class="stack"></div>
       <div style="height:8px"></div>
     </div>
@@ -1039,7 +1073,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.1.3';
+  const VERSI = '4.2';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1392,10 +1426,11 @@
   // ================= SHEET + KAMERA =================
   function bukaSheet(jenis) {
     const tt = state.tugas;
-    if (jenis === 'Pulang' && tt && tt.perluReport > 0) {
-      const daftar = (tt.judul || []).map(x => '• ' + x).join('\n');
-      if (!confirm('Masih ada ' + tt.perluReport + ' tugas yang belum di-report hari ini:\n' + daftar +
-        '\n\nReport dulu sebelum jam ' + (tt.batas || 'pulang') + ' supaya tidak tercatat terlambat.\n\nOK = tetap absen pulang, Batal = buka menu Tugas')) { pilihTab('tugas'); return; }
+    if (jenis === 'Pulang' && tt && (tt.perluReport > 0 || tt.rutinBelum > 0)) {
+      const daftar = (tt.perluReport > 0 ? (tt.judul || []).map(x => '• ' + x) : []).concat((tt.rutinJudul || []).map(x => '• Checklist: ' + x)).join('\n');
+      const n = [tt.perluReport > 0 ? tt.perluReport + ' tugas belum di-report' : '', tt.rutinBelum > 0 ? tt.rutinBelum + ' checklist belum lengkap' : ''].filter(Boolean).join(' dan ');
+      if (!confirm('Masih ada ' + n + ' hari ini:\n' + daftar +
+        '\n\nSelesaikan dulu supaya tidak tercatat terlambat.\n\nOK = tetap absen pulang, Batal = buka menu Tugas')) { pilihTab('tugas'); return; }
     }
     jenisAktif = jenis; foto = null; liveKirim = null;
     $('catatanField').classList.remove('hidden');
@@ -3650,7 +3685,7 @@
   }
   function tampilRingkasTugas(t) {
     state.tugas = t || null;
-    setTgBadge(t ? (t.perluReport || 0) + (t.review || 0) : 0);
+    setTgBadge(t ? (t.perluReport || 0) + (t.review || 0) + (t.rutinBelum || 0) : 0);
   }
 
   async function muatTugas() {
@@ -3665,15 +3700,18 @@
     tg = r;
     const batas = r.hariIni ? (r.hariIni.batas || r.hariIni.perkiraan) : null;
     const rk = r.ringkas || { perluReport: 0, review: 0 };
+    const rtHari = (r.rutin && r.rutin.hariIni) || [];
+    rk.rutinBelum = rtHari.filter(o => !/^Selesai/.test(o.status)).length;
     state.tugas = Object.assign({}, state.tugas || {}, { perluReport: rk.perluReport, review: rk.review, batas: batas,
-      judul: (r.saya || []).filter(t => t.perluReport).map(t => t.judul) });
-    setTgBadge(rk.perluReport + rk.review);
+      judul: (r.saya || []).filter(t => t.perluReport).map(t => t.judul), rutinBelum: rk.rutinBelum,
+      rutinJudul: rtHari.filter(o => !/^Selesai/.test(o.status)).map(o => o.judul + ' (' + o.item.filter(i => i.ok).length + '/' + o.item.length + ')') });
+    setTgBadge(rk.perluReport + rk.review + rk.rutinBelum);
 
     const aktif = l => (l || []).filter(t => TG_AKTIF.indexOf(t.status) >= 0 || t.status === 'Menunggu Review').length;
-    const segs = [['saya', 'Untuk saya', aktif(r.saya), rk.perluReport]];
+    const segs = [['saya', 'Untuk saya', aktif(r.saya) + rtHari.length, rk.perluReport + rk.rutinBelum]];
     if (r.bolehBeri) segs.push(['beri', 'Saya beri', aktif(r.beri), rk.review]);
     if ((r.level || 0) >= 2) segs.push(['pantau', 'Tim', aktif(r.pantau), 0]);
-    if (!segs.some(x => x[0] === tgSeg)) tgSeg = (r.saya || []).length || !r.bolehBeri ? 'saya' : 'beri';
+    if (!segs.some(x => x[0] === tgSeg)) tgSeg = (r.saya || []).length || rtHari.length || !r.bolehBeri ? 'saya' : 'beri';
     $('tgSeg').innerHTML = segs.length > 1 ? segs.map(x => '<button type="button" class="chip" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === tgSeg) + '">' +
       x[1] + (x[2] ? ' (' + x[2] + ')' : '') + (x[3] ? '<span class="n">' + x[3] + '</span>' : '') + '</button>').join('') : '';
     $('tgSeg').querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { tgSeg = b.dataset.seg; tampilTugas(tg); }));
@@ -3690,9 +3728,10 @@
     }
     if (tgSeg !== 'beri' && rk.review) ban.push('<div class="tg-banner info">' + rk.review + ' tugas dilaporkan selesai, menunggu Anda periksa<small>Buka tab "Saya beri".</small></div>');
     $('tgBanner').innerHTML = ban.join('');
+    tampilRutin(r);
 
     const list = tgSeg === 'beri' ? r.beri : tgSeg === 'pantau' ? r.pantau : r.saya;
-    const kosong = tgSeg === 'saya' ? 'Belum ada tugas untuk Anda.' : tgSeg === 'beri' ? 'Belum ada tugas yang Anda berikan. Ketuk "Beri tugas" untuk mulai.' : 'Tidak ada tugas tim yang berjalan.';
+    const kosong = tgSeg === 'saya' ? (rtHari.length ? 'Tidak ada tugas lain.' : 'Belum ada tugas untuk Anda.') : tgSeg === 'beri' ? 'Belum ada tugas yang Anda berikan. Ketuk "Beri tugas" untuk mulai.' : 'Tidak ada tugas tim yang berjalan.';
     $('tgList').innerHTML = (list || []).length ? list.map(t => kartuTugas(t, tgSeg)).join('') : '<p class="empty-state small">' + kosong + '</p>';
     $('tgList').querySelectorAll('[data-tg]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.tg, id = b.dataset.id;
@@ -3725,6 +3764,187 @@
       (rt ? '<div class="tg-last"><small>Report terakhir · ' + esc(cbTglJam(rt.ts)) + (rt.ketepatan === 'Terlambat' ? ' · terlambat' : '') + '</small>' + esc(rt.isi) + '</div>' : '') +
       '<div class="cb-acts">' + tombol + '<button class="link-btn" type="button" data-tg="detail" data-id="' + esc(t.id) + '">Detail' + (t.jumlahReport ? ' & ' + t.jumlahReport + ' report' : '') + '</button></div>' +
       '</div>';
+  }
+
+  // ---- tugas rutin (checklist harian) ----
+  const RT_TAG = { 'Belum dikerjakan': '', 'Dikerjakan': 'warn', 'Selesai': 'good', 'Selesai terlambat': 'warn', 'Belum selesai': 'bad' };
+  const RT_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  function rtTag(s) { return '<span class="tag ' + (RT_TAG[s] || '') + '">' + esc(s) + '</span>'; }
+  function rtKartuHarian(o) {
+    const ok = o.item.filter(i => i.ok).length, n = o.item.length, pct = n ? Math.round(ok / n * 100) : 0;
+    const lewat = o.status === 'Belum selesai';
+    return '<div class="tg-card rt-card' + (lewat ? ' late' : ok < n ? ' hot' : '') + '">' +
+      '<div class="tg-top"><b>' + esc(o.judul) + '</b>' + rtTag(o.status) + '</div>' +
+      '<div class="tg-who">Dari ' + esc(o.dariNama) + (o.batas ? ' · batas ' + jamDari(o.batas) : '') + ' · ' + ok + '/' + n + ' selesai</div>' +
+      '<div class="tg-prog"><div class="bar' + (pct >= 100 ? ' ok' : '') + '"><span style="width:' + pct + '%"></span></div>' + pct + '%</div>' +
+      '<ul class="rt-list">' + o.item.map((it, i) => '<li><button type="button" class="rt-item' + (it.ok ? ' ok' : '') + '" data-rt-cek="' + esc(o.id) + '" data-i="' + i + '" data-f="' + (it.f ? 1 : 0) + '">' +
+        '<span class="rt-box" aria-hidden="true">' + (it.ok ? '✓' : '') + '</span><span class="rt-t">' + esc(it.t) +
+        (it.ok ? '<small>' + jamDari(it.ok) + (it.foto ? ' · dengan foto' : '') + '</small>' : it.f ? '<small class="rt-wajib">Wajib foto</small>' : '') + '</span>' +
+        (it.f && !it.ok ? IK_KAMERA.replace('ico-in', 'rt-cam') : '') + '</button></li>').join('') + '</ul></div>';
+  }
+  function rtRingkasOrang(h) {
+    if (!h || !h.masuk) return '<div class="tg-who">Hari ini belum ada penerima yang absen masuk di shift ini.</div>';
+    return '<div class="rt-orang">' + h.orang.map(p => '<span class="tag ' + (RT_TAG[p.status] || '') + '">' + esc(depan(p.nama)) + ' ' + p.ok + '/' + p.total + '</span>').join('') + '</div>';
+  }
+  function rtKartuRutin(r, mode) {
+    const h = r.hariIni;
+    const who = mode === 'beri' ? 'Untuk ' + esc(r.keNama.join(', ')) : esc(depan(r.dariNama)) + ' → ' + esc(r.keNama.join(', '));
+    return '<div class="tg-card rt-tpl' + (r.aktif ? '' : ' mati') + '">' +
+      '<div class="tg-top"><b>' + esc(r.judul) + '</b>' + (r.aktif ? '<span class="tag">Rutin</span>' : '<span class="tag bad">Dihentikan</span>') + '</div>' +
+      '<div class="tg-who">' + who + '</div><div class="tg-who">' + esc(r.jadwal) + ' · ' + r.item.length + ' item</div>' +
+      (r.aktif ? '<div class="rt-hari"><small>Hari ini' + (h && h.masuk ? ': ' + h.selesai + ' dari ' + h.masuk + ' selesai' + (h.lewat ? ', ' + h.lewat + ' lewat batas' : '') : '') + '</small>' + rtRingkasOrang(h) + '</div>' : '') +
+      '<div class="cb-acts">' + (mode === 'beri' ? '<button class="btn sm quiet" type="button" data-rt-ubah="' + esc(r.id) + '">Ubah</button>' : '') +
+      '<button class="link-btn" type="button" data-rt-detail="' + esc(r.id) + '">Riwayat checklist</button></div></div>';
+  }
+  // bagian rutin di atas daftar tugas (sesuai tab)
+  function tampilRutin(r) {
+    const R = r.rutin, box = $('tgRutin');
+    if (!R) { box.innerHTML = ''; return; }
+    let x = '';
+    if (tgSeg === 'saya') {
+      if (R.hariIni.length) x = '<h2 class="sec">Checklist hari ini <span>' + R.hariIni.filter(o => /^Selesai/.test(o.status)).length + '/' + R.hariIni.length + '</span></h2>' + R.hariIni.map(rtKartuHarian).join('');
+      else if (R.saya.length && !R.sudahMasuk) x = '<div class="tg-banner info">Checklist rutin muncul setelah kamu absen masuk<small>' + R.saya.map(s => esc(s.judul) + ' (' + esc(s.jadwal) + ')').join('<br>') + '</small></div>';
+    } else if (tgSeg === 'beri') {
+      x = '<div class="rt-head"><h2 class="sec">Tugas rutin <span>' + (R.beri.length || '') + '</span></h2><button class="btn sm" type="button" id="rtBaru">+ Tugas rutin</button></div>' +
+        (R.beri.length ? R.beri.map(t => rtKartuRutin(t, 'beri')).join('') : '<p class="hint">Untuk checklist harian yang berulang setiap hari kerja, misalnya daily checklist pagi Shift 1.</p>') +
+        '<h2 class="sec">Tugas sekali</h2>';
+    } else if (tgSeg === 'pantau' && R.pantau.length) {
+      x = '<h2 class="sec">Tugas rutin tim <span>' + R.pantau.length + '</span></h2>' + R.pantau.map(t => rtKartuRutin(t, 'pantau')).join('') + '<h2 class="sec">Tugas sekali</h2>';
+    }
+    box.innerHTML = x;
+    if ($('rtBaru')) $('rtBaru').addEventListener('click', () => bukaFormRutin(null));
+  }
+  $('tgRutin').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rtCek) centangRutin(b);
+    else if (b.dataset.rtUbah) bukaFormRutin((tg.rutin.beri || []).find(r => r.id === b.dataset.rtUbah));
+    else if (b.dataset.rtDetail) bukaDetailRutin(b.dataset.rtDetail);
+  });
+  async function centangRutin(b) {
+    const id = b.dataset.rtCek, i = Number(b.dataset.i), sudah = b.classList.contains('ok');
+    if (sudah) {
+      if (!confirm('Batalkan centang "' + b.querySelector('.rt-t').firstChild.textContent + '"?')) return;
+      return kirimCentang(b, { id, item: i, ok: false });
+    }
+    if (b.dataset.f === '1') {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
+      inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        try { kirimCentang(b, { id, item: i, foto: await kecilkanFoto(f) }); } catch (err) { toast(err.message, 5000); }
+      });
+      inp.click();
+      return;
+    }
+    kirimCentang(b, { id, item: i });
+  }
+  async function kirimCentang(b, data) {
+    b.disabled = true; b.classList.add('sibuk');
+    try { const r = await api('rutinCentang', data); tampilTugas(r); if (!data.ok && navigator.vibrate) navigator.vibrate(30); }
+    catch (err) { b.disabled = false; b.classList.remove('sibuk'); toast(err.message, 5000); }
+  }
+
+  function bukaFormRutin(lama) {
+    if (!tg || !tg.bolehBeri) return;
+    const R = tg.rutin || {}, pilih = lama ? lama.ke : [];
+    const grup = {};
+    (tg.penerima || []).forEach(p => { (grup[p.divisi] = grup[p.divisi] || []).push(p); });
+    const pick = Object.keys(grup).map(g => '<div class="pick-grp"><div class="pick-h"><span>' + esc(g) + '</span><button type="button" class="link-btn" data-semua="' + esc(g) + '">Pilih semua</button></div>' +
+      grup[g].map(p => '<label class="pick-row" data-cari="' + esc((p.nama + ' ' + p.posisi + ' ' + g).toLowerCase()) + '"><input type="checkbox" value="' + esc(p.idk) + '" data-g="' + esc(g) + '"' + (pilih.indexOf(p.idk) >= 0 ? ' checked' : '') + '>' +
+        '<span><b>' + esc(p.nama) + '</b><small>' + esc(p.posisi || p.level) + '</small></span></label>').join('') + '</div>').join('');
+    const shiftPilih = lama ? lama.shift : [], hariPilih = lama && lama.hari.length ? lama.hari : RT_HARI.slice();
+    const itemBaris = (it, i) => '<div class="rt-in" data-i="' + i + '"><input class="rt-teks" maxlength="200" placeholder="Misal: Nyapu dan pel lantai 1" value="' + esc(it.t || '') + '">' +
+      '<label class="rt-f" title="Wajib foto"><input type="checkbox"' + (it.f ? ' checked' : '') + '>Foto</label><button type="button" class="rt-x" aria-label="Hapus item">×</button></div>';
+    lembar(lama ? 'Ubah tugas rutin' : 'Tugas rutin baru',
+      '<div class="msg info">Checklist ini muncul otomatis setiap penerima absen masuk di shift yang dipilih. Libur, ijin, sakit, atau cuti tidak mendapat checklist.</div>' +
+      '<label class="field">Judul<input id="rtJudul" maxlength="120" placeholder="Misal: Daily checklist pagi Shift 1" value="' + esc(lama ? lama.judul : '') + '"></label>' +
+      '<div class="field"><span>Checklist <span class="opt">centang "Foto" bila wajib foto/screenshot</span></span><div id="rtItems" class="stack" style="gap:8px">' +
+      (lama ? lama.item : [{ t: '' }, { t: '' }]).map(itemBaris).join('') + '</div><button type="button" class="link-btn" id="rtTambah" style="justify-self:start;padding:6px 0">+ Tambah item</button></div>' +
+      '<label class="field">Untuk siapa?<input id="rtCari" placeholder="Cari nama, posisi, atau divisi" autocomplete="off"></label>' +
+      '<div class="pick" id="rtPick">' + (pick || '<p class="empty-state small" style="padding:12px">Tidak ada karyawan yang bisa diberi tugas.</p>') + '</div>' +
+      '<p class="hint" id="rtDipilih"></p>' +
+      '<div class="field"><span>Shift</span><div class="seg wrap" id="rtShift">' + ['Semua shift'].concat(R.shiftOpsi || []).map(s => '<button type="button" class="chip" data-v="' + esc(s) + '" aria-pressed="' +
+        (s === 'Semua shift' ? !shiftPilih.length : shiftPilih.indexOf(s) >= 0) + '">' + esc(s) + '</button>').join('') + '</div></div>' +
+      '<div class="field"><span>Hari</span><div class="seg wrap" id="rtHari">' + RT_HARI.map(h => '<button type="button" class="chip" data-v="' + h + '" aria-pressed="' + (hariPilih.indexOf(h) >= 0) + '">' + h.slice(0, 3) + '</button>').join('') + '</div></div>' +
+      '<label class="field">Batas jam <span class="opt">(kosongkan = jam pulang)</span><input type="time" id="rtBatas" value="' + esc(lama ? lama.batas : '') + '"></label>',
+      '<button class="btn" type="button" id="rtSimpan">' + (lama ? 'Simpan perubahan' : 'Kirim tugas rutin') + '</button>' +
+      (lama ? '<div class="two"><button class="btn quiet" type="button" id="rtAktif">' + (lama.aktif ? 'Hentikan sementara' : 'Aktifkan lagi') + '</button><button class="btn danger" type="button" id="rtHapus">Hapus</button></div>' : ''));
+    const items = $('rtItems');
+    const ikat = () => items.querySelectorAll('.rt-x').forEach(x => { x.onclick = () => { if (items.children.length > 1) x.closest('.rt-in').remove(); else x.closest('.rt-in').querySelector('.rt-teks').value = ''; }; });
+    ikat();
+    $('rtTambah').addEventListener('click', () => { if (items.children.length >= 20) return; items.insertAdjacentHTML('beforeend', itemBaris({ t: '' }, items.children.length)); ikat(); items.lastElementChild.querySelector('input').focus(); });
+    const hitung = () => {
+      const n = $('rtPick').querySelectorAll('input:checked');
+      $('rtDipilih').textContent = n.length ? n.length + ' dipilih: ' + Array.from(n).slice(0, 4).map(x => x.closest('label').querySelector('b').textContent.split(' ')[0]).join(', ') + (n.length > 4 ? ', …' : '') : 'Belum ada yang dipilih';
+    };
+    hitung();
+    $('rtPick').addEventListener('change', hitung);
+    $('rtPick').querySelectorAll('[data-semua]').forEach(b => b.addEventListener('click', () => {
+      const box = Array.from($('rtPick').querySelectorAll('input[data-g]')).filter(x => x.dataset.g === b.dataset.semua && x.closest('label').style.display !== 'none');
+      const semua = box.every(x => x.checked); box.forEach(x => { x.checked = !semua; }); hitung();
+    }));
+    $('rtCari').addEventListener('input', () => {
+      const q = $('rtCari').value.trim().toLowerCase();
+      $('rtPick').querySelectorAll('.pick-row').forEach(l => { l.style.display = !q || l.dataset.cari.indexOf(q) >= 0 ? '' : 'none'; });
+      $('rtPick').querySelectorAll('.pick-grp').forEach(g => { g.style.display = Array.from(g.querySelectorAll('.pick-row')).some(l => l.style.display !== 'none') ? '' : 'none'; });
+    });
+    $('rtShift').addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      const semua = c.dataset.v === 'Semua shift';
+      $('rtShift').querySelectorAll('.chip').forEach(x => {
+        if (semua) x.setAttribute('aria-pressed', String(x === c));
+        else if (x.dataset.v === 'Semua shift') x.setAttribute('aria-pressed', 'false');
+      });
+      if (!semua) c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+      if (!$('rtShift').querySelector('[aria-pressed="true"]')) $('rtShift').querySelector('[data-v="Semua shift"]').setAttribute('aria-pressed', 'true');
+    });
+    $('rtHari').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); });
+    $('rtSimpan').addEventListener('click', e => {
+      const item = Array.from(items.querySelectorAll('.rt-in')).map(x => ({ t: x.querySelector('.rt-teks').value.trim(), f: x.querySelector('input[type=checkbox]').checked })).filter(x => x.t);
+      const ke = Array.from($('rtPick').querySelectorAll('input:checked')).map(x => x.value);
+      const shift = Array.from($('rtShift').querySelectorAll('[aria-pressed="true"]')).map(x => x.dataset.v).filter(v => v !== 'Semua shift');
+      const hari = Array.from($('rtHari').querySelectorAll('[aria-pressed="true"]')).map(x => x.dataset.v);
+      if ($('rtJudul').value.trim().length < 3) { lbGagal('Tulis judul tugas rutin.'); $('rtJudul').focus(); return; }
+      if (!item.length) { lbGagal('Isi minimal satu item checklist.'); return; }
+      if (!ke.length) { lbGagal('Pilih minimal satu penerima.'); return; }
+      if (!hari.length) { lbGagal('Pilih minimal satu hari.'); return; }
+      lbKirim(e.currentTarget, lama ? 'Simpan perubahan' : 'Kirim tugas rutin', async () => {
+        const r = await api('rutinSimpan', { id: lama ? lama.id : '', judul: $('rtJudul').value.trim(), item, ke, shift, hari, batas: $('rtBatas').value });
+        lbSibuk = false; tutupLembar(); tgSeg = 'beri'; tampilTugas(r); toast(r.pesan, 4000);
+      });
+    });
+    const ubahStatus = (b, data, label, tanya) => {
+      if (tanya && !confirm(tanya)) return;
+      lbKirim(b, label, async () => { const r = await api('rutinAktif', Object.assign({ id: lama.id }, data)); lbSibuk = false; tutupLembar(); tampilTugas(r); toast(r.pesan, 4000); });
+    };
+    if ($('rtAktif')) $('rtAktif').addEventListener('click', e => ubahStatus(e.currentTarget, { aktif: !lama.aktif }, e.currentTarget.textContent,
+      lama.aktif ? 'Hentikan tugas rutin ini? Mulai besok checklist tidak muncul sampai diaktifkan lagi.' : ''));
+    if ($('rtHapus')) $('rtHapus').addEventListener('click', e => ubahStatus(e.currentTarget, { hapus: true }, 'Hapus', 'Hapus tugas rutin "' + lama.judul + '"? Riwayat checklist tetap tersimpan.'));
+  }
+
+  async function bukaDetailRutin(id) {
+    lembar('Riwayat checklist', '<p class="hint">Memuat…</p>', '', true);
+    let r;
+    try { r = await api('rutinDetail', { id }); } catch (err) { $('lbIsi').innerHTML = ''; lbGagal(err.message); return; }
+    const t = r.rutin;
+    $('lbTitle').textContent = t.judul;
+    const perTgl = {};
+    r.harian.forEach(o => { (perTgl[o.tanggal] = perTgl[o.tanggal] || []).push(o); });
+    const tgl = Object.keys(perTgl).sort().reverse();
+    $('lbIsi').innerHTML = '<dl class="meta"><dt>Dari</dt><dd>' + esc(t.dariNama) + '</dd><dt>Untuk</dt><dd>' + esc(t.keNama.join(', ')) + '</dd><dt>Jadwal</dt><dd>' + esc(t.jadwal) + '</dd>' +
+      '<dt>Status</dt><dd>' + (t.aktif ? 'Aktif' : 'Dihentikan') + '</dd><dt>Checklist</dt><dd>' + t.item.map(i => esc(i.t) + (i.f ? ' (wajib foto)' : '')).join('<br>') + '</dd></dl>' +
+      '<h2 class="sec">14 hari terakhir</h2>' + (tgl.length ? tgl.map(d => '<div class="rt-tgl"><b>' + esc(tglPanjangIso(d)) + '</b>' + perTgl[d].map(o =>
+        '<details class="rt-det"><summary><span>' + esc(o.nama) + ' <small>' + esc(o.shift || '') + '</small></span><span>' + o.item.filter(i => i.ok).length + '/' + o.item.length + ' ' + rtTag(o.status) + '</span></summary>' +
+        '<ul>' + o.item.map((i, n) => '<li class="' + (i.ok ? 'ok' : '') + '">' + (i.ok ? '✓ ' : '✗ ') + esc(i.t) + (i.ok ? ' <small>' + jamDari(i.ok) + (o.batas && i.ok > o.batas ? ', terlambat' : '') + '</small>' : '') +
+          (i.foto ? ' <button class="link-btn" type="button" data-rt-foto="' + esc(o.id) + '" data-i="' + n + '" style="padding:0">Lihat foto</button>' : '') + '</li>').join('') + '</ul></details>').join('') + '</div>').join('')
+        : '<p class="empty-state small">Belum ada checklist. Checklist dibuat saat penerima absen masuk.</p>');
+    $('lbIsi').querySelectorAll('[data-rt-foto]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = 'Memuat foto…';
+      try { const f = (await api('rutinFoto', { id: b.dataset.rtFoto, item: Number(b.dataset.i) })).foto; const el = document.createElement('div'); el.innerHTML = '<img alt="Foto bukti" class="lv-img" src="' + f.dataUrl + '">'; b.replaceWith(el); }
+      catch (err) { b.disabled = false; b.textContent = 'Lihat foto'; toast(err.message, 4000); }
+    }));
+    $('lbTombol').innerHTML = r.bolehUbah ? '<button class="btn quiet" type="button" id="rtDetUbah">Ubah tugas rutin</button>' : '';
+    if ($('rtDetUbah')) $('rtDetUbah').addEventListener('click', () => { tutupLembar(); bukaFormRutin(Object.assign({}, t, (tg.rutin.beri || []).find(x => x.id === t.id) || {})); });
   }
 
   // ---- beri tugas ----
@@ -4258,6 +4478,7 @@
       { idk: 'D-T2', nama: 'Novia Mustika', posisi: 'Packer Logistic Team', divisi: 'Logistic', level: 'Team' },
       { idk: 'D-T3', nama: 'Dea Kurniawati', posisi: 'Packer Logistic Team', divisi: 'Logistic', level: 'Team' },
       { idk: 'D-T4', nama: 'Aisya Dyva', posisi: 'Pramuniaga Kasir Store', divisi: 'Pramuniaga', level: 'Team' },
+      { idk: 'D-T5', nama: 'Elisa Tri Aswuri', posisi: 'Pramuniaga Kasir Store', divisi: 'Pramuniaga', level: 'Team' },
     ];
     if (!db.tg) {
       const j = (h, hm) => new Date(geserTgl(hari, h) + 'T' + hm + ':00+07:00').getTime();
@@ -4293,9 +4514,97 @@
       const saya = db.tg.filter(t => t.ke === 'DEMO').sort(urut).map(tgPub), beri = db.tg.filter(t => t.dari === 'DEMO').sort(urut).map(tgPub);
       return { level: 5, levelNama: 'Manager', bolehBeri: true, hariIni: { tanggal: hari, batas: tgBatas, perkiraan: '17:00' },
         saya: saya, beri: beri, pantau: db.tg.filter(t => t.dari !== 'DEMO' && t.ke !== 'DEMO').sort(urut).map(tgPub), penerima: TIM, prioritas: ['Normal', 'Penting', 'Mendesak'],
-        ringkas: { perluReport: saya.filter(t => t.perluReport).length, review: beri.filter(t => t.status === 'Menunggu Review').length } };
+        ringkas: { perluReport: saya.filter(t => t.perluReport).length, review: beri.filter(t => t.status === 'Menunggu Review').length }, rutin: rtDemoData() };
     };
     const tgCariD = id => db.tg.find(t => t.id === id);
+    // ---- tugas rutin (demo) ----
+    if (!db.rt || db.rt.v !== 1) {
+      const it = (...a) => a.map(x => ({ t: x.replace(/^\*/, ''), f: /^\*/.test(x) }));
+      db.rt = { v: 1, rutin: [
+        { id: 'RTN-D1', dari: 'D-CEO', dariNama: 'Moch. Irsyad', ke: ['DEMO'], keNama: [user.nama], judul: 'Cek pagi People & Ops', item: it('Cek absensi & keterlambatan hari ini', 'Setujui pengajuan yang masuk', 'Cek kebersihan kantor'), shift: [], hari: [], batas: '10:00', aktif: true },
+        { id: 'RTN-D2', dari: 'DEMO', dariNama: user.nama, ke: ['D-T4', 'D-T5'], keNama: ['Aisya Dyva', 'Elisa Tri Aswuri'], judul: 'Daily checklist pagi Shift 1', item: it('Nyapu dan pel lantai 1', 'SO harian', '*Upload 2-3 story Instagram + mirroring ke WA'), shift: ['Shift 1'], hari: [], batas: '10:00', aktif: true },
+        { id: 'RTN-D3', dari: 'DEMO', dariNama: user.nama, ke: ['D-T4', 'D-T5'], keNama: ['Aisya Dyva', 'Elisa Tri Aswuri'], judul: 'Closing Shift 2', item: it('Rekap kas & setor', '*Foto display rapi', 'Matikan lampu & AC'), shift: ['Shift 2'], hari: [], batas: '', aktif: true },
+        { id: 'RTN-D4', dari: 'D-SPV2', dariNama: 'Nofinda Nuzular', ke: ['D-T2', 'D-T3'], keNama: ['Novia Mustika', 'Dea Kurniawati'], judul: 'Checklist gudang pagi', item: it('Cek suhu & kelembapan gudang', '*Foto area packing bersih'), shift: [], hari: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], batas: '09:30', aktif: true },
+      ], harian: [] };
+      const j = (h, hm) => new Date(geserTgl(hari, h) + 'T' + hm + ':00+07:00').getTime();
+      [-3, -2, -1, 0].forEach(h => {
+        const tg0 = geserTgl(hari, h);
+        [['RTN-D2', 'D-T4', 'Aisya Dyva', 'Shift 1', [h ? '08:05' : '08:10', h ? '08:40' : '08:42', h === -2 ? '10:25' : h ? '09:15' : '']],
+         ['RTN-D2', 'D-T5', 'Elisa Tri Aswuri', 'Shift 1', [h === 0 ? '' : '08:20', h === 0 ? '' : '09:00', h === -1 ? '' : h === 0 ? '' : '09:30']],
+         ['RTN-D4', 'D-T2', 'Novia Mustika', 'Jam kerja', ['08:15', h === 0 ? '' : '08:50']],
+         ['RTN-D4', 'D-T3', 'Dea Kurniawati', 'Jam kerja', ['08:30', '09:05']]].forEach(x => {
+          const r = db.rt.rutin.find(z => z.id === x[0]);
+          db.rt.harian.push({ id: 'CHK-' + x[0] + x[1] + h, tanggal: tg0, rutin: r.id, judul: r.judul, idk: x[1], nama: x[2], shift: x[3], dari: r.dari, dariNama: r.dariNama,
+            batas: j(h, r.batas || '17:00'), item: r.item.map((i, n) => ({ t: i.t, f: i.f, ok: x[4][n] ? j(h, x[4][n]) : 0, foto: !!(i.f && x[4][n]) })) });
+        });
+      });
+      simpan();
+    }
+    const rtStatusD = o => {
+      const ok = o.item.filter(i => i.ok).length;
+      if (ok === o.item.length) return Math.max(...o.item.map(i => i.ok)) <= o.batas ? 'Selesai' : 'Selesai terlambat';
+      if (Date.now() > o.batas && o.tanggal <= hari) return 'Belum selesai';
+      return ok ? 'Dikerjakan' : 'Belum dikerjakan';
+    };
+    const rtJadwal = r => (r.shift.length ? r.shift.join('/') : 'Semua shift') + ', ' + (r.hari.length ? r.hari.join(', ') : 'setiap hari kerja') + (r.batas ? ', batas ' + r.batas : ', batas jam pulang');
+    const rtPubD = r => Object.assign({}, r, { jadwal: rtJadwal(r) });
+    const rtHPub = o => Object.assign({}, o, { status: rtStatusD(o), item: o.item.map(i => ({ t: i.t, f: !!i.f, ok: i.ok || 0, foto: !!i.foto })) });
+    const rtDemoData = () => {
+      const masuk = !!status().masuk;
+      const R = db.rt;
+      if (masuk) R.rutin.filter(r => r.aktif && r.ke.indexOf('DEMO') >= 0).forEach(r => {
+        if (!R.harian.some(o => o.rutin === r.id && o.idk === 'DEMO' && o.tanggal === hari)) {
+          R.harian.push({ id: 'CHK-' + r.id + '-' + hari, tanggal: hari, rutin: r.id, judul: r.judul, idk: 'DEMO', nama: user.nama, shift: 'Jam kerja', dari: r.dari, dariNama: r.dariNama,
+            batas: new Date(hari + 'T' + (r.batas || '17:00') + ':00+07:00').getTime(), item: r.item.map(i => ({ t: i.t, f: i.f, ok: 0, foto: false })) });
+          simpan();
+        }
+      });
+      const ring = r => { const l = R.harian.filter(o => o.rutin === r.id && o.tanggal === hari).map(rtHPub);
+        return { masuk: l.length, selesai: l.filter(o => /^Selesai/.test(o.status)).length, lewat: l.filter(o => o.status === 'Belum selesai').length,
+          orang: l.map(o => ({ nama: o.nama, status: o.status, ok: o.item.filter(i => i.ok).length, total: o.item.length })) }; };
+      const hariIni = R.harian.filter(o => o.idk === 'DEMO' && o.tanggal === hari).map(rtHPub);
+      const tim = !localStorage.getItem('demo_team');
+      return { hariIni, saya: R.rutin.filter(r => r.aktif && r.ke.indexOf('DEMO') >= 0).map(rtPubD), sudahMasuk: masuk,
+        beri: tim ? R.rutin.filter(r => r.dari === 'DEMO').map(r => Object.assign(rtPubD(r), { hariIni: ring(r) })) : [],
+        pantau: tim ? R.rutin.filter(r => r.dari !== 'DEMO' && r.ke.indexOf('DEMO') < 0).map(r => Object.assign(rtPubD(r), { hariIni: ring(r) })) : [],
+        belum: hariIni.filter(o => !/^Selesai/.test(o.status)).length, shiftOpsi: ['Shift 1', 'Shift 2', 'Shift 3', 'Jam kerja'] };
+    };
+    if (b.action === 'rutinSimpan') {
+      if (String(b.judul || '').trim().length < 3) return fail('Tulis judul tugas rutin.');
+      const item = (b.item || []).filter(x => x && String(x.t || '').trim());
+      if (!item.length) return fail('Isi minimal satu item checklist.');
+      if (!b.ke || !b.ke.length) return fail('Pilih penerima tugas rutin.');
+      const data = { judul: b.judul.trim(), item: item.map(x => ({ t: x.t.trim(), f: !!x.f })), ke: b.ke, keNama: b.ke.map(id => (TIM.find(x => x.idk === id) || { nama: id }).nama),
+        shift: b.shift || [], hari: (b.hari || []).length >= 7 ? [] : (b.hari || []), batas: b.batas || '' };
+      if (b.id) Object.assign(db.rt.rutin.find(r => r.id === b.id), data);
+      else db.rt.rutin.push(Object.assign({ id: 'RTN-D' + Date.now(), dari: 'DEMO', dariNama: user.nama, aktif: true }, data));
+      simpan();
+      return ok(Object.assign(tgData(), { pesan: b.id ? 'Tugas rutin diperbarui.' : 'Tugas rutin dikirim ke ' + (b.ke.length === 1 ? data.keNama[0] : b.ke.length + ' orang') + '.' }));
+    }
+    if (b.action === 'rutinAktif') {
+      const i = db.rt.rutin.findIndex(r => r.id === b.id);
+      if (b.hapus) db.rt.rutin.splice(i, 1); else db.rt.rutin[i].aktif = !!b.aktif;
+      simpan();
+      return ok(Object.assign(tgData(), { pesan: b.hapus ? 'Tugas rutin dihapus. Riwayat checklist tetap tersimpan.' : b.aktif ? 'Tugas rutin diaktifkan lagi.' : 'Tugas rutin dihentikan sementara.' }));
+    }
+    if (b.action === 'rutinCentang') {
+      const o = db.rt.harian.find(x => x.id === b.id), it = o && o.item[b.item];
+      if (!it) return fail('Item checklist tidak ditemukan.');
+      if (b.ok === false) { it.ok = 0; it.foto = false; }
+      else { if (it.f && !b.foto && !it.foto) return fail('Item ini wajib dengan foto.'); if (b.foto) { it.foto = true; lvDemoFile['rt' + b.id + b.item] = b.foto; } it.ok = Date.now(); }
+      simpan();
+      return ok(tgData());
+    }
+    if (b.action === 'rutinDetail') {
+      const r = db.rt.rutin.find(x => x.id === b.id);
+      if (!r) return fail('Tugas rutin tidak ditemukan.');
+      return ok({ rutin: rtPubD(r), harian: db.rt.harian.filter(o => o.rutin === r.id).sort((a, c) => c.tanggal.localeCompare(a.tanggal) || a.nama.localeCompare(c.nama)).map(rtHPub), bolehUbah: r.dari === 'DEMO' });
+    }
+    if (b.action === 'rutinFoto') {
+      let f = lvDemoFile['rt' + b.id + b.item];
+      if (!f) { const c = document.createElement('canvas'); c.width = 480; c.height = 480; const x = c.getContext('2d'); x.fillStyle = '#EDE4F0'; x.fillRect(0, 0, 480, 480); x.fillStyle = '#5A0F33'; x.font = '700 26px sans-serif'; x.fillText('Foto bukti (demo)', 120, 245); f = c.toDataURL('image/jpeg', .7); }
+      return ok({ foto: { tipe: 'image/jpeg', dataUrl: f } });
+    }
     if (b.action === 'tugas') return ok(tgData());
     if (b.action === 'tugasBuat') {
       if (!b.ke || !b.ke.length) return fail('Pilih penerima tugas.');
@@ -4531,7 +4840,8 @@
       jadwalHost: localStorage.getItem('demo_host') ? (() => { const jh = []; for (let i = 0; i < 7; i++) { const t = geserTgl(hari, i), off = i === 3;
         jh.push({ tanggal: t, off: off, sesi: off ? [] : [{ mulai: '16:00', selesai: '19:00', platform: 'HL TikTok' }, { mulai: '20:00', selesai: '23:00', platform: 'HL TikTok' }], kerjaMenit: off ? 0 : 360, lemburJadwal: off ? 0 : 120 }); }
         return { jatahJam: 4, hari: jh }; })() : null,
-      tugas: (() => { const d = tgData(); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul) }; })(), rapor: true,
+      tugas: (() => { const d = tgData(), rb = d.rutin.hariIni.filter(o => !/^Selesai/.test(o.status)); return { perluReport: d.ringkas.perluReport, review: d.ringkas.review, batas: tgBatas || '17:00', judul: d.saya.filter(t => t.perluReport).map(t => t.judul),
+        rutinBelum: rb.length, rutinJudul: rb.map(o => o.judul) }; })(), rapor: true,
       notif: { aktif: true, kunci: 'demo', belum: nfDemo().filter(n => n.baru).length },
       live: localStorage.getItem('demo_host') ? (() => { const L = lvDb(), s = L.sesi.filter(x => x.idk === 'DEMO'), j = s.find(x => x.status === 'Berjalan');
         return { host: true, pemeriksa: false, tim: false, berjalan: j ? { id: j.id, platform: j.platform, mulai: j.mulai } : null, belumLapor: s.filter(x => x.status === 'Belum lapor').length,
