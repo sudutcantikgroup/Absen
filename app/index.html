@@ -193,6 +193,27 @@
   .stack { display: grid; gap: 12px; }
   ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
 
+  /* ---------- indikator memuat ---------- */
+  .muat-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; overflow: hidden; pointer-events: none;
+    opacity: 0; transition: opacity .2s; background: rgba(163,25,91,.15); }
+  .muat-bar.on { opacity: 1; }
+  .muat-bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: var(--berry);
+    border-radius: 3px; animation: muatGeser 1.1s ease-in-out infinite; }
+  @keyframes muatGeser { to { left: 100%; } }
+  .muat-pesan { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 61;
+    background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 600; padding: 7px 14px 7px 12px; border-radius: 99px;
+    display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 18px rgba(42,27,46,.25); max-width: calc(100% - 32px); }
+  .muat-pesan .spin { width: 14px; height: 14px; border-width: 2px; margin: 0; }
+  .muat-box { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; border-radius: 20px;
+    background: var(--card); border: 1px dashed var(--line); color: var(--muted); font-weight: 600; font-size: 15px; }
+  .muat-box .spin, .muat-kecil .spin { border-color: rgba(90,15,51,.18); border-top-color: var(--berry); margin: 0; }
+  .muat-kecil { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13.5px; font-weight: 600; margin-top: 10px; }
+  .muat-kecil .spin { width: 14px; height: 14px; border-width: 2px; }
+  .punch.lama .btn { opacity: .55; pointer-events: none; }
+  .skel { display: inline-block; min-width: 120px; height: 1em; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.35), rgba(255,255,255,.18));
+    background-size: 200% 100%; animation: skel 1.2s linear infinite; vertical-align: -2px; }
+  @keyframes skel { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .muat-bar::before, .skel { animation-duration: 3s; } }
   .demo-flag { background: var(--amber-bg); color: var(--amber); font-size: 13.5px; font-weight: 600; padding: 8px 14px; text-align: center; }
   .toast {
     position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%);
@@ -713,6 +734,9 @@
   </form>
 </section>
 
+<div class="muat-bar" id="muatBar" aria-hidden="true"></div>
+<div class="muat-pesan hidden" id="muatPesan" role="status" aria-live="polite"><span class="spin"></span><span id="muatTeks">Memuat…</span></div>
+
 <!-- ================= APP ================= -->
 <section id="app" class="hidden">
   <!-- ABSEN -->
@@ -1126,7 +1150,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.3';
+  const VERSI = '4.4';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1141,7 +1165,34 @@
   if (DEMO) $('demoFlag').classList.remove('hidden');
 
   // ================= API =================
+  // ---- indikator memuat: garis di atas layar selama ada permintaan ke server, + pesan bila lambat ----
+  let muatN = 0, muatMulai = 0, muatT1 = null, muatT2 = null;
+  function muatTampil() {
+    clearTimeout(muatT1); clearInterval(muatT2);
+    if (muatN > 0) {
+      muatT1 = setTimeout(() => { if (muatN > 0) $('muatBar').classList.add('on'); }, 200);
+      muatT2 = setInterval(() => {
+        const d = Date.now() - muatMulai;
+        if (muatN <= 0) return;
+        if (d > 5000) {
+          $('muatTeks').textContent = d > 15000 ? 'Masih memuat, koneksi sedang lambat…' : 'Sedang memuat data…';
+          $('muatPesan').classList.remove('hidden');
+        }
+      }, 500);
+    } else {
+      $('muatBar').classList.remove('on'); $('muatPesan').classList.add('hidden');
+    }
+  }
+  function muatTambah(n) {
+    if (n > 0 && muatN === 0) muatMulai = Date.now();
+    muatN = Math.max(0, muatN + n); muatTampil();
+  }
+
   async function api(action, data) {
+    muatTambah(1);
+    try { return await apiKirim(action, data); } finally { muatTambah(-1); }
+  }
+  async function apiKirim(action, data) {
     const body = Object.assign({ action: action, token: token }, data || {});
     let j;
     if (DEMO) {
@@ -1187,7 +1238,7 @@
     if (manual && token && ep) api('notifHapus', { endpoint: ep }).catch(() => {});
     localStorage.removeItem('notif_reg'); state.notif = null; renderNotif();
     state.karyawan = null; state.live = null; clearInterval(lvTimer); lv = { seg: '', hari: null, data: null, dataKey: '', bulan: '', tampil: 'tanggal', filter: 'Semua', hariPilih: '', idk: '', perf: null, rekap: null, rekapKey: '', akun: '', jenis: '' }; dok = null; kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' }; terapkanPeran();
-    token = ''; localStorage.removeItem('absen_token');
+    token = ''; localStorage.removeItem('absen_token'); localStorage.removeItem('absen_status_v1'); state.hariIni = null; state.statusLama = false;
     stopGps(); tutupSlip(); slipDaftarCache = [];
     lbSibuk = false; tutupLembar(); tg = null; rp = null; tgSeg = ''; state.tugas = null; setTgBadge(0);
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
@@ -1195,12 +1246,24 @@
   $('logoutBtn').addEventListener('click', () => { if (confirm('Keluar dari akun ini?')) keluar(true); });
 
   const TABS = ['absen', 'tugas', 'riwayat', 'pengajuan', 'live', 'dokumen', 'karyawan', 'akun'];
+  function idkDariToken() {
+    try { const b = String(token || '').split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return atob(b + '==='.slice((b.length + 3) % 4)).split('|')[0].toUpperCase(); }
+    catch (e) { return ''; }
+  }
   async function bukaApp() {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     const dariNotif = (location.hash || '').slice(1);
     if (dariNotif) history.replaceState(null, '', location.pathname + location.search);
     statusWaktu = 0;
     pilihTab(TABS.indexOf(dariNotif) >= 0 && dariNotif !== 'absen' ? dariNotif : 'absen');
+    // tampilkan status terakhir (hari ini, akun yang sama) seketika, lalu perbarui dari server
+    let lama = null;
+    try { lama = JSON.parse(localStorage.getItem('absen_status_v1') || 'null'); } catch (e) { lama = null; }
+    if (lama && lama.data && lama.tgl === hariIniStr() && lama.idk && lama.idk === idkDariToken()) terapkanStatus(lama.data, true);
+    else if (!state.hariIni) {
+      $('helloName').innerHTML = '<span class="skel"></span>';
+      $('punch').innerHTML = '<div class="muat-box"><span class="spin"></span>Memuat data absen…</div>';
+    }
     await muatStatus(true);
     startGps();
   }
@@ -1218,6 +1281,21 @@
     try {
       const r = await api('status');
       statusWaktu = Date.now();
+      terapkanStatus(r, false);
+      try { localStorage.setItem('absen_status_v1', JSON.stringify({ idk: (r.user || {}).idk, tgl: hariIniStr(), data: r })); } catch (e) { /* penuh */ }
+    } catch (err) {
+      toast(err.message);
+      if (state.statusLama || !state.hariIni) {
+        $('punch').innerHTML = '<div class="msg err">Data absen terbaru belum termuat. ' + esc(err.message) + '</div>' +
+          '<button class="btn quiet" type="button" id="muatUlang" style="margin-top:10px">Coba lagi</button>';
+        $('muatUlang').addEventListener('click', () => { $('punch').innerHTML = '<div class="muat-box"><span class="spin"></span>Memuat data absen…</div>'; muatStatus(true); });
+      }
+    }
+  }
+  // lama = true: data terakhir dari HP (belum diperbarui server). Tombol absen dinonaktifkan sampai data terbaru masuk.
+  function terapkanStatus(r, lama) {
+    {
+      state.statusLama = !!lama;
       state.user = r.user; state.hariIni = r.hariIni; state.lokasi = r.lokasi || [];
       state.shift = r.shift || []; state.aturan = r.aturan || {};
       state.lembur = r.lembur && r.lembur.saldo != null ? r.lembur.saldo : null;
@@ -1226,7 +1304,7 @@
       tampilJadwalHost(r.jadwalHost);
       state.notif = r.notif || null; renderNotif(); nfSinkron();
       state.karyawan = r.karyawan || null; state.live = r.live || null; terapkanPeran();
-    } catch (err) { toast(err.message); }
+    }
   }
 
   // ================= TAMPILAN =================
@@ -1313,8 +1391,10 @@
         '<button class="btn lembur" data-j="Mulai Lembur">Absen mulai lembur</button>' +
         '<p class="hint">Untuk tugas tambahan di luar jam kerja.</p>';
     }
+    if (state.statusLama) html = '<div class="muat-kecil" style="margin:0 0 10px"><span class="spin"></span>Memuat status absen terbaru…</div>' + html;
     box.innerHTML = html;
-    box.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => bukaSheet(b.dataset.j)));
+    box.classList.toggle('lama', !!state.statusLama);
+    box.querySelectorAll('[data-j]').forEach(b => { if (state.statusLama) b.disabled = true; b.addEventListener('click', () => bukaSheet(b.dataset.j)); });
   }
   function teksMenit(m) { const j = Math.floor(m / 60), n = m % 60; return (j ? j + ' jam' : '') + (j && n ? ' ' : '') + (n || !j ? n + ' menit' : ''); }
   function teksJam(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
@@ -2286,6 +2366,7 @@
   };
   function dnJmlBoleh() { return dn && dn.antrian ? dn.antrian.filter(x => x.boleh).length : 0; }
   async function muatDana() {
+    if (!dn) $('dnWrap').innerHTML = '<div class="muat-kecil"><span class="spin"></span>Memuat permintaan dana…</div>';
     try { tampilDana((await api('dana')).dana); }
     catch (err) { $('dnWrap').innerHTML = '<p class="empty-state small">Permintaan dana: ' + esc(err.message) + '</p>'; }
   }
@@ -2323,9 +2404,16 @@
         (ant.length ? ant.slice().sort((a, b) => (b.boleh - a.boleh) || (a.ts - b.ts)).map(x => dnKartu(x, 'antrian')).join('')
           : '<p class="empty-state small">Tidak ada permintaan dana yang menunggu.</p>') + '</div>';
     }
+    if (!d.peran && d.lihat) {
+      const ant = d.antrian || [];
+      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana tunai menunggu persetujuan' + (ant.length ? ' <span>(' + ant.length + ')</span>' : '') + '</h2>' +
+        '<p class="dn-hint">Anda melihat permintaan Cash dan Claim - Cash supaya uang tunainya bisa disiapkan. Persetujuan oleh CEO, Manager, atau FAT.</p>' +
+        (ant.length ? ant.map(x => dnKartu(x, 'antrian')).join('') : '<p class="empty-state small">Tidak ada permintaan tunai yang menunggu.</p>') + '</div>';
+    }
     if ((d.saya || []).length) h += '<div class="cb-sec"><h2 class="sec">Permintaan dana saya</h2>' + d.saya.slice(0, 10).map(x => dnKartu(x, 'saya')).join('') + '</div>';
-    if (d.peran && (d.riwayat || []).length) {
-      h += '<details class="dn-riwayat cb-sec"><summary>Keputusan permintaan dana 30 hari terakhir (' + d.riwayat.length + ')</summary>' +
+    if ((d.peran || d.lihat) && (d.riwayat || []).length) {
+      h += '<details class="dn-riwayat cb-sec"' + (d.peran ? '' : ' open') + '><summary>' + (d.peran ? 'Keputusan permintaan dana' : 'Permintaan dana tunai') +
+        ' 30 hari terakhir (' + d.riwayat.length + ')</summary>' +
         d.riwayat.map(x => dnKartu(x, 'riwayat')).join('') + '</details>';
     }
     w.innerHTML = h;
@@ -4514,7 +4602,7 @@
     { kunci: 'NO. REKENING', label: 'No. rekening', grup: 'Rekening gaji', tipe: 'angka', nilai: '', sensitif: true, petunjuk: 'Sekarang berakhiran 2921. Kosongkan bila tidak berubah.' },
   ];
   async function demoApi(b) {
-    await new Promise(r => setTimeout(r, 350));
+    await new Promise(r => setTimeout(r, Number(localStorage.getItem('demo_lambat')) || 350));
     const db = JSON.parse(localStorage.getItem('absen_demo') || '{"pin":"1234","log":[]}');
     const simpan = () => localStorage.setItem('absen_demo', JSON.stringify(db));
     const user = { idk: 'DEMO', nama: 'Karyawan Demo', panggilan: 'Demo', management: 'Head Office' };
@@ -4593,9 +4681,9 @@
     };
     if (b.action === 'login') {
       if (String(b.idk).toUpperCase() !== 'DEMO' || b.pin !== db.pin) return fail('IDK atau PIN salah. Mode demo: DEMO / ' + db.pin);
-      return ok({ token: 'demo', user: user });
+      return ok({ token: 'REVNT3w5OTk5OTk5OTk5OTk5.demo', user: user });
     }
-    if (b.token !== 'demo') return fail('Silakan login.', true);
+    if (b.token !== 'REVNT3w5OTk5OTk5OTk5OTk5.demo') return fail('Silakan login.', true);
     // ---- pengajuan (demo: akun DEMO sekaligus penyetuju) ----
     if (!db.pgj) {
       db.pgj = [
@@ -4657,6 +4745,14 @@
     }
     const dnDemo = () => {
       const pub = x => Object.assign({}, x, { boleh: x.status === 'Menunggu' && x.idk !== 'DEMO', alasan: x.idk === 'DEMO' ? 'Pengajuan Anda sendiri, diputuskan penyetuju lain.' : '' });
+      if (localStorage.getItem('demo_kasir')) {
+        const tunai = x => /cash/i.test(x.jenis);
+        const pk = x => Object.assign({}, x, { boleh: false, alasan: x.status === 'Menunggu' ? 'Hanya dilihat. Disetujui oleh CEO, Manager' + (x.team === 'Marketing' ? ', atau FAT.' : '.') : '' });
+        return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer', 'Claim - Cash', 'Claim - Transfer'], maksFile: 5 },
+          peran: null, lihat: { label: 'Kasir', jenis: 'Cash & Claim - Cash' }, saya: [],
+          antrian: db.dn.filter(x => tunai(x) && x.status === 'Menunggu').map(pk),
+          riwayat: db.dn.filter(x => tunai(x) && x.status !== 'Menunggu' && x.status !== 'Dibatalkan').map(pk) };
+      }
       return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer', 'Claim - Cash', 'Claim - Transfer'], maksFile: 5 },
         peran: { label: 'People & Operational Manager', jenis: 'manager', semuaTeam: true },
         saya: db.dn.filter(x => x.idk === 'DEMO').sort((p, q) => q.ts - p.ts).map(pub),
