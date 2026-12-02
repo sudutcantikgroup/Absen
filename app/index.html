@@ -1039,7 +1039,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.1';
+  const VERSI = '4.1.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1112,14 +1112,25 @@
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     const dariNotif = (location.hash || '').slice(1);
     if (dariNotif) history.replaceState(null, '', location.pathname + location.search);
+    statusWaktu = 0;
     pilihTab(TABS.indexOf(dariNotif) >= 0 && dariNotif !== 'absen' ? dariNotif : 'absen');
-    await muatStatus();
+    await muatStatus(true);
     startGps();
   }
 
-  async function muatStatus() {
+  // Satu permintaan status dalam satu waktu: panggilan yang datang bersamaan memakai hasil yang sama,
+  // dan pindah tab / membuka aplikasi lagi dalam 20 detik tidak meminta ulang (kecuali paksa).
+  let statusJalan = null, statusWaktu = 0;
+  function muatStatus(paksa) {
+    if (statusJalan) return statusJalan;
+    if (!paksa && Date.now() - statusWaktu < 20000) return Promise.resolve();
+    statusJalan = muatStatusSekarang().finally(() => { statusJalan = null; });
+    return statusJalan;
+  }
+  async function muatStatusSekarang() {
     try {
       const r = await api('status');
+      statusWaktu = Date.now();
       state.user = r.user; state.hariIni = r.hariIni; state.lokasi = r.lokasi || [];
       state.shift = r.shift || []; state.aturan = r.aturan || {};
       state.lembur = r.lembur && r.lembur.saldo != null ? r.lembur.saldo : null;
@@ -2993,8 +3004,8 @@
       // muat ulang data halaman yang sedang dibuka bila notifikasinya tentang halaman itu
       const t = d.notif.tab, buka = TABS.filter(x => !$('v-' + x).classList.contains('hidden'))[0];
       if (t && t === buka && $('lbWrap').classList.contains('hidden')) {
-        if (t === 'tugas') muatTugas(); else if (t === 'pengajuan') muatPengajuan(); else if (t === 'akun') muatSlipDaftar(); else if (t === 'absen') muatStatus();
-        else if (t === 'dokumen') muatDokumen(); else if (t === 'karyawan') muatKaryawan();
+        if (t === 'tugas') muatTugas(); else if (t === 'pengajuan') muatPengajuan(); else if (t === 'akun') muatSlipDaftar(); else if (t === 'absen') muatStatus(true);
+        else if (t === 'dokumen') muatDokumen(); else if (t === 'karyawan') muatKaryawan(); else if (t === 'live') { lvSegar(); muatLive(); }
       }
     }
   });
