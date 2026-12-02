@@ -1039,7 +1039,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.1.1';
+  const VERSI = '4.1.2';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -4291,7 +4291,7 @@
       const R = { 'Menunggu Review': 1, 'Revisi': 2, 'Dikerjakan': 3, 'Selesai': 4 };
       const urut = (a, c) => (R[a.status] || 5) - (R[c.status] || 5) || a.tenggat.localeCompare(c.tenggat);
       const saya = db.tg.filter(t => t.ke === 'DEMO').sort(urut).map(tgPub), beri = db.tg.filter(t => t.dari === 'DEMO').sort(urut).map(tgPub);
-      return { level: 3, levelNama: 'Manager', bolehBeri: true, hariIni: { tanggal: hari, batas: tgBatas, perkiraan: '17:00' },
+      return { level: 5, levelNama: 'Manager', bolehBeri: true, hariIni: { tanggal: hari, batas: tgBatas, perkiraan: '17:00' },
         saya: saya, beri: beri, pantau: db.tg.filter(t => t.dari !== 'DEMO' && t.ke !== 'DEMO').sort(urut).map(tgPub), penerima: TIM, prioritas: ['Normal', 'Penting', 'Mendesak'],
         ringkas: { perluReport: saya.filter(t => t.perluReport).length, review: beri.filter(t => t.status === 'Menunggu Review').length } };
     };
@@ -4359,7 +4359,7 @@
       const nilai = a => a && a.length === 4 ? (a.reduce((x, y) => x + y, 0) / 20 * 100).toFixed(0) + '%' : '';
       const mk = x => ({ id: x.id, nama: x.nama, posisi: x.posisi, dept: x.dept, penilai: user.nama, aspek1: db.rp[x.id][0], aspek2: db.rp[x.id][1],
         nilai1: nilai(db.rp[x.id][0]), nilai2: nilai(db.rp[x.id][1]), catatan: db.rp[x.id][2] || '' });
-      return { aktif: true, tahun: '2027', bobot: { kpi: '70%', komp: '30%' }, skala: 5, semesterIni: 1, level: 3, bisaSemua: false,
+      return { aktif: true, tahun: '2027', bobot: { kpi: '70%', komp: '30%' }, skala: 5, semesterIni: 1, level: 5, bisaSemua: false,
         grade: [{ min: '0%', grade: 'E' }, { min: '60%', grade: 'D' }, { min: '70%', grade: 'C' }, { min: '80%', grade: 'B' }, { min: '90%', grade: 'A' }],
         aspek: ['Kedisiplinan', 'Kerja Sama', 'Inisiatif', 'Kualitas Kerja'], bulan: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
         saya: { id: 'DEMO', nama: user.nama, posisi: 'People & Operations Manager', dept: 'People & Operations', penilai: 'Moch. Irsyad',
