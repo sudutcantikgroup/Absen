@@ -126,6 +126,7 @@
   .loc.out { background: var(--amber-bg); } .loc.out .dot { background: var(--amber); }
   .loc.err { background: var(--red-bg); } .loc.err .dot { background: var(--red); }
   .loc b { font-weight: 700; }
+  .loc small { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: inline-block; margin-top: 2px; }
   .loc .retry { margin-left: auto; background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; padding: 4px; }
 
   .punch { padding: 20px; }
@@ -811,6 +812,7 @@
       </div>
       <div class="card hidden" id="rekapCard"></div>
       <div class="jenis-grid" id="jenisGrid"></div>
+      <div id="pgTfWrap" class="stack"></div>
       <div id="cbWrap" class="stack"></div>
       <div id="dnWrap" class="stack"></div>
 
@@ -962,6 +964,13 @@
         <div class="rp"><span>Rp</span><input id="fNominal" inputmode="numeric" autocomplete="off" placeholder="0"></div>
       </label>
       <div class="msg info hidden" id="fInfo"></div>
+      <div class="field hidden" id="fBayarField"><span>Pembayaran</span>
+        <div class="dn-chips" id="fBayar">
+          <button type="button" class="chip" data-v="Transfer" aria-pressed="false">Transfer</button>
+          <button type="button" class="chip" data-v="Cash" aria-pressed="false">Cash</button>
+        </div>
+        <p class="dn-hint hidden" id="fBayarInfo" style="margin:6px 0 0"></p>
+      </div>
       <label class="field"><span id="fKetLbl">Alasan</span>
         <textarea id="fKet" rows="3" maxlength="500"></textarea>
       </label>
@@ -1150,7 +1159,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.4';
+  const VERSI = '4.7';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1436,26 +1445,56 @@
   }
   function teksJarak(m) { return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(m) + ' m'; }
 
+  // Bacaan GPS 30 detik terakhir disimpan. Posisi yang dipakai = rata-rata berbobot (1/akurasi²) dari bacaan terbaik
+  // 20 detik terakhir, jadi bacaan kasar (dari Wi-Fi / BTS) tidak menimpa bacaan GPS yang lebih akurat.
+  let gpsSampel = [];
+  function gpsAtur() {
+    const g = (state.aturan && state.aturan.gps) || {};
+    return { target: g.target || 25, tunggu: (g.tunggu == null ? 15 : g.tunggu) * 1000, toleransi: g.toleransi == null ? 30 : g.toleransi };
+  }
+  function gpsTerima(p) {
+    const c = p.coords, now = Date.now();
+    if (!isFinite(c.latitude) || !isFinite(c.longitude) || !(c.accuracy > 0)) return;
+    gpsSampel.push({ lat: c.latitude, lng: c.longitude, akurasi: c.accuracy, t: now });
+    gpsSampel = gpsSampel.filter(x => now - x.t <= 30000).slice(-40);
+    pos = gpsGabung();
+  }
+  function gpsGabung() {
+    const now = Date.now();
+    const baru = gpsSampel.filter(x => now - x.t <= 20000);
+    if (!baru.length) return gpsSampel.length ? gpsSampel[gpsSampel.length - 1] : null;
+    const terbaik = Math.min.apply(null, baru.map(x => x.akurasi));
+    const dipakai = baru.filter(x => x.akurasi <= Math.max(terbaik * 1.5, terbaik + 5));
+    let w = 0, la = 0, lo = 0;
+    dipakai.forEach(x => { const b = 1 / (x.akurasi * x.akurasi); w += b; la += x.lat * b; lo += x.lng * b; });
+    return { lat: la / w, lng: lo / w, akurasi: terbaik, t: Math.max.apply(null, dipakai.map(x => x.t)), n: dipakai.length };
+  }
   function startGps() {
     if (!('geolocation' in navigator)) { posErr = 'HP ini tidak mendukung GPS.'; tampilLokasi(); return; }
     stopGps();
     posErr = null; tampilLokasi();
     watchId = navigator.geolocation.watchPosition(p => {
-      pos = { lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy, t: Date.now() };
-      posErr = null; tampilLokasi();
+      gpsTerima(p); posErr = null; tampilLokasi();
     }, e => {
+      if (e.code === 3 && pos) return;   // batas waktu, tapi sudah ada bacaan: tetap pakai
       posErr = e.code === 1
         ? 'Izin lokasi ditolak. Izinkan lokasi untuk aplikasi ini di pengaturan HP.'
         : 'Lokasi belum terbaca. Pastikan GPS menyala.';
       tampilLokasi();
-    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
   }
   function stopGps() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; }
+  function teksAkurasi(a) {
+    const n = Math.round(a);
+    return n <= 15 ? 'GPS ±' + n + ' m, akurat' : n <= 40 ? 'GPS ±' + n + ' m, cukup' : 'GPS ±' + (n >= 1000 ? teksJarak(n) : n + ' m') + ', lemah';
+  }
 
   function lokasiTerdekat() {
     if (!pos || !state.lokasi.length) return null;
     let best = null;
     state.lokasi.forEach(l => { const d = jarak(pos.lat, pos.lng, l.lat, l.lng); if (!best || d < best.d) best = { nama: l.nama, d: d, r: l.radius }; });
+    // sama dengan server: jarak dikurangi akurasi GPS (dibatasi toleransi) sebelum dibandingkan radius
+    if (best) best.dalam = best.d - Math.min(pos.akurasi || 0, gpsAtur().toleransi) <= best.r;
     return best;
   }
 
@@ -1470,21 +1509,37 @@
     }
     if (!pos) { tx.textContent = 'Mencari lokasi…'; return; }
     const t = lokasiTerdekat();
-    if (!t) { tx.textContent = 'Lokasi terbaca (akurasi ' + Math.round(pos.akurasi) + ' m).'; return; }
-    if (t.d <= t.r) { el.classList.add('in'); tx.innerHTML = 'Di <b>' + esc(t.nama) + '</b>, ' + teksJarak(t.d) + ' dari titik kantor'; }
+    const a = pos.akurasi || 0;
+    const saran = a >= 1000 ? '<br><small>HP memakai lokasi perkiraan. Aktifkan <b>Lokasi tepat</b> untuk browser / aplikasi ini di pengaturan lokasi HP.</small>'
+      : a > 40 ? '<br><small>Sinyal GPS lemah. Nyalakan Wi-Fi (tidak perlu tersambung) dan mendekat ke pintu atau jendela.</small>' : '';
+    const ak = '<br><small class="loc-ak">' + teksAkurasi(a) + '</small>';
+    if (!t) { tx.innerHTML = 'Lokasi terbaca.' + ak + saran; return; }
+    if (t.dalam) { el.classList.add('in'); tx.innerHTML = 'Di <b>' + esc(t.nama) + '</b>, ' + teksJarak(t.d) + ' dari titik kantor' + ak + saran; }
     else {
       el.classList.add('out');
-      tx.innerHTML = teksJarak(t.d) + ' dari <b>' + esc(t.nama) + '</b>' + (state.aturan.tolakDiLuar ? '. Mendekatlah ke lokasi untuk absen.' : '. Absen tetap tercatat dengan tanda di luar lokasi.');
+      tx.innerHTML = teksJarak(t.d) + ' dari <b>' + esc(t.nama) + '</b>' + (state.aturan.tolakDiLuar ? '. Mendekatlah ke lokasi untuk absen.' : '. Absen tetap tercatat dengan tanda di luar lokasi.') + ak + saran;
     }
   }
 
-  function ambilPosisiSekarang() {
+  // Saat mengirim absen: tunggu sampai akurasi GPS mencapai target (Setting Absen "GPS: akurasi yang ditunggu"),
+  // paling lama "GPS: lama menunggu". Lewat dari itu, pakai lokasi terbaik yang sudah terbaca.
+  function ambilPosisiAkurat(progres) {
+    const g = gpsAtur();
     return new Promise((ok, no) => {
-      if (pos && Date.now() - pos.t < 60000) return ok(pos);
-      navigator.geolocation.getCurrentPosition(
-        p => { pos = { lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy, t: Date.now() }; tampilLokasi(); ok(pos); },
-        () => no(new Error('Lokasi belum terbaca. Nyalakan GPS lalu coba lagi.')),
-        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+      const mulai = Date.now();
+      if (watchId == null) startGps();
+      let iv = null;
+      const selesai = p => { clearInterval(iv); pos = p; tampilLokasi(); ok(p); };
+      const cek = () => {
+        const p = gpsGabung(), lewat = Date.now() - mulai;
+        const segar = p && Date.now() - p.t < 20000;
+        if (segar && p.akurasi <= g.target) return selesai(p);
+        if (lewat >= g.tunggu && p && Date.now() - p.t < 60000) return selesai(p);
+        if (lewat >= g.tunggu + 15000) { clearInterval(iv); return no(new Error(posErr || 'Lokasi belum terbaca. Nyalakan GPS lalu coba lagi.')); }
+        if (progres) progres(p, Math.max(0, Math.ceil((g.tunggu - lewat) / 1000)));
+      };
+      iv = setInterval(cek, 400);
+      cek();
     });
   }
 
@@ -1709,7 +1764,10 @@
     }
     mengirim = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…';
     try {
-      const p = await ambilPosisiSekarang();
+      const p = await ambilPosisiAkurat((q, sisa) => {
+        btn.innerHTML = '<span class="spin"></span>' + (q ? 'Menunggu GPS akurat… ±' + Math.round(q.akurasi) + ' m' : 'Mencari lokasi…') + (sisa ? ' (' + sisa + ' dtk)' : '');
+      });
+      btn.innerHTML = '<span class="spin"></span>Mengirim…';
       const shift = $('shiftSel').value;
       if (jenisAktif === 'Masuk' && shift) localStorage.setItem('absen_shift', shift);
       const r = await api('absen', {
@@ -2091,8 +2149,9 @@
     $('pgList').innerHTML = (r.pengajuan || []).length ? r.pengajuan.map(x => itemPg(x, false)).join('')
       : '<li class="empty-state small">Belum ada pengajuan. Pilih salah satu jenis di atas untuk mengajukan.</li>';
     tampilCashbon(r.cashbon);
+    tampilReimbTf(r.reimbTransfer);
     const cbT = r.cashbon ? (r.cashbon.antrianManager || []).length + (r.cashbon.antrianFat || []).length : 0;
-    pgBadgeDasar = ant.length + cbT;
+    pgBadgeDasar = ant.length + cbT + (r.reimbTransfer || []).length;
     setBadge(pgBadgeDasar + dnJmlBoleh());
   }
 
@@ -2138,7 +2197,71 @@
       '<div class="req-sub num">' + esc(ringkasPg(x)) + '</div>' +
       (x.ket ? '<div class="req-ket">' + esc(x.ket) + '</div>' : '') +
       (!antrian && x.catatan ? '<div class="req-note">Catatan HRD: ' + esc(x.catatan) + '</div>' : '') +
-      aksi + '</div></li>';
+      teksBayarPg(x, antrian) + aksi + '</div></li>';
+  }
+
+  // status pembayaran reimbursement (Transfer wajib bukti dari FAT, Cash tanpa bukti)
+  function teksBayarPg(x, antrian) {
+    const b = x.bayar;
+    if (!b) return '';
+    if (antrian || x.status !== 'Disetujui' || b.metode === 'Cash') return '<div class="req-note">Pembayaran: ' + esc(b.metode) + '</div>';
+    if (b.status === 'Ditransfer') return '<div class="req-note">Ditransfer ' + cbTglJam(b.waktu) + ' oleh ' + esc(b.oleh || '–') + (b.catatan ? '. ' + esc(b.catatan) : '') + '</div>' +
+      '<button class="link-btn" type="button" data-act="buktiTf" data-id="' + esc(x.id) + '">Lihat bukti transfer</button>';
+    return '<div class="req-note">Transfer: menunggu bukti transfer dari <b>' + esc(b.fat || 'FAT') + '</b>.</div>';
+  }
+  function tampilReimbTf(list) {
+    const w = $('pgTfWrap');
+    if (!list || !list.length) { w.innerHTML = ''; return; }
+    w.innerHTML = '<div class="cb-sec"><h2 class="sec">Reimbursement menunggu bukti transfer <span>(' + list.length + ')</span></h2>' +
+      '<p class="dn-hint">Sudah disetujui HRD. Transfer ke rekening karyawan lalu unggah bukti transfernya.</p>' +
+      list.map(x => '<div class="cb-card"><div class="cb-top"><div><b class="num">' + rupiah(x.nominal) + '</b><div class="who">' + esc(x.nama) +
+        (x.management ? ' · ' + esc(x.management) : '') + '</div></div><span class="tag warn">Menunggu transfer</span></div>' +
+        '<div class="cb-ket">Reimbursement kesehatan · berobat ' + esc(teksTgl(x.mulai)) + '</div>' +
+        (x.ket ? '<div class="cb-ket">' + esc(x.ket) + '</div>' : '') +
+        '<div class="cb-note">' + (x.rekening && x.rekening.rekening ? 'Rekening: <b>' + esc(x.rekening.bank + ' ' + x.rekening.rekening) + '</b>' +
+          (x.rekening.atasNama ? ' a.n. ' + esc(x.rekening.atasNama) : '') : 'Rekening belum terdata di Karyawan Aktif. Cek keterangan atau tanyakan ke karyawan.') + '</div>' +
+        '<div class="cb-acts"><button class="btn sm ok" type="button" data-act="tfReimb" data-id="' + esc(x.id) + '" style="margin-left:auto">Unggah bukti transfer</button></div></div>').join('') + '</div>';
+  }
+  function bukaTfReimb(id) {
+    const x = ((pg && pg.reimbTransfer) || []).find(a => a.id === id);
+    if (!x) return;
+    let bukti = null;
+    bukaAksi('Bukti transfer reimbursement', '<div class="cb-card"><div class="cb-top"><div><b class="num">' + rupiah(x.nominal) + '</b><div class="who">' + esc(x.nama) + '</div></div></div>' +
+      '<div class="cb-note">' + (x.rekening && x.rekening.rekening ? esc(x.rekening.bank + ' ' + x.rekening.rekening) + (x.rekening.atasNama ? ' a.n. ' + esc(x.rekening.atasNama) : '') : 'Rekening belum terdata') + '</div></div>' +
+      '<div class="field"><span>Bukti transfer</span><div class="file-row">' +
+      '<label class="btn quiet">Ambil foto<input type="file" accept="image/*" capture="environment" id="caKamera" class="hidden"></label>' +
+      '<label class="btn quiet">Pilih file<input type="file" accept="image/*,application/pdf" id="caFile" class="hidden"></label></div>' +
+      '<div class="prev hidden" id="caPrev"></div></div>' +
+      '<label class="field">Catatan <span class="opt">(opsional)</span><input id="caCatatan" maxlength="300" placeholder="Misal: transfer BCA, ref 12345"></label>',
+      '<button class="btn ok" type="button" id="caTf">Simpan bukti transfer</button>');
+    const pilih = async e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        bukti = f.type === 'application/pdf' ? await bacaDataUrl(f) : await kecilkanFoto(f);
+        const p = $('caPrev'); p.classList.remove('hidden');
+        p.innerHTML = (f.type === 'application/pdf' ? '<div class="pdf">PDF</div>' : '<img alt="" src="' + bukti + '">') + '<span>' + esc(f.name) + '</span>';
+      } catch (err) { caGagal(err.message); }
+    };
+    $('caKamera').addEventListener('change', pilih); $('caFile').addEventListener('change', pilih);
+    $('caTf').addEventListener('click', async () => {
+      if (mengajukan) return;
+      if (!bukti) { caGagal('Lampirkan foto atau PDF bukti transfer.'); return; }
+      mengajukan = true; const b = $('caTf'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Mengirim…';
+      try {
+        const r = await api('reimbTransfer', { id: id, bukti: bukti, catatan: $('caCatatan').value.trim() });
+        tutupAksi(); tampilPengajuan(r); toast(r.pesan, 6000);
+      } catch (err) { caGagal(err.message); b.disabled = false; b.textContent = 'Simpan bukti transfer'; }
+      finally { mengajukan = false; }
+    });
+  }
+  async function lihatBuktiReimb(id) {
+    bukaAksi('Bukti transfer reimbursement', '<p class="hint">Memuat bukti transfer…</p>', '');
+    try {
+      const f = (await api('reimbBukti', { id: id })).bukti;
+      $('caIsi').innerHTML = /pdf/.test(f.tipe) ? '<embed class="cb-pdf" type="application/pdf" src="' + f.dataUrl + '">' : '<img class="cb-img" alt="Bukti transfer" src="' + f.dataUrl + '">';
+    } catch (err) { $('caIsi').innerHTML = '<p class="msg err">' + esc(err.message) + '</p>'; }
   }
 
   $('v-pengajuan').addEventListener('click', async e => {
@@ -2151,6 +2274,8 @@
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'putus') { bukaPutus(b.dataset.id); return; }
+    if (b.dataset.act === 'tfReimb') { bukaTfReimb(b.dataset.id); return; }
+    if (b.dataset.act === 'buktiTf') { lihatBuktiReimb(b.dataset.id); return; }
     if (b.dataset.act === 'batal') {
       if (!confirm('Batalkan pengajuan ini?')) return;
       b.disabled = true;
@@ -2364,7 +2489,7 @@
     'Claim - Cash': 'Anda sudah membayar dengan uang sendiri, diganti tunai. Wajib melampirkan nota.',
     'Claim - Transfer': 'Anda sudah membayar dengan uang sendiri, diganti lewat transfer. Wajib melampirkan nota.',
   };
-  function dnJmlBoleh() { return dn && dn.antrian ? dn.antrian.filter(x => x.boleh).length : 0; }
+  function dnJmlBoleh() { return dn ? (dn.antrian || []).filter(x => x.boleh).length + (dn.transfer || []).length : 0; }
   async function muatDana() {
     if (!dn) $('dnWrap').innerHTML = '<div class="muat-kecil"><span class="spin"></span>Memuat permintaan dana…</div>';
     try { tampilDana((await api('dana')).dana); }
@@ -2374,7 +2499,8 @@
   function dnKartu(x, mode) {
     const siapa = mode === 'saya' ? 'Diajukan ' + cbTglJam(x.ts) : esc(x.nama) + (x.dep ? ' · ' + esc(x.dep) : '');
     let isi = '<div class="cb-top"><div><b class="num">' + rupiah(x.nominal) + '</b><div class="who">' + siapa + '</div></div>' +
-      (mode === 'antrian' || mode === 'tinjau' ? '' : '<span class="tag ' + (DN_TAG[x.status] || '') + '">' + esc(x.status) + '</span>') + '</div>' +
+      (mode === 'antrian' || mode === 'tinjau' ? '' : x.tf && x.tf.status === 'Menunggu transfer' ? '<span class="tag warn">Menunggu transfer</span>'
+        : x.tf && x.tf.status === 'Ditransfer' ? '<span class="tag good">Ditransfer</span>' : '<span class="tag ' + (DN_TAG[x.status] || '') + '">' + esc(x.status) + '</span>') + '</div>' +
       '<div class="dn-meta">' + (mode !== 'saya' ? dnTim(x.team) : '') + '<span>' + esc(x.jenis || '–') + ' · ' + esc(x.kepentingan || 'Permintaan Dana') + '</span></div>' +
       '<div class="cb-ket">Keperluan: <b style="color:var(--ink)">' + esc(x.keperluan || '–') + '</b></div>' +
       '<div class="cb-ket">' + (x.tanggal ? 'Tanggal ' + esc(teksTgl(x.tanggal)) : '') + (mode !== 'saya' ? (x.tanggal ? ' · ' : '') + 'diajukan ' + cbTglJam(x.ts) : '') + '</div>';
@@ -2383,11 +2509,15 @@
       isi += '<div class="cb-note">' + esc(x.status) + ' oleh ' + esc(x.oleh || x.approver || '–') + (x.oleh && x.approver ? ' (' + esc(x.approver) + ')' : '') +
         (x.tglPutus ? ', ' + esc(teksTgl(x.tglPutus)) : '') + (x.catatanAp ? '<br>Catatan: ' + esc(x.catatanAp) : '') + '</div>';
     }
+    if (x.tf && x.tf.status === 'Menunggu transfer') isi += '<div class="cb-note">Menunggu bukti transfer dari <b>' + esc(x.tf.fat || 'FAT') + '</b>.</div>';
+    if (x.tf && x.tf.status === 'Ditransfer') isi += '<div class="cb-note">Ditransfer ' + cbTglJam(x.tf.waktu) + ' oleh ' + esc(x.tf.oleh || '–') + (x.tf.catatan ? '<br>Catatan: ' + esc(x.tf.catatan) : '') + '</div>';
     if (mode === 'saya' && x.status === 'Menunggu') isi += '<div class="cb-note">Menunggu persetujuan ' + (x.team === 'Marketing' || dn.team === 'Marketing' ? 'CEO, Manager, atau FAT.' : 'CEO atau Manager.') + '</div>';
     if (mode === 'antrian' && !x.boleh && x.alasan) isi += '<div class="cb-note">' + esc(x.alasan) + '</div>';
     const tombol = [];
     if (mode === 'saya' && x.status === 'Menunggu') tombol.push('<button class="link-btn" type="button" data-dn="batal" data-id="' + esc(x.id) + '">Batalkan</button>');
     if (x.nBukti) tombol.push('<button class="link-btn" type="button" data-dn="nota" data-id="' + esc(x.id) + '">Lihat nota' + (x.nBukti > 1 ? ' (' + x.nBukti + ')' : '') + '</button>');
+    if (x.tf && x.tf.nBukti) tombol.push('<button class="link-btn" type="button" data-dn="buktiTf" data-id="' + esc(x.id) + '">Lihat bukti transfer</button>');
+    if (x.tf && x.tf.boleh && mode !== 'tinjau') tombol.push('<button class="btn sm ok" type="button" data-dn="transfer" data-id="' + esc(x.id) + '" style="margin-left:auto">Unggah bukti transfer</button>');
     if (mode === 'antrian' && x.boleh) tombol.push('<button class="btn sm ok" type="button" data-dn="tinjau" data-id="' + esc(x.id) + '" style="margin-left:auto">Tinjau</button>');
     if (tombol.length) isi += '<div class="cb-acts">' + tombol.join('') + '</div>';
     return '<div class="cb-card">' + isi + '</div>';
@@ -2397,6 +2527,10 @@
     const w = $('dnWrap');
     if (!d) { w.innerHTML = ''; return; }
     let h = '';
+    if ((d.transfer || []).length) {
+      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana menunggu bukti transfer <span>(' + d.transfer.length + ')</span></h2>' +
+        '<p class="dn-hint">Sudah disetujui. Transfer ke pemohon lalu unggah bukti transfernya.</p>' + d.transfer.map(x => dnKartu(x, 'tf')).join('') + '</div>';
+    }
     if (d.peran) {
       const ant = d.antrian || [];
       h += '<div class="cb-sec"><h2 class="sec">Permintaan dana menunggu persetujuan' + (ant.length ? ' <span>(' + ant.length + ')</span>' : '') + '</h2>' +
@@ -2406,13 +2540,13 @@
     }
     if (!d.peran && d.lihat) {
       const ant = d.antrian || [];
-      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana tunai menunggu persetujuan' + (ant.length ? ' <span>(' + ant.length + ')</span>' : '') + '</h2>' +
-        '<p class="dn-hint">Anda melihat permintaan Cash dan Claim - Cash supaya uang tunainya bisa disiapkan. Persetujuan oleh CEO, Manager, atau FAT.</p>' +
+      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana menunggu persetujuan' + (ant.length ? ' <span>(' + ant.length + ')</span>' : '') + '</h2>' +
+        '<p class="dn-hint">Anda melihat permintaan Cash dan Claim - Cash, serta Transfer dari management Store yang Anda transfer. Persetujuan oleh CEO, Manager, atau FAT.</p>' +
         (ant.length ? ant.map(x => dnKartu(x, 'antrian')).join('') : '<p class="empty-state small">Tidak ada permintaan tunai yang menunggu.</p>') + '</div>';
     }
     if ((d.saya || []).length) h += '<div class="cb-sec"><h2 class="sec">Permintaan dana saya</h2>' + d.saya.slice(0, 10).map(x => dnKartu(x, 'saya')).join('') + '</div>';
     if ((d.peran || d.lihat) && (d.riwayat || []).length) {
-      h += '<details class="dn-riwayat cb-sec"' + (d.peran ? '' : ' open') + '><summary>' + (d.peran ? 'Keputusan permintaan dana' : 'Permintaan dana tunai') +
+      h += '<details class="dn-riwayat cb-sec"' + (d.peran ? '' : ' open') + '><summary>' + (d.peran ? 'Keputusan permintaan dana' : 'Permintaan dana Anda tangani') +
         ' 30 hari terakhir (' + d.riwayat.length + ')</summary>' +
         d.riwayat.map(x => dnKartu(x, 'riwayat')).join('') + '</details>';
     }
@@ -2494,7 +2628,7 @@
   });
 
   // ---- tinjau / batal / nota ----
-  function dnCari(id) { const d = dn || {}; return [].concat(d.antrian || [], d.saya || [], d.riwayat || []).find(x => x.id === id); }
+  function dnCari(id) { const d = dn || {}; return [].concat(d.transfer || [], d.antrian || [], d.saya || [], d.riwayat || []).find(x => x.id === id); }
   async function aksiDana(jenis, id, btn) {
     const x = dnCari(id);
     if (!x) return;
@@ -2528,22 +2662,56 @@
       return;
     }
     if (jenis === 'nota') dnLihatNota(x, false);
+    if (jenis === 'buktiTf') dnLihatNota(x, false, true);
+    if (jenis === 'transfer') {
+      let bukti = null;
+      bukaAksi('Bukti transfer permintaan dana', dnKartu(x, 'tinjau').replace(/<div class="cb-acts">[\s\S]*<\/div><\/div>$/, '</div>') +
+        (x.catatan ? '' : '<p class="dn-hint">Rekening tujuan tidak ditulis pemohon. Cek ke pemohon sebelum transfer.</p>') +
+        '<div class="field"><span>Bukti transfer</span><div class="file-row">' +
+        '<label class="btn quiet">Ambil foto<input type="file" accept="image/*" capture="environment" id="caKamera" class="hidden"></label>' +
+        '<label class="btn quiet">Pilih file<input type="file" accept="image/*,application/pdf" id="caFile" class="hidden"></label></div>' +
+        '<div class="prev hidden" id="caPrev"></div></div>' +
+        '<label class="field">Catatan <span class="opt">(opsional)</span><input id="caCatatan" maxlength="300" placeholder="Misal: transfer BCA, ref 12345"></label>',
+        '<button class="btn ok" type="button" id="caTf">Simpan bukti transfer</button>');
+      const pilih = async e => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        try {
+          bukti = f.type === 'application/pdf' ? await bacaDataUrl(f) : await kecilkanFoto(f);
+          const p = $('caPrev'); p.classList.remove('hidden');
+          p.innerHTML = (f.type === 'application/pdf' ? '<div class="pdf">PDF</div>' : '<img alt="" src="' + bukti + '">') + '<span>' + esc(f.name) + '</span>';
+        } catch (err) { caGagal(err.message); }
+      };
+      $('caKamera').addEventListener('change', pilih); $('caFile').addEventListener('change', pilih);
+      $('caTf').addEventListener('click', async () => {
+        if (dnProses) return;
+        if (!bukti) { caGagal('Lampirkan foto atau PDF bukti transfer.'); return; }
+        dnProses = true; const b = $('caTf'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Mengirim…';
+        try {
+          const r = await api('danaTransfer', { id: id, bukti: bukti, catatan: $('caCatatan').value.trim() });
+          tutupAksi(); tampilDana(r.dana); toast(r.pesan, 6000);
+        } catch (err) { caGagal(err.message); b.disabled = false; b.textContent = 'Simpan bukti transfer'; }
+        finally { dnProses = false; }
+      });
+    }
   }
   // nota ditampilkan di sheet; dari layar Tinjau, tombol Kembali membuka Tinjau lagi
-  async function dnLihatNota(x, dariTinjau) {
+  async function dnLihatNota(x, dariTinjau, tf) {
     const catatan = dariTinjau && $('caCatatan') ? $('caCatatan').value : '';
-    bukaAksi('Nota · ' + x.nama.split(' ')[0] + ' ' + rupiah(x.nominal), '<p class="hint">Memuat nota…</p>',
+    const jml = tf ? (x.tf && x.tf.nBukti) || 0 : x.nBukti;
+    bukaAksi((tf ? 'Bukti transfer · ' : 'Nota · ') + x.nama.split(' ')[0] + ' ' + rupiah(x.nominal), '<p class="hint">Memuat ' + (tf ? 'bukti transfer' : 'nota') + '…</p>',
       dariTinjau ? '<button class="btn quiet" type="button" id="dnKembali">‹ Kembali ke tinjau</button>' : '');
     if (dariTinjau) $('dnKembali').addEventListener('click', () => { aksiDana('tinjau', x.id); if ($('caCatatan')) $('caCatatan').value = catatan; });
     const isi = [];
-    for (let i = 0; i < x.nBukti; i++) {
+    for (let i = 0; i < jml; i++) {
       try {
-        const f = (await api('danaFile', { id: x.id, i: i })).file;
+        const f = (await api('danaFile', { id: x.id, i: i, tf: !!tf })).file;
         if (!f.dataUrl) isi.push('<a class="btn quiet" href="' + esc(f.url) + '" target="_blank" rel="noopener">Buka nota ' + (i + 1) + ' di Google Drive</a>');
         else if (/pdf/.test(f.tipe)) isi.push('<embed class="cb-pdf" type="application/pdf" src="' + f.dataUrl + '"><a class="link-btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">Buka PDF ' + (i + 1) + ' di tab baru</a>');
         else isi.push('<img class="cb-img" alt="Nota ' + (i + 1) + '" src="' + f.dataUrl + '">');
       } catch (err) { isi.push('<p class="msg err">Nota ' + (i + 1) + ': ' + esc(err.message) + '</p>'); }
-      if ($('caIsi')) $('caIsi').innerHTML = '<div class="dn-files">' + isi.join('') + '</div>' + (i < x.nBukti - 1 ? '<p class="hint">Memuat nota berikutnya…</p>' : '');
+      if ($('caIsi')) $('caIsi').innerHTML = '<div class="dn-files">' + isi.join('') + '</div>' + (i < jml - 1 ? '<p class="hint">Memuat nota berikutnya…</p>' : '');
     }
   }
 
@@ -2561,6 +2729,9 @@
     $('fSetengah').checked = false;
     $('fMulaiLbl').textContent = reimb ? 'Tanggal berobat' : 'Mulai tanggal';
     $('fNominalField').classList.toggle('hidden', !reimb);
+    $('fBayarField').classList.toggle('hidden', !reimb);
+    fBayarPilih = ''; $('fBayar').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    $('fBayarInfo').classList.add('hidden');
     $('fNominal').value = '';
     const mulai = $('fMulai'), selesai = $('fSelesai');
     ['min', 'max'].forEach(a => { mulai.removeAttribute(a); selesai.removeAttribute(a); });
@@ -2581,6 +2752,20 @@
     document.body.style.overflow = 'hidden';
   }
   function tutupForm() { $('formWrap').classList.add('hidden'); document.body.style.overflow = ''; }
+  // pembayaran reimbursement: Transfer (ke rekening di data HRD) atau Cash
+  let fBayarPilih = '', rekSaya;
+  $('fBayar').addEventListener('click', async e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    fBayarPilih = c.dataset.v;
+    $('fBayar').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    const info = $('fBayarInfo'); info.classList.remove('hidden');
+    if (fBayarPilih === 'Cash') { info.textContent = 'Diambil tunai di FAT setelah disetujui.'; return; }
+    info.textContent = 'Memuat rekening Anda…';
+    try { if (rekSaya === undefined) rekSaya = (await api('rekeningSaya')).rekening; } catch (err) { rekSaya = undefined; }
+    if (fBayarPilih !== 'Transfer') return;
+    info.innerHTML = rekSaya ? 'Ditransfer FAT ke <b>' + esc(rekSaya.bank + ' ' + rekSaya.rekening) + '</b>' + (rekSaya.atasNama ? ' a.n. ' + esc(rekSaya.atasNama) : '') +
+      '. Bukti transfer akan dikirim ke aplikasi dan email Anda.' : 'Rekening Anda belum terdata di HRD. Tulis nama bank, nomor rekening, dan atas nama di keterangan.';
+  });
   $('fBatal').addEventListener('click', tutupForm);
   $('formWrap').addEventListener('click', e => { if (e.target === $('formWrap') && !mengajukan) tutupForm(); });
 
@@ -2703,6 +2888,7 @@
     if (!$('fMulai').value) return gagal('Pilih tanggal.');
     if (reimb && !angkaNominal()) return gagal('Isi nominal yang diklaim.');
     if (!$('fKet').value.trim()) return gagal('Isi ' + JENIS[formJenis].ket.toLowerCase() + '.');
+    if (reimb && !fBayarPilih) return gagal('Pilih pembayaran: transfer atau cash.');
     if (reimb && !lampiran) return gagal('Lampirkan foto nota atau kuitansi.');
     if (formJenis === 'Sakit' && sakitWajibLampiran() && !lampiran) return gagal('Lampirkan foto surat dokter atau surat keterangan sakit.');
     mengajukan = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…';
@@ -2710,7 +2896,7 @@
       const r = await api('ajukan', {
         jenis: formJenis, mulai: $('fMulai').value, selesai: reimb ? $('fMulai').value : $('fSelesai').value,
         setengah: formJenis === 'Ijin' && $('fSetengah').checked, nominal: angkaNominal(),
-        keterangan: $('fKet').value.trim(), lampiran: lampiran ? lampiran.data : '',
+        keterangan: $('fKet').value.trim(), lampiran: lampiran ? lampiran.data : '', bayar: reimb ? fBayarPilih : '',
       });
       tutupForm(); tampilPengajuan(r); toast(r.pesan, 4500);
       if (navigator.vibrate) navigator.vibrate(60);
@@ -4690,6 +4876,10 @@
         { id: 'PGJ-D-0001', idk: 'R01', nama: 'Rina Kartika', management: 'Hy London', jenis: 'Cuti Tahunan', mulai: geserTgl(hari, 3), selesai: geserTgl(hari, 5), hari: 3, nominal: '', ket: 'Menghadiri pernikahan saudara di Surabaya', status: 'Menunggu', catatan: '', diajukan: Date.now() - 36e5 },
         { id: 'PGJ-D-0002', idk: 'B02', nama: 'Bagus Pratama', management: 'Sudut Cantik - Store', jenis: 'Reimbursement', mulai: geserTgl(hari, -1), selesai: geserTgl(hari, -1), hari: '', nominal: 85000, ket: 'Periksa dan obat flu di Klinik Pratama', status: 'Menunggu', catatan: '', diajukan: Date.now() - 72e5, lampiran: 'https://drive.google.com/' },
         { id: 'PGJ-D-0003', idk: 'DEMO', nama: 'Karyawan Demo', management: 'Head Office', jenis: 'Sakit', mulai: geserTgl(hari, -6), selesai: geserTgl(hari, -5), hari: 2, nominal: '', ket: 'Demam, istirahat sesuai saran dokter', status: 'Disetujui', catatan: 'Semoga lekas sembuh', diajukan: Date.now() - 6 * 864e5 },
+        { id: 'PGJ-D-0004', idk: 'N07', nama: 'Novia Kusuma Melati', management: 'Sudut Cantik - Store', jenis: 'Reimbursement', mulai: hari, selesai: hari, hari: '', nominal: 195642, ket: 'Biaya pengobatan IGD Bhayangkara', status: 'Disetujui', catatan: '', diajukan: Date.now() - 3 * 36e5,
+          bayar: { metode: 'Transfer', status: 'Menunggu transfer', fat: 'Karyawan Demo', oleh: '', waktu: 0, catatan: '', adaBukti: false }, rekening: { bank: 'BRI', rekening: '0123-01-000456-50-2', atasNama: 'Novia Kusuma Melati' } },
+        { id: 'PGJ-D-0005', idk: 'DEMO', nama: 'Karyawan Demo', management: 'Head Office', jenis: 'Reimbursement', mulai: geserTgl(hari, -12), selesai: geserTgl(hari, -12), hari: '', nominal: 120000, ket: 'Periksa mata dan obat tetes', status: 'Disetujui', catatan: '', diajukan: Date.now() - 12 * 864e5,
+          bayar: { metode: 'Transfer', status: 'Ditransfer', fat: 'Nikki Ferdiana', oleh: 'Nikki Ferdiana', waktu: Date.now() - 11 * 864e5, catatan: 'BCA ref 5521', adaBukti: true } },
       ];
       simpan();
     }
@@ -4712,7 +4902,7 @@
     const pgData = () => {
       const milik = db.pgj.filter(x => x.idk === 'DEMO').sort((p, q) => q.diajukan - p.diajukan);
       const jml = (jenis, f, st) => milik.filter(x => x.jenis === jenis && x.status === st).reduce((t, x) => t + (Number(x[f]) || 0), 0);
-      const cutiPakai = 3 + jml('Cuti Tahunan', 'hari', 'Disetujui'), klaim = 120000 + jml('Reimbursement', 'nominal', 'Disetujui');
+      const cutiPakai = 3 + jml('Cuti Tahunan', 'hari', 'Disetujui'), klaim = jml('Reimbursement', 'nominal', 'Disetujui');
       return {
         cashbon: cbDemo(),
         pengajuan: milik, penyetuju: true,
@@ -4726,6 +4916,7 @@
           .slice(0, Number(hari.slice(5, 7))).map((b, i) => ({ bulan: b, sakit: [1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0][i], ijin: [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0][i], setengah: i === 10 ? 1 : 0, cuti: i === 5 ? 3 : 0, telat: i === 10 ? 3 : null, telatMenit: i === 10 ? 41 : null })),
           telat: { ini: { bulan: 'November', kali: 3, menit: 41 }, lalu: null }, istirahat: { ini: { bulan: 'November', kali: 2, menit: 35 }, lalu: null } },
         antrian: db.pgj.filter(x => x.status === 'Menunggu').sort((p, q) => p.diajukan - q.diajukan),
+        reimbTransfer: db.pgj.filter(x => x.idk !== 'DEMO' && x.bayar && x.bayar.status === 'Menunggu transfer'),
       };
     };
     const pgRingkas = () => {
@@ -4739,7 +4930,8 @@
       db.dn = [
         { id: 'DN-D-4', ts: m(1), tanggal: hari, nama: 'Yovi Rahmania Masada', idk: 'D-08', dep: 'Live Streamer', team: 'Marketing', kepentingan: 'Permintaan Dana', nominal: 150000, keperluan: 'Beli properti live (ring light kecil)', jenis: 'Claim - Cash', catatan: '', nBukti: 2, status: 'Menunggu' },
         { id: 'DN-D-3', ts: m(3), tanggal: hari, nama: 'Feni Jayanti', idk: 'D-04', dep: 'Purchasing', team: 'Operasional', kepentingan: 'Permintaan Dana', nominal: 845355, keperluan: 'Payment brasov scm', jenis: 'Transfer', catatan: 'BCA 0331234567 a.n. PT Brasov Indonesia', nBukti: 1, status: 'Menunggu' },
-        { id: 'DN-D-2', ts: m(26), tanggal: geserTgl(hari, -1), nama: 'Alfina Chyrilla Puspita', idk: 'D-38', dep: 'Creative', team: 'Marketing', kepentingan: 'Permintaan Dana', nominal: 408000, keperluan: 'Jumat Berkah', jenis: 'Transfer', catatan: '', nBukti: 1, status: 'Disetujui', approver: 'People & Operational Manager', oleh: 'Karyawan Demo', tglPutus: geserTgl(hari, -1), email: true },
+        { id: 'DN-D-2', ts: m(26), tanggal: geserTgl(hari, -1), nama: 'Alfina Chyrilla Puspita', idk: 'D-38', dep: 'Creative', team: 'Marketing', kepentingan: 'Permintaan Dana', nominal: 408000, keperluan: 'Jumat Berkah', jenis: 'Transfer', catatan: 'BRI 0123-01-000123-50-1 a.n. Alfina C. P.', nBukti: 1, status: 'Disetujui', approver: 'People & Operational Manager', oleh: 'Karyawan Demo', tglPutus: geserTgl(hari, -1), email: true,
+          tf: { status: 'Menunggu transfer', fat: 'Karyawan Demo', oleh: '', waktu: 0, catatan: '', nBukti: 0, boleh: true } },
         { id: 'DN-D-1', ts: m(50), tanggal: geserTgl(hari, -2), nama: 'Karyawan Demo', idk: 'DEMO', dep: 'People & Operations', team: 'Operasional', kepentingan: 'Pengembalian Dana', nominal: 73000, keperluan: 'Konsumsi rapat bulanan', jenis: 'Claim - Cash', catatan: '', nBukti: 1, status: 'Disetujui', approver: 'CEO', oleh: 'Moch. Irsyad', tglPutus: geserTgl(hari, -2), email: true },
       ];
     }
@@ -4756,6 +4948,7 @@
       return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer', 'Claim - Cash', 'Claim - Transfer'], maksFile: 5 },
         peran: { label: 'People & Operational Manager', jenis: 'manager', semuaTeam: true },
         saya: db.dn.filter(x => x.idk === 'DEMO').sort((p, q) => q.ts - p.ts).map(pub),
+        transfer: db.dn.filter(x => x.tf && x.tf.status === 'Menunggu transfer').map(pub),
         antrian: db.dn.filter(x => x.status === 'Menunggu').sort((p, q) => p.ts - q.ts).map(pub),
         riwayat: db.dn.filter(x => x.status !== 'Menunggu').sort((p, q) => q.ts - p.ts).map(pub) };
     };
@@ -4772,11 +4965,18 @@
       const x = dnCariD(b.id);
       if (b.keputusan === 'Ditolak' && !b.catatan) return fail('Tulis alasan penolakan supaya pemohon tahu.');
       Object.assign(x, { status: b.keputusan, approver: 'People & Operational Manager', oleh: user.nama, tglPutus: hari, catatanAp: b.catatan || '', email: true });
+      if (b.keputusan === 'Disetujui' && /transfer/i.test(x.jenis)) x.tf = { status: 'Menunggu transfer', fat: 'Karyawan Demo', oleh: '', waktu: 0, catatan: '', nBukti: 0, boleh: true };
       simpan(); return ok({ dana: dnDemo(), pesan: 'Permintaan dana ' + x.nama + ' ' + b.keputusan.toLowerCase() + '. Email terkirim ke pemohon dan accounting.' });
+    }
+    if (b.action === 'danaTransfer') {
+      const x = dnCariD(b.id);
+      x.tf = { status: 'Ditransfer', fat: 'Karyawan Demo', oleh: user.nama, waktu: Date.now(), catatan: b.catatan || '', nBukti: 1, boleh: false };
+      x.buktiTf = [b.bukti];
+      simpan(); return ok({ dana: dnDemo(), pesan: 'Bukti transfer ' + x.nama + ' tersimpan. Email bukti transfer terkirim ke pemohon.' });
     }
     if (b.action === 'danaFile') {
       const x = dnCariD(b.id);
-      let f = x.bukti && x.bukti[b.i];
+      let f = b.tf ? x.buktiTf && x.buktiTf[b.i] : x.bukti && x.bukti[b.i];
       if (!f) { const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 800);
         g.fillStyle = '#333'; g.font = '700 30px sans-serif'; g.fillText('NOTA (demo)', 200, 90); g.font = '24px sans-serif';
         g.fillText(x.keperluan.slice(0, 34), 60, 200); g.fillText('Total ' + rupiah(x.nominal), 60, 260); f = c.toDataURL('image/jpeg', .7); }
@@ -4823,6 +5023,20 @@
     }
     if (b.action === 'cashbonBukti') { const x = cbCari(b.id); return ok({ bukti: { tipe: /^data:application\/pdf/.test(x.bukti) ? 'application/pdf' : 'image/jpeg', dataUrl: x.bukti } }); }
     if (b.action === 'pengajuan') return ok(pgData());
+    if (b.action === 'rekeningSaya') return ok({ rekening: { bank: 'BCA', rekening: '103-052-3233', atasNama: user.nama } });
+    if (b.action === 'reimbTransfer') {
+      const x = db.pgj.find(y => y.id === b.id);
+      x.bayar = Object.assign({}, x.bayar, { status: 'Ditransfer', oleh: user.nama, waktu: Date.now(), catatan: b.catatan || '', adaBukti: true });
+      x.buktiTf = b.bukti; simpan();
+      return ok(Object.assign(pgData(), { pesan: 'Bukti transfer reimbursement ' + x.nama + ' tersimpan. Email bukti transfer terkirim ke karyawan.' }));
+    }
+    if (b.action === 'reimbBukti') {
+      const x = db.pgj.find(y => y.id === b.id);
+      let f = x.buktiTf;
+      if (!f) { const c = document.createElement('canvas'); c.width = 600; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 400);
+        g.fillStyle = '#333'; g.font = '700 28px sans-serif'; g.fillText('BUKTI TRANSFER (demo)', 120, 80); g.font = '22px sans-serif'; g.fillText(rupiah(x.nominal), 60, 180); f = c.toDataURL('image/jpeg', .7); }
+      return ok({ bukti: { tipe: 'image/jpeg', dataUrl: f } });
+    }
     if (b.action === 'ajukan') {
       if (!b.keterangan) return fail('Tulis alasan atau keterangan.');
       const reimb = b.jenis === 'Reimbursement';
@@ -4836,7 +5050,8 @@
       if (bentrok) return fail('Tanggal ini bentrok dengan pengajuan ' + bentrok.jenis + ' Anda (' + teksTgl(bentrok.mulai, bentrok.selesai) + ').');
       db.pgj.push({ id: 'PGJ-D-' + String(db.pgj.length + 1).padStart(4, '0'), idk: 'DEMO', nama: user.nama, management: user.management, jenis: b.jenis,
         mulai: b.mulai, selesai: reimb ? b.mulai : b.selesai, hari: reimb ? '' : (b.setengah ? 0.5 : list.length), nominal: reimb ? b.nominal : '',
-        ket: b.keterangan, status: 'Menunggu', catatan: '', diajukan: Date.now(), lampiran: b.lampiran ? 'https://drive.google.com/' : '' });
+        ket: b.keterangan, status: 'Menunggu', catatan: '', diajukan: Date.now(), lampiran: b.lampiran ? 'https://drive.google.com/' : '',
+        bayar: reimb ? { metode: b.bayar, status: '', fat: 'Nikki Ferdiana', oleh: '', waktu: 0, catatan: '', adaBukti: false } : null });
       simpan();
       return ok(Object.assign(pgData(), { pesan: 'Pengajuan ' + b.jenis.toLowerCase() + ' terkirim. Status: menunggu persetujuan.' }));
     }
@@ -4847,6 +5062,7 @@
       else {
         if (b.keputusan === 'Ditolak' && !b.catatan) return fail('Tulis alasan penolakan supaya karyawan tahu.');
         x.status = b.keputusan; x.catatan = b.catatan || '';
+        if (x.bayar && x.status === 'Disetujui' && x.bayar.metode === 'Transfer') x.bayar.status = 'Menunggu transfer';
         if (x.jenis === 'Ganti PIN' && x.status === 'Disetujui' && x.pinBaru) db.pin = x.pinBaru;
       }
       simpan();
@@ -5338,6 +5554,7 @@
       { judul: 'Jadwal kerja', isi: [['Jam kerja', '08:00–17:00'], ['Sabtu', '08:00–15:00'], ['Hari libur', 'Minggu']] },
       { judul: 'Rekening gaji', isi: [['Bank', 'BCA'], ['No. rekening', '••••••2921'], ['Atas nama', 'Karyawan Demo']] }] });
     if (b.action === 'absen') {
+      window.__demoAbsen = { akurasi: b.akurasi, lat: b.lat, lng: b.lng };
       const st = status(), now = new Date();
       const jalan = st.lembur && !st.lembur.selesai;
       if (b.jenis === 'Mulai Lembur' || b.jenis === 'Selesai Lembur') {
