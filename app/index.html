@@ -1189,7 +1189,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.8';
+  const VERSI = '4.9';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1231,18 +1231,38 @@
     muatTambah(1);
     try { return await apiKirim(action, data); } finally { muatTambah(-1); }
   }
+  // ---- pengukuran kecepatan: waktu tiap permintaan dicatat di HP, dikirim bersama permintaan berikutnya ----
+  const MT_KUNCI = 'absen_metrik_v1';
+  function mtCatat(aksi, ms, ok, srv) {
+    try {
+      const a = JSON.parse(localStorage.getItem(MT_KUNCI) || '[]');
+      a.push([aksi, Math.round(ms), Date.now(), ok ? 1 : 0, srv || 0]);
+      localStorage.setItem(MT_KUNCI, JSON.stringify(a.slice(-40)));
+    } catch (e) { /* abaikan */ }
+  }
+  function mtAmbil() {
+    try { const a = JSON.parse(localStorage.getItem(MT_KUNCI) || '[]'); localStorage.removeItem(MT_KUNCI); return a.length ? a.slice(-25) : null; }
+    catch (e) { return null; }
+  }
+  let mtBukaDicatat = false;
   async function apiKirim(action, data) {
     const body = Object.assign({ action: action, token: token }, data || {});
     let j;
     if (DEMO) {
       j = await demoApi(body);
     } else {
+      const m = token && action !== 'login' ? mtAmbil() : null;
+      if (m) body._m = m;
+      const t0 = performance.now();
       let res;
       try {
         res = await fetch(CFG.API_URL, { method: 'POST', redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-      } catch (e) { throw new Error('Tidak ada koneksi internet. Coba lagi.'); }
+      } catch (e) { if (m) m.forEach(x => mtCatat(x[0], x[1], x[3], x[4])); throw new Error('Tidak ada koneksi internet. Coba lagi.'); }
       try { j = await res.json(); } catch (e) { throw new Error('Server absen tidak merespons dengan benar. Hubungi HRD.'); }
+      mtCatat(action, performance.now() - t0, j && j.ok, j && j.ms);
+      // buka aplikasi sampai data absen terbaru pertama kali tampil
+      if (action === 'status' && !mtBukaDicatat) { mtBukaDicatat = true; mtCatat('buka aplikasi', performance.now(), j && j.ok, 0); }
     }
     if (j.now) offset = j.now - Date.now();
     if (!j.ok) {
