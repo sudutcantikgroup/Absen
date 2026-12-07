@@ -573,6 +573,30 @@
   /* ---------- live (laporan sesi live host) ---------- */
   .ico-in { width: 20px; height: 20px; vertical-align: -4px; margin-right: 8px; }
   .seg.wrap { flex-wrap: wrap; overflow: visible; }
+  /* Pengajuan: tab bagian */
+  .pg-seg { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 10px 0 8px; margin: 0 0 6px; gap: 5px; }
+  .pg-seg .chip { white-space: nowrap; flex: 0 0 auto; padding: 7px 11px; font-size: 13.5px; }
+  .pg-seg .chip b { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--bad, #c0392b); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+  .pg-seg .chip[aria-pressed="true"] b { background: #fff; color: var(--bad, #c0392b); }
+  #pgPanel:not([data-seg="ajukan"]) [data-pg="ajukan"],
+  #pgPanel:not([data-seg="saya"]) [data-pg="saya"],
+  #pgPanel:not([data-seg="setuju"]) [data-pg="setuju"],
+  #pgPanel:not([data-seg="transfer"]) [data-pg="transfer"],
+  #pgPanel:not([data-seg="riwayat"]) [data-pg="riwayat"] { display: none !important; }
+  #pgPanel[data-seg="ajukan"] > .stack:not(:has(> [data-pg="ajukan"])) { display: none; }
+  #pgPanel[data-seg="saya"] > .stack:not(:has(> [data-pg="saya"])) { display: none; }
+  #pgPanel[data-seg="setuju"] > .stack:not(:has(> [data-pg="setuju"])) { display: none; }
+  #pgPanel[data-seg="transfer"] > .stack:not(:has(> [data-pg="transfer"])) { display: none; }
+  #pgPanel[data-seg="riwayat"] > .stack:not(:has(> [data-pg="riwayat"])) { display: none; }
+  .pg-kosong { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+  .dn-jenis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dn-jenis .chip { white-space: normal; text-align: left; line-height: 1.25; padding: 9px 11px; min-height: 44px; }
+  .dn-jenis .grp { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 4px 0 -2px; }
+  .dn-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .dn-filter input { flex: 1 1 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 500; }
+  .dn-filter input:focus { border-color: var(--berry); outline: none; }
+  .dn-filter .chip { padding: 6px 11px; font-size: 13px; }
+  .dn-alih { background: #fff6e5; border-radius: 8px; padding: 6px 9px; font-size: 12.5px; color: #7a5200; margin-top: 6px; }
   .lv-lbl { font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
   .lv-jadwal { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .lv-jadwal li { display: flex; align-items: center; gap: 10px; }
@@ -805,24 +829,27 @@
   <div class="view hidden" id="v-pengajuan">
     <h1 class="page-title">Pengajuan</h1>
     <p class="page-sub">Ijin, sakit, cuti, reimbursement, cashbon, dan permintaan dana</p>
-    <div class="panel" style="padding-top:4px">
-      <div class="saldo">
+    <div class="panel" style="padding-top:4px" id="pgPanel" data-seg="ajukan">
+      <div class="seg pg-seg" id="pgSeg" role="tablist" aria-label="Bagian pengajuan"></div>
+      <div class="saldo" data-pg="ajukan">
         <div class="card"><div class="k">Sisa cuti tahunan</div><div class="v num" id="sCuti">–</div><div class="s" id="sCutiSub"></div></div>
         <div class="card"><div class="k">Saldo reimbursement</div><div class="v num" id="sReimb">–</div><div class="s" id="sReimbSub"></div></div>
       </div>
-      <div class="card hidden" id="rekapCard"></div>
-      <div class="jenis-grid" id="jenisGrid"></div>
+      <div class="jenis-grid" id="jenisGrid" data-pg="ajukan"></div>
+      <div class="card hidden" id="rekapCard" data-pg="ajukan"></div>
+
+      <div data-pg="saya">
+        <h2 class="sec">Pengajuan saya</h2>
+        <ul class="reqs" id="pgList"></ul>
+      </div>
+      <div id="pgAntrianWrap" class="stack hidden" data-pg="setuju">
+        <h2 class="sec">Ijin, sakit, cuti &amp; reimbursement <span id="pgAntrianJml"></span></h2>
+        <ul class="reqs" id="pgAntrian"></ul>
+      </div>
       <div id="pgTfWrap" class="stack"></div>
       <div id="cbWrap" class="stack"></div>
       <div id="dnWrap" class="stack"></div>
-
-      <div id="pgAntrianWrap" class="stack hidden">
-        <h2 class="sec">Menunggu persetujuan Anda <span id="pgAntrianJml"></span></h2>
-        <ul class="reqs" id="pgAntrian"></ul>
-      </div>
-
-      <h2 class="sec">Pengajuan saya</h2>
-      <ul class="reqs" id="pgList"></ul>
+      <div id="pgKosong" class="hidden"></div>
       <div style="height:8px"></div>
     </div>
   </div>
@@ -1022,7 +1049,10 @@
           <button type="button" class="chip" data-v="Pengembalian Dana" aria-pressed="false">Pengembalian dana</button>
         </div>
       </div>
-      <label class="field">Jenis pembayaran<select id="dnJenis"></select></label>
+      <div class="field"><span>Jenis pembayaran</span>
+        <input type="hidden" id="dnJenis">
+        <div class="dn-jenis" id="dnJenisPil" role="radiogroup" aria-label="Jenis pembayaran"></div>
+      </div>
       <p class="dn-hint" id="dnJenisInfo"></p>
       <label class="field">Nominal
         <div class="rp"><span>Rp</span><input id="dnNominal" inputmode="numeric" autocomplete="off" placeholder="0"></div>
@@ -1159,7 +1189,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.7';
+  const VERSI = '4.8';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -2123,6 +2153,42 @@
     b.classList.toggle('hidden', !n);
   }
 
+  // ---- tab bagian halaman Pengajuan ----
+  let pgSeg = null, pgSegDipilih = false;   // pilihan diingat selama aplikasi terbuka
+  const PG_SEG = [['ajukan', 'Ajukan'], ['setuju', 'Setujui'], ['transfer', 'Transfer'], ['saya', 'Saya'], ['riwayat', 'Riwayat']];
+  function pgSegHitung() {
+    const cb = pg && pg.cashbon;
+    const setuju = ((pg && pg.antrian) || []).length + (cb ? (cb.antrianManager || []).length : 0) + (dn ? (dn.antrian || []).filter(x => x.boleh).length : 0);
+    const transfer = ((pg && pg.reimbTransfer) || []).length + (cb ? (cb.antrianFat || []).length : 0) + (dn ? (dn.transfer || []).length : 0);
+    return { setuju: setuju, transfer: transfer };
+  }
+  function pgSegAtur() {
+    const panel = $('pgPanel');
+    const ada = s => s === 'ajukan' || s === 'saya' || !!panel.querySelector('[data-pg="' + s + '"]:not(.hidden)');
+    const n = pgSegHitung();
+    const segs = PG_SEG.filter(x => ada(x[0]));
+    if (!pgSegDipilih) pgSeg = n.setuju ? 'setuju' : n.transfer ? 'transfer' : 'ajukan';
+    if (!segs.some(x => x[0] === pgSeg)) pgSeg = 'ajukan';
+    const label = x => x[0] === 'setuju' && dn && !dn.peran && dn.lihat && !(pg && pg.penyetuju) && !(pg && pg.cashbon && pg.cashbon.manager) ? 'Pantau' : x[1];
+    $('pgSeg').innerHTML = segs.map(x => '<button type="button" class="chip" role="tab" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === pgSeg) + '">' + label(x) +
+        (n[x[0]] ? '<b>' + (n[x[0]] > 99 ? '99+' : n[x[0]]) + '</b>' : '') + '</button>').join('');
+    panel.dataset.seg = pgSeg;
+    const aktif = $('pgSeg').querySelector('[aria-pressed="true"]');
+    if (aktif) { const bar = $('pgSeg'); const kiri = aktif.offsetLeft - bar.offsetLeft; if (kiri < bar.scrollLeft || kiri + aktif.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, kiri - 16); }
+    const isi = Array.from(panel.querySelectorAll('[data-pg="' + pgSeg + '"]')).some(el => !el.classList.contains('hidden') && el.textContent.trim());
+    const k = $('pgKosong');
+    k.className = isi ? 'hidden' : 'pg-kosong';
+    k.textContent = isi ? '' : pgSeg === 'riwayat' ? 'Belum ada riwayat.' : 'Tidak ada yang perlu ditangani. 👍';
+  }
+  function pgSegSet(s, dariUser) {
+    pgSeg = s;
+    if (dariUser) pgSegDipilih = true;
+    pgSegAtur();
+    const top = $('pgSeg').getBoundingClientRect().top + window.scrollY - 4;
+    if (dariUser && window.scrollY > top) window.scrollTo(0, top);
+  }
+  $('pgSeg').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (b) pgSegSet(b.dataset.seg, true); });
+
   async function muatPengajuan() {
     if (!pg) $('pgList').innerHTML = '<li class="empty-state small">Memuat…</li>';
     muatDana();
@@ -2142,17 +2208,18 @@
     tampilRekap(r.rekap, r.saldo && r.saldo.lembur);
 
     const ant = r.antrian || [];
-    $('pgAntrianWrap').classList.toggle('hidden', !r.penyetuju);
+    $('pgAntrianWrap').classList.toggle('hidden', !r.penyetuju || !ant.length);
     $('pgAntrianJml').textContent = ant.length ? '(' + ant.length + ')' : '';
     $('pgAntrian').innerHTML = ant.length ? ant.map(x => itemPg(x, true)).join('')
       : '<li class="empty-state small">Tidak ada pengajuan yang menunggu.</li>';
     $('pgList').innerHTML = (r.pengajuan || []).length ? r.pengajuan.map(x => itemPg(x, false)).join('')
-      : '<li class="empty-state small">Belum ada pengajuan. Pilih salah satu jenis di atas untuk mengajukan.</li>';
+      : '<li class="empty-state small">Belum ada pengajuan. Buka tab Ajukan untuk mengajukan.</li>';
     tampilCashbon(r.cashbon);
     tampilReimbTf(r.reimbTransfer);
     const cbT = r.cashbon ? (r.cashbon.antrianManager || []).length + (r.cashbon.antrianFat || []).length : 0;
     pgBadgeDasar = ant.length + cbT + (r.reimbTransfer || []).length;
     setBadge(pgBadgeDasar + dnJmlBoleh());
+    pgSegAtur();
   }
 
   function teksTelat(tl, judul) {
@@ -2212,7 +2279,7 @@
   function tampilReimbTf(list) {
     const w = $('pgTfWrap');
     if (!list || !list.length) { w.innerHTML = ''; return; }
-    w.innerHTML = '<div class="cb-sec"><h2 class="sec">Reimbursement menunggu bukti transfer <span>(' + list.length + ')</span></h2>' +
+    w.innerHTML = '<div class="cb-sec" data-pg="transfer"><h2 class="sec">Reimbursement menunggu bukti transfer <span>(' + list.length + ')</span></h2>' +
       '<p class="dn-hint">Sudah disetujui HRD. Transfer ke rekening karyawan lalu unggah bukti transfernya.</p>' +
       list.map(x => '<div class="cb-card"><div class="cb-top"><div><b class="num">' + rupiah(x.nominal) + '</b><div class="who">' + esc(x.nama) +
         (x.management ? ' · ' + esc(x.management) : '') + '</div></div><span class="tag warn">Menunggu transfer</span></div>' +
@@ -2342,14 +2409,16 @@
     cbData = c;
     const w = $('cbWrap');
     if (!c) { w.innerHTML = ''; return; }
-    const sec = (judul, list, mode, kosong) => '<div class="cb-sec"><h2 class="sec">' + judul + (list.length ? ' <span>(' + list.length + ')</span>' : '') + '</h2>' +
+    const SEG = { manager: 'setuju', fat: 'transfer', saya: 'saya', tim: 'riwayat' };
+    const sec = (judul, list, mode, kosong) => '<div class="cb-sec" data-pg="' + SEG[mode] + '"><h2 class="sec">' + judul + (list.length ? ' <span>(' + list.length + ')</span>' : '') + '</h2>' +
       (list.length ? list.map(x => cbKartu(x, mode)).join('') : '<p class="empty-state small">' + kosong + '</p>') + '</div>';
     let h = '';
-    if (c.manager) h += sec('Cashbon menunggu persetujuan Anda', c.antrianManager || [], 'manager', 'Tidak ada cashbon yang menunggu.');
-    if (c.fat) h += sec('Cashbon siap ditransfer', c.antrianFat || [], 'fat', 'Tidak ada cashbon yang perlu ditransfer.');
+    if (c.manager && (c.antrianManager || []).length) h += sec('Cashbon menunggu persetujuan Anda', c.antrianManager || [], 'manager', '');
+    if (c.fat && (c.antrianFat || []).length) h += sec('Cashbon siap ditransfer', c.antrianFat || [], 'fat', '');
     if ((c.saya || []).length) h += sec('Cashbon saya', c.saya, 'saya', '');
     if ((c.manager || c.fat) && (c.tim || []).length) h += sec('Cashbon tim terbaru', c.tim, 'tim', '');
     w.innerHTML = h;
+    if (pg) pgSegAtur();
   }
 
   // ---- ajukan ----
@@ -2386,7 +2455,7 @@
     cbProses = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Mengirim…';
     try {
       const r = await api('cashbonAjukan', { nominal: angkaCb(), cicilan: Number($('cbCicilan').value), alasan: $('cbAlasan').value.trim() });
-      tutupCashbon(); tampilPengajuan(r); toast(r.pesan, 5000);
+      tutupCashbon(); pgSegSet('saya', true); tampilPengajuan(r); toast(r.pesan, 5000);
     } catch (err) { msg.textContent = err.message; msg.classList.remove('hidden'); }
     finally { cbProses = false; btn.disabled = false; btn.textContent = 'Ajukan cashbon'; }
   });
@@ -2483,12 +2552,16 @@
   // ================= PERMINTAAN DANA (MONEY REQUEST) =================
   let dn = null, dnLamp = [], dnProses = false, dnKepPilih = 'Permintaan Dana';
   const DN_TAG = { Menunggu: 'warn', Disetujui: 'good', Ditolak: 'bad', Dibatalkan: '' };
-  const DN_JENIS_INFO = {
-    'Cash': 'Uang tunai diambil dari kas. Nota bisa dilampirkan setelah belanja.',
-    'Transfer': 'Ditransfer FAT ke rekening tujuan. Tulis bank, nomor rekening, dan atas nama di catatan.',
-    'Claim - Cash': 'Anda sudah membayar dengan uang sendiri, diganti tunai. Wajib melampirkan nota.',
-    'Claim - Transfer': 'Anda sudah membayar dengan uang sendiri, diganti lewat transfer. Wajib melampirkan nota.',
-  };
+  function dnJenisInfo(j) {
+    if (!j) return '';
+    const oleh = (j.match(/oleh (.+)$/) || [])[1];
+    const siapa = oleh ? oleh : 'FAT';
+    if (j === 'Cash') return 'Uang tunai diambil dari kas. Nota bisa dilampirkan setelah belanja.';
+    if (j === 'Claim - Cash') return 'Anda sudah membayar dengan uang sendiri, diganti tunai. Wajib melampirkan nota.';
+    if (/^Claim/.test(j)) return 'Anda sudah membayar dengan uang sendiri, diganti lewat transfer oleh ' + siapa + '. Wajib melampirkan nota. Tulis rekening Anda di catatan.';
+    return 'Ditransfer oleh ' + siapa + ' ke rekening tujuan. Tulis bank, nomor rekening, dan atas nama di catatan.' +
+      (oleh ? ' Bila ' + oleh.replace(/\s*\(.*\)/, '') + ' sedang cuti, ijin, atau sakit, tugas transfernya otomatis dialihkan.' : '');
+  }
   function dnJmlBoleh() { return dn ? (dn.antrian || []).filter(x => x.boleh).length + (dn.transfer || []).length : 0; }
   async function muatDana() {
     if (!dn) $('dnWrap').innerHTML = '<div class="muat-kecil"><span class="spin"></span>Memuat permintaan dana…</div>';
@@ -2509,12 +2582,15 @@
       isi += '<div class="cb-note">' + esc(x.status) + ' oleh ' + esc(x.oleh || x.approver || '–') + (x.oleh && x.approver ? ' (' + esc(x.approver) + ')' : '') +
         (x.tglPutus ? ', ' + esc(teksTgl(x.tglPutus)) : '') + (x.catatanAp ? '<br>Catatan: ' + esc(x.catatanAp) : '') + '</div>';
     }
-    if (x.tf && x.tf.status === 'Menunggu transfer') isi += '<div class="cb-note">Menunggu bukti transfer dari <b>' + esc(x.tf.fat || 'FAT') + '</b>.</div>';
+    if (x.tf && x.tf.status === 'Menunggu transfer') isi += '<div class="cb-note">Menunggu bukti transfer dari <b>' + esc(x.tf.fat || 'FAT') + '</b>.' +
+      (x.tf.ingat && x.tf.ingat.terakhir ? '<br>Terakhir diingatkan ' + esc(x.tf.ingat.terakhir) + '.' : '') + '</div>';
+    if (x.tf && x.tf.dialihkan) isi += '<div class="dn-alih">Dialihkan dari ' + esc(x.tf.dialihkan.dari) + (x.tf.dialihkan.alasan ? ' (hari ini ' + esc(x.tf.dialihkan.alasan) + ')' : '') + '.</div>';
     if (x.tf && x.tf.status === 'Ditransfer') isi += '<div class="cb-note">Ditransfer ' + cbTglJam(x.tf.waktu) + ' oleh ' + esc(x.tf.oleh || '–') + (x.tf.catatan ? '<br>Catatan: ' + esc(x.tf.catatan) : '') + '</div>';
     if (mode === 'saya' && x.status === 'Menunggu') isi += '<div class="cb-note">Menunggu persetujuan ' + (x.team === 'Marketing' || dn.team === 'Marketing' ? 'CEO, Manager, atau FAT.' : 'CEO atau Manager.') + '</div>';
     if (mode === 'antrian' && !x.boleh && x.alasan) isi += '<div class="cb-note">' + esc(x.alasan) + '</div>';
     const tombol = [];
     if (mode === 'saya' && x.status === 'Menunggu') tombol.push('<button class="link-btn" type="button" data-dn="batal" data-id="' + esc(x.id) + '">Batalkan</button>');
+    if (mode === 'saya' && x.tf && x.tf.ingat && x.tf.ingat.boleh) tombol.push('<button class="btn sm" type="button" data-dn="ingat" data-id="' + esc(x.id) + '" style="margin-left:auto">🔔 Ingatkan finance</button>');
     if (x.nBukti) tombol.push('<button class="link-btn" type="button" data-dn="nota" data-id="' + esc(x.id) + '">Lihat nota' + (x.nBukti > 1 ? ' (' + x.nBukti + ')' : '') + '</button>');
     if (x.tf && x.tf.nBukti) tombol.push('<button class="link-btn" type="button" data-dn="buktiTf" data-id="' + esc(x.id) + '">Lihat bukti transfer</button>');
     if (x.tf && x.tf.boleh && mode !== 'tinjau') tombol.push('<button class="btn sm ok" type="button" data-dn="transfer" data-id="' + esc(x.id) + '" style="margin-left:auto">Unggah bukti transfer</button>');
@@ -2522,44 +2598,68 @@
     if (tombol.length) isi += '<div class="cb-acts">' + tombol.join('') + '</div>';
     return '<div class="cb-card">' + isi + '</div>';
   }
+  let dnRw = { f: 'semua', q: '', n: 15 };
+  function dnRiwayatList() {
+    const q = dnRw.q.trim().toLowerCase();
+    const cocok = x => (dnRw.f === 'semua' || (dnRw.f === 'belumtf' ? x.tf && x.tf.status === 'Menunggu transfer' : x.status === dnRw.f)) &&
+      (!q || [x.nama, x.keperluan, x.jenis, x.dep, String(x.nominal)].join(' ').toLowerCase().indexOf(q) >= 0);
+    const l = ((dn && dn.riwayat) || []).filter(cocok);
+    return (l.length ? l.slice(0, dnRw.n).map(x => dnKartu(x, 'riwayat')).join('') : '<p class="empty-state small">Tidak ada yang cocok.</p>') +
+      (l.length > dnRw.n ? '<button class="btn quiet" type="button" data-dn-lagi>Tampilkan ' + Math.min(15, l.length - dnRw.n) + ' lagi (sisa ' + (l.length - dnRw.n) + ')</button>' : '');
+  }
   function tampilDana(d) {
     dn = d;
     const w = $('dnWrap');
     if (!d) { w.innerHTML = ''; return; }
     let h = '';
     if ((d.transfer || []).length) {
-      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana menunggu bukti transfer <span>(' + d.transfer.length + ')</span></h2>' +
+      h += '<div class="cb-sec" data-pg="transfer"><h2 class="sec">Permintaan dana menunggu bukti transfer <span>(' + d.transfer.length + ')</span></h2>' +
         '<p class="dn-hint">Sudah disetujui. Transfer ke pemohon lalu unggah bukti transfernya.</p>' + d.transfer.map(x => dnKartu(x, 'tf')).join('') + '</div>';
     }
     if (d.peran) {
       const ant = d.antrian || [];
-      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana menunggu persetujuan' + (ant.length ? ' <span>(' + ant.length + ')</span>' : '') + '</h2>' +
+      if (ant.length) h += '<div class="cb-sec" data-pg="setuju"><h2 class="sec">Permintaan dana <span>(' + ant.length + ')</span></h2>' +
         (d.peran.semuaTeam ? '' : '<p class="dn-hint">Anda menyetujui team Marketing. Team Operasional diputuskan CEO atau Manager.</p>') +
-        (ant.length ? ant.slice().sort((a, b) => (b.boleh - a.boleh) || (a.ts - b.ts)).map(x => dnKartu(x, 'antrian')).join('')
-          : '<p class="empty-state small">Tidak ada permintaan dana yang menunggu.</p>') + '</div>';
+        ant.slice().sort((a, b) => (b.boleh - a.boleh) || (a.ts - b.ts)).map(x => dnKartu(x, 'antrian')).join('') + '</div>';
     }
     if (!d.peran && d.lihat) {
       const ant = d.antrian || [];
-      h += '<div class="cb-sec"><h2 class="sec">Permintaan dana menunggu persetujuan' + (ant.length ? ' <span>(' + ant.length + ')</span>' : '') + '</h2>' +
-        '<p class="dn-hint">Anda melihat permintaan Cash dan Claim - Cash, serta Transfer dari management Store yang Anda transfer. Persetujuan oleh CEO, Manager, atau FAT.</p>' +
-        (ant.length ? ant.map(x => dnKartu(x, 'antrian')).join('') : '<p class="empty-state small">Tidak ada permintaan tunai yang menunggu.</p>') + '</div>';
+      if (ant.length) h += '<div class="cb-sec" data-pg="setuju"><h2 class="sec">Permintaan dana menunggu persetujuan <span>(' + ant.length + ')</span></h2>' +
+        '<p class="dn-hint">Anda melihat permintaan Cash dan Claim - Cash, serta Transfer yang Anda transfer. Persetujuan oleh CEO, Manager, atau FAT.</p>' +
+        ant.map(x => dnKartu(x, 'antrian')).join('') + '</div>';
     }
-    if ((d.saya || []).length) h += '<div class="cb-sec"><h2 class="sec">Permintaan dana saya</h2>' + d.saya.slice(0, 10).map(x => dnKartu(x, 'saya')).join('') + '</div>';
+    if ((d.saya || []).length) h += '<div class="cb-sec" data-pg="saya"><h2 class="sec">Permintaan dana saya</h2>' + d.saya.slice(0, 10).map(x => dnKartu(x, 'saya')).join('') + '</div>';
     if ((d.peran || d.lihat) && (d.riwayat || []).length) {
-      h += '<details class="dn-riwayat cb-sec"' + (d.peran ? '' : ' open') + '><summary>' + (d.peran ? 'Keputusan permintaan dana' : 'Permintaan dana Anda tangani') +
-        ' 30 hari terakhir (' + d.riwayat.length + ')</summary>' +
-        d.riwayat.map(x => dnKartu(x, 'riwayat')).join('') + '</details>';
+      const n = f => f === 'semua' ? d.riwayat.length : d.riwayat.filter(x => f === 'belumtf' ? x.tf && x.tf.status === 'Menunggu transfer' : x.status === f).length;
+      h += '<div class="cb-sec" data-pg="riwayat"><h2 class="sec">' + (d.peran ? 'Keputusan permintaan dana' : 'Permintaan dana Anda tangani') + ' <span>· 30 hari</span></h2>' +
+        '<div class="dn-filter"><input type="search" id="dnRwCari" placeholder="Cari nama, keperluan, nominal…" value="' + esc(dnRw.q) + '">' +
+        [['semua', 'Semua'], ['Disetujui', 'Disetujui'], ['Ditolak', 'Ditolak'], ['belumtf', 'Belum ditransfer']].filter(f => f[0] === 'semua' || n(f[0]))
+          .map(f => '<button type="button" class="chip" data-dn-f="' + f[0] + '" aria-pressed="' + (dnRw.f === f[0]) + '">' + f[1] + ' (' + n(f[0]) + ')</button>').join('') +
+        '</div><div id="dnRwList">' + dnRiwayatList() + '</div></div>';
     }
     w.innerHTML = h;
     setBadge(pgBadgeDasar + dnJmlBoleh());
+    pgSegAtur();
   }
+  $('dnWrap').addEventListener('input', e => {
+    if (e.target.id !== 'dnRwCari') return;
+    dnRw.q = e.target.value; dnRw.n = 15; $('dnRwList').innerHTML = dnRiwayatList();
+  });
+  $('dnWrap').addEventListener('click', e => {
+    const f = e.target.closest('[data-dn-f]');
+    if (f) { dnRw.f = f.dataset.dnF; dnRw.n = 15; f.parentNode.querySelectorAll('[data-dn-f]').forEach(c => c.setAttribute('aria-pressed', String(c === f))); $('dnRwList').innerHTML = dnRiwayatList(); return; }
+    if (e.target.closest('[data-dn-lagi]')) { dnRw.n += 15; $('dnRwList').innerHTML = dnRiwayatList(); }
+  });
 
   // ---- ajukan ----
   function bukaDana() {
-    const o = (dn && dn.opsi) || { jenis: ['Cash', 'Transfer', 'Claim - Cash', 'Claim - Transfer'] };
+    const o = (dn && dn.opsi) || { jenis: ['Cash', 'Transfer oleh Nikki', 'Transfer oleh Meysha (SCM)', 'Claim - Cash', 'Claim - Transfer oleh Nikki', 'Claim - Transfer oleh Meysha (SCM)'] };
     dnKepPilih = 'Permintaan Dana'; dnLamp = [];
     $('dnKep').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === dnKepPilih)));
-    $('dnJenis').innerHTML = '<option value="">Pilih jenis pembayaran</option>' + o.jenis.map(j => '<option>' + esc(j) + '</option>').join('');
+    $('dnJenis').value = '';
+    const grp = j => /^Claim/.test(j) ? 'Claim (sudah bayar sendiri)' : 'Minta dana';
+    $('dnJenisPil').innerHTML = o.jenis.map((j, i) => (i === 0 || grp(j) !== grp(o.jenis[i - 1]) ? '<div class="grp">' + grp(j) + '</div>' : '') +
+      '<button type="button" class="chip" role="radio" data-v="' + esc(j) + '" aria-pressed="false">' + esc(j.replace(/^Claim - /, '')) + '</button>').join('');
     ['dnNominal', 'dnKeperluan', 'dnCatatan'].forEach(i => { $(i).value = ''; });
     $('dnTanggal').value = hariIniStr();
     $('dnMsg').classList.add('hidden');
@@ -2572,7 +2672,8 @@
   function tutupDana() { $('dnFormWrap').classList.add('hidden'); document.body.style.overflow = ''; dnLamp = []; }
   function dnJenisUbah() {
     const j = $('dnJenis').value;
-    $('dnJenisInfo').textContent = DN_JENIS_INFO[j] || '';
+    $('dnJenisInfo').textContent = dnJenisInfo(j);
+    $('dnJenisPil').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === j)));
     $('dnJenisInfo').classList.toggle('hidden', !j);
     const wajib = /^Claim/.test(j);
     $('dnLampLbl').innerHTML = 'Nota / bukti <span class="opt">' + (wajib ? '(wajib, maksimal 5 file)' : '(opsional, maksimal 5 file)') + '</span>';
@@ -2601,7 +2702,7 @@
     dnKepPilih = c.dataset.v;
     $('dnKep').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
   });
-  $('dnJenis').addEventListener('change', dnJenisUbah);
+  $('dnJenisPil').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; $('dnJenis').value = c.dataset.v; dnJenisUbah(); });
   $('dnKamera').addEventListener('change', dnPilihFile);
   $('dnFile').addEventListener('change', dnPilihFile);
   $('dnPrev').addEventListener('click', e => { const b = e.target.closest('[data-hapus]'); if (b) { dnLamp.splice(Number(b.dataset.hapus), 1); dnTampilLamp(); } });
@@ -2614,7 +2715,7 @@
     const msg = $('dnMsg'), btn = $('dnKirim'), salah = (t, el) => { msg.textContent = t; msg.classList.remove('hidden'); if (el) $(el).focus(); };
     msg.classList.add('hidden');
     const jenis = $('dnJenis').value;
-    if (!jenis) return salah('Pilih jenis pembayaran.', 'dnJenis');
+    if (!jenis) return salah('Pilih jenis pembayaran.', 'dnJenisPil');
     if (angkaDn() < 1000) return salah('Isi nominal.', 'dnNominal');
     if ($('dnKeperluan').value.trim().length < 3) return salah('Tuliskan keperluan pembayarannya.', 'dnKeperluan');
     if (/^Claim/.test(jenis) && !dnLamp.length) return salah('Claim wajib melampirkan foto nota / bukti pembayaran.');
@@ -2622,7 +2723,7 @@
     try {
       const r = await api('danaAjukan', { kepentingan: dnKepPilih, jenis: jenis, nominal: angkaDn(), keperluan: $('dnKeperluan').value.trim(),
         tanggal: $('dnTanggal').value, catatan: $('dnCatatan').value.trim(), lampiran: dnLamp.map(f => f.data) });
-      tutupDana(); tampilDana(r.dana); toast(r.pesan, 5000);
+      tutupDana(); pgSegSet('saya', true); tampilDana(r.dana); toast(r.pesan, 5000);
     } catch (err) { salah(err.message); }
     finally { dnProses = false; btn.disabled = false; btn.textContent = 'Kirim permintaan'; }
   });
@@ -2659,6 +2760,12 @@
       };
       $('caSetuju').addEventListener('click', () => putus('Disetujui'));
       $('caTolak').addEventListener('click', () => putus('Ditolak'));
+      return;
+    }
+    if (jenis === 'ingat') {
+      btn.disabled = true;
+      try { const r = await api('danaIngatkan', { id: id }); tampilDana(r.dana); toast(r.pesan, 5000); }
+      catch (err) { toast(err.message, 6000); btn.disabled = false; }
       return;
     }
     if (jenis === 'nota') dnLihatNota(x, false);
@@ -2898,7 +3005,7 @@
         setengah: formJenis === 'Ijin' && $('fSetengah').checked, nominal: angkaNominal(),
         keterangan: $('fKet').value.trim(), lampiran: lampiran ? lampiran.data : '', bayar: reimb ? fBayarPilih : '',
       });
-      tutupForm(); tampilPengajuan(r); toast(r.pesan, 4500);
+      tutupForm(); pgSegSet('saya', true); tampilPengajuan(r); toast(r.pesan, 4500);
       if (navigator.vibrate) navigator.vibrate(60);
     } catch (err) { gagal(err.message); }
     finally { mengajukan = false; btn.disabled = false; btn.textContent = 'Kirim pengajuan'; }
@@ -4929,9 +5036,11 @@
       const m = n => Date.now() - n * 36e5;
       db.dn = [
         { id: 'DN-D-4', ts: m(1), tanggal: hari, nama: 'Yovi Rahmania Masada', idk: 'D-08', dep: 'Live Streamer', team: 'Marketing', kepentingan: 'Permintaan Dana', nominal: 150000, keperluan: 'Beli properti live (ring light kecil)', jenis: 'Claim - Cash', catatan: '', nBukti: 2, status: 'Menunggu' },
-        { id: 'DN-D-3', ts: m(3), tanggal: hari, nama: 'Feni Jayanti', idk: 'D-04', dep: 'Purchasing', team: 'Operasional', kepentingan: 'Permintaan Dana', nominal: 845355, keperluan: 'Payment brasov scm', jenis: 'Transfer', catatan: 'BCA 0331234567 a.n. PT Brasov Indonesia', nBukti: 1, status: 'Menunggu' },
-        { id: 'DN-D-2', ts: m(26), tanggal: geserTgl(hari, -1), nama: 'Alfina Chyrilla Puspita', idk: 'D-38', dep: 'Creative', team: 'Marketing', kepentingan: 'Permintaan Dana', nominal: 408000, keperluan: 'Jumat Berkah', jenis: 'Transfer', catatan: 'BRI 0123-01-000123-50-1 a.n. Alfina C. P.', nBukti: 1, status: 'Disetujui', approver: 'People & Operational Manager', oleh: 'Karyawan Demo', tglPutus: geserTgl(hari, -1), email: true,
-          tf: { status: 'Menunggu transfer', fat: 'Karyawan Demo', oleh: '', waktu: 0, catatan: '', nBukti: 0, boleh: true } },
+        { id: 'DN-D-3', ts: m(3), tanggal: hari, nama: 'Feni Jayanti', idk: 'D-04', dep: 'Purchasing', team: 'Operasional', kepentingan: 'Permintaan Dana', nominal: 845355, keperluan: 'Payment brasov scm', jenis: 'Transfer oleh Nikki', catatan: 'BCA 0331234567 a.n. PT Brasov Indonesia', nBukti: 1, status: 'Menunggu' },
+        { id: 'DN-D-2', ts: m(26), tanggal: geserTgl(hari, -1), nama: 'Alfina Chyrilla Puspita', idk: 'D-38', dep: 'Creative', team: 'Marketing', kepentingan: 'Permintaan Dana', nominal: 408000, keperluan: 'Jumat Berkah', jenis: 'Transfer oleh Nikki', catatan: 'BRI 0123-01-000123-50-1 a.n. Alfina C. P.', nBukti: 1, status: 'Disetujui', approver: 'People & Operational Manager', oleh: 'Karyawan Demo', tglPutus: geserTgl(hari, -1), email: true,
+          tf: { status: 'Menunggu transfer', fat: 'Karyawan Demo', oleh: '', waktu: 0, catatan: '', nBukti: 0, boleh: true, dialihkan: { dari: 'Nikki Ayu', alasan: 'cuti' } } },
+        { id: 'DN-D-0', ts: m(30), tanggal: geserTgl(hari, -1), nama: 'Karyawan Demo', idk: 'DEMO', dep: 'Purchasing', team: 'Operasional', kepentingan: 'Permintaan Dana', nominal: 1250000, keperluan: 'Payment supplier kemasan', jenis: 'Transfer oleh Meysha (SCM)', catatan: 'Mandiri 1230004567890 a.n. CV Kemas Jaya', nBukti: 1, status: 'Disetujui', approver: 'CEO', oleh: 'Moch. Irsyad', tglPutus: geserTgl(hari, -1), email: true,
+          tf: { status: 'Menunggu transfer', fat: 'Meysha', oleh: '', waktu: 0, catatan: '', nBukti: 0, boleh: false, ingat: { terakhir: '', boleh: true } } },
         { id: 'DN-D-1', ts: m(50), tanggal: geserTgl(hari, -2), nama: 'Karyawan Demo', idk: 'DEMO', dep: 'People & Operations', team: 'Operasional', kepentingan: 'Pengembalian Dana', nominal: 73000, keperluan: 'Konsumsi rapat bulanan', jenis: 'Claim - Cash', catatan: '', nBukti: 1, status: 'Disetujui', approver: 'CEO', oleh: 'Moch. Irsyad', tglPutus: geserTgl(hari, -2), email: true },
       ];
     }
@@ -4940,15 +5049,15 @@
       if (localStorage.getItem('demo_kasir')) {
         const tunai = x => /cash/i.test(x.jenis);
         const pk = x => Object.assign({}, x, { boleh: false, alasan: x.status === 'Menunggu' ? 'Hanya dilihat. Disetujui oleh CEO, Manager' + (x.team === 'Marketing' ? ', atau FAT.' : '.') : '' });
-        return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer', 'Claim - Cash', 'Claim - Transfer'], maksFile: 5 },
+        return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer oleh Nikki', 'Transfer oleh Meysha (SCM)', 'Claim - Cash', 'Claim - Transfer oleh Nikki', 'Claim - Transfer oleh Meysha (SCM)'], maksFile: 5 },
           peran: null, lihat: { label: 'Kasir', jenis: 'Cash & Claim - Cash' }, saya: [],
           antrian: db.dn.filter(x => tunai(x) && x.status === 'Menunggu').map(pk),
           riwayat: db.dn.filter(x => tunai(x) && x.status !== 'Menunggu' && x.status !== 'Dibatalkan').map(pk) };
       }
-      return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer', 'Claim - Cash', 'Claim - Transfer'], maksFile: 5 },
+      return { team: 'Operasional', opsi: { kepentingan: ['Permintaan Dana', 'Pengembalian Dana'], jenis: ['Cash', 'Transfer oleh Nikki', 'Transfer oleh Meysha (SCM)', 'Claim - Cash', 'Claim - Transfer oleh Nikki', 'Claim - Transfer oleh Meysha (SCM)'], maksFile: 5 },
         peran: { label: 'People & Operational Manager', jenis: 'manager', semuaTeam: true },
         saya: db.dn.filter(x => x.idk === 'DEMO').sort((p, q) => q.ts - p.ts).map(pub),
-        transfer: db.dn.filter(x => x.tf && x.tf.status === 'Menunggu transfer').map(pub),
+        transfer: db.dn.filter(x => x.tf && x.tf.status === 'Menunggu transfer' && x.tf.boleh).map(pub),
         antrian: db.dn.filter(x => x.status === 'Menunggu').sort((p, q) => p.ts - q.ts).map(pub),
         riwayat: db.dn.filter(x => x.status !== 'Menunggu').sort((p, q) => q.ts - p.ts).map(pub) };
     };
@@ -4959,6 +5068,12 @@
       db.dn.push({ id: 'DN-D-' + (db.dn.length + 1), ts: Date.now(), tanggal: b.tanggal, nama: user.nama, idk: 'DEMO', dep: 'People & Operations', team: 'Operasional', kepentingan: b.kepentingan,
         nominal: b.nominal, keperluan: b.keperluan, jenis: b.jenis, catatan: b.catatan, nBukti: (b.lampiran || []).length, status: 'Menunggu', bukti: b.lampiran || [] });
       simpan(); return ok({ dana: dnDemo(), pesan: 'Permintaan dana ' + rupiah(b.nominal) + ' terkirim. Menunggu persetujuan CEO atau Manager.' });
+    }
+    if (b.action === 'danaIngatkan') {
+      const x = dnCariD(b.id), j = new Date();
+      if (x.tf.ingat.jam && Date.now() - x.tf.ingat.jam < 30 * 6e4) return fail('Finance sudah diingatkan pukul ' + x.tf.ingat.terakhir.slice(-5) + '. Bisa diingatkan lagi setelah 30 menit.');
+      x.tf.ingat = { boleh: true, jam: Date.now(), terakhir: String(j.getDate()).padStart(2, '0') + '/' + String(j.getMonth() + 1).padStart(2, '0') + ' ' + String(j.getHours()).padStart(2, '0') + ':' + String(j.getMinutes()).padStart(2, '0') };
+      simpan(); return ok({ dana: dnDemo(), pesan: 'Finance sudah diingatkan (Nikki & Meysha).' });
     }
     if (b.action === 'danaBatalkan') { const x = dnCariD(b.id); x.status = 'Dibatalkan'; simpan(); return ok({ dana: dnDemo(), pesan: 'Permintaan dana dibatalkan.' }); }
     if (b.action === 'danaPutuskan') {
