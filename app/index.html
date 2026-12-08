@@ -583,11 +583,11 @@
   #pgPanel:not([data-seg="setuju"]) [data-pg="setuju"],
   #pgPanel:not([data-seg="transfer"]) [data-pg="transfer"],
   #pgPanel:not([data-seg="riwayat"]) [data-pg="riwayat"] { display: none !important; }
-  #pgPanel[data-seg="ajukan"] > .stack:not(:has(> [data-pg="ajukan"])) { display: none; }
-  #pgPanel[data-seg="saya"] > .stack:not(:has(> [data-pg="saya"])) { display: none; }
-  #pgPanel[data-seg="setuju"] > .stack:not(:has(> [data-pg="setuju"])) { display: none; }
-  #pgPanel[data-seg="transfer"] > .stack:not(:has(> [data-pg="transfer"])) { display: none; }
-  #pgPanel[data-seg="riwayat"] > .stack:not(:has(> [data-pg="riwayat"])) { display: none; }
+  #pgPanel[data-seg="ajukan"] > .stack:not([data-pg]):not(:has(> [data-pg="ajukan"])) { display: none; }
+  #pgPanel[data-seg="saya"] > .stack:not([data-pg]):not(:has(> [data-pg="saya"])) { display: none; }
+  #pgPanel[data-seg="setuju"] > .stack:not([data-pg]):not(:has(> [data-pg="setuju"])) { display: none; }
+  #pgPanel[data-seg="transfer"] > .stack:not([data-pg]):not(:has(> [data-pg="transfer"])) { display: none; }
+  #pgPanel[data-seg="riwayat"] > .stack:not([data-pg]):not(:has(> [data-pg="riwayat"])) { display: none; }
   .pg-kosong { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
   .dn-jenis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .dn-jenis .chip { white-space: normal; text-align: left; line-height: 1.25; padding: 9px 11px; min-height: 44px; }
@@ -1189,7 +1189,7 @@
   const CFG = window.ABSEN_CONFIG || {};
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.9';
+  const VERSI = '4.9.1';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
