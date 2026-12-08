@@ -738,6 +738,7 @@
 <body>
 
 <div id="demoFlag" class="demo-flag hidden">Mode demo: data hanya tersimpan di HP ini. Login DEMO / 1234.</div>
+<div id="pindahFlag" class="demo-flag hidden" style="background:#fde7ef;color:#7a1238"></div>
 
 <!-- ================= LOGIN ================= -->
 <section id="login" class="hidden">
@@ -1187,9 +1188,20 @@
 (function () {
   'use strict';
   const CFG = window.ABSEN_CONFIG || {};
+  // Alamat utama aplikasi (config.js: ALAMAT_UTAMA). Dibuka dari alamat lama -> tampilkan ajakan pindah.
+  (function () {
+    const utama = String(CFG.ALAMAT_UTAMA || '').trim().replace(/\/+$/, '');
+    if (!utama) return;
+    let host = '';
+    try { host = new URL(utama).hostname; } catch (e) { return; }
+    if (!host || host === location.hostname || /^(localhost|127\.)/.test(location.hostname)) return;
+    const el = document.getElementById('pindahFlag');
+    el.innerHTML = 'Aplikasi absen pindah ke alamat baru yang lebih cepat. <a href="' + utama + '/" style="color:inherit;font-weight:700">Buka alamat baru</a>, login, lalu pasang lagi ke layar utama dan izinkan notifikasi.';
+    el.classList.remove('hidden');
+  })();
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.9.1';
+  const VERSI = '4.9.2';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

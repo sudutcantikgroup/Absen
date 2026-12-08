@@ -2,7 +2,7 @@
 // dan menampilkan notifikasi (tugas, pengajuan, cashbon, slip gaji) walaupun aplikasi sedang ditutup.
 // Data absen selalu diambil langsung dari server (tidak disimpan di cache).
 // Naikkan angka VERSI setiap kali file aplikasi diubah.
-const VERSI = 'absen-v4-9-1';
+const VERSI = 'absen-v4-9-2';
 const FILES = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
