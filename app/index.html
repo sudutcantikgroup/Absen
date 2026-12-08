@@ -210,7 +210,7 @@
   .muat-box .spin, .muat-kecil .spin { border-color: rgba(90,15,51,.18); border-top-color: var(--berry); margin: 0; }
   .muat-kecil { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13.5px; font-weight: 600; margin-top: 10px; }
   .muat-kecil .spin { width: 14px; height: 14px; border-width: 2px; }
-  .punch.lama .btn { opacity: .55; pointer-events: none; }
+  .punch.lama .btn { opacity: 1; }
   .skel { display: inline-block; min-width: 120px; height: 1em; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.35), rgba(255,255,255,.18));
     background-size: 200% 100%; animation: skel 1.2s linear infinite; vertical-align: -2px; }
   @keyframes skel { to { background-position: -200% 0; } }
@@ -1201,7 +1201,7 @@
   })();
   const TZ = CFG.ZONA_WAKTU || 'Asia/Jakarta';
   const DEMO = !CFG.API_URL;
-  const VERSI = '4.9.2';
+  const VERSI = '4.10.0';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1257,6 +1257,22 @@
     catch (e) { return null; }
   }
   let mtBukaDicatat = false;
+  // ---- simpanan layar di HP: data terakhir tiap menu langsung tampil saat dibuka, lalu diperbarui dari server ----
+  const LY_AWAL = 'absen_layar_v1_';
+  function layarSimpan(nama, data) {
+    try { localStorage.setItem(LY_AWAL + nama, JSON.stringify({ idk: idkDariToken(), ts: Date.now(), data: data })); }
+    catch (e) { layarHapus(); }   // penuh: buang semua simpanan layar
+  }
+  function layarAmbil(nama, maksJam) {
+    try {
+      const o = JSON.parse(localStorage.getItem(LY_AWAL + nama) || 'null');
+      if (!o || !o.data || o.idk !== idkDariToken() || Date.now() - o.ts > (maksJam || 72) * 3600000) return null;
+      return o.data;
+    } catch (e) { return null; }
+  }
+  function layarHapus() {
+    try { Object.keys(localStorage).filter(k => k.indexOf(LY_AWAL) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { /* abaikan */ }
+  }
   async function apiKirim(action, data) {
     const body = Object.assign({ action: action, token: token }, data || {});
     let j;
@@ -1309,7 +1325,7 @@
     if (manual && token && ep) api('notifHapus', { endpoint: ep }).catch(() => {});
     localStorage.removeItem('notif_reg'); state.notif = null; renderNotif();
     state.karyawan = null; state.live = null; clearInterval(lvTimer); lv = { seg: '', hari: null, data: null, dataKey: '', bulan: '', tampil: 'tanggal', filter: 'Semua', hariPilih: '', idk: '', perf: null, rekap: null, rekapKey: '', akun: '', jenis: '' }; dok = null; kr = { seg: 'daftar', q: '', mg: '', kepJenis: 'Semua', kepStatus: 'Semua', kepQ: '', kepN: 60, spF: 'Aktif' }; terapkanPeran();
-    token = ''; localStorage.removeItem('absen_token'); localStorage.removeItem('absen_status_v1'); state.hariIni = null; state.statusLama = false;
+    token = ''; localStorage.removeItem('absen_token'); localStorage.removeItem('absen_status_v1'); layarHapus(); state.hariIni = null; state.statusLama = false;
     stopGps(); tutupSlip(); slipDaftarCache = [];
     lbSibuk = false; tutupLembar(); tg = null; rp = null; tgSeg = ''; state.tugas = null; setTgBadge(0);
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
@@ -1330,7 +1346,7 @@
     // tampilkan status terakhir (hari ini, akun yang sama) seketika, lalu perbarui dari server
     let lama = null;
     try { lama = JSON.parse(localStorage.getItem('absen_status_v1') || 'null'); } catch (e) { lama = null; }
-    if (lama && lama.data && lama.tgl === hariIniStr() && lama.idk && lama.idk === idkDariToken()) terapkanStatus(lama.data, true);
+    if (lama && lama.data && lama.tgl === hariIniStr() && lama.idk && lama.idk === idkDariToken()) { terapkanStatus(lama.data, true); mtCatat('tampil awal', performance.now(), true, 0); }
     else if (!state.hariIni) {
       $('helloName').innerHTML = '<span class="skel"></span>';
       $('punch').innerHTML = '<div class="muat-box"><span class="spin"></span>Memuat data absen…</div>';
@@ -1462,10 +1478,10 @@
         '<button class="btn lembur" data-j="Mulai Lembur">Absen mulai lembur</button>' +
         '<p class="hint">Untuk tugas tambahan di luar jam kerja.</p>';
     }
-    if (state.statusLama) html = '<div class="muat-kecil" style="margin:0 0 10px"><span class="spin"></span>Memuat status absen terbaru…</div>' + html;
+    if (state.statusLama) html = '<div class="muat-kecil" style="margin:0 0 10px"><span class="spin"></span>Memperbarui data…</div>' + html;
     box.innerHTML = html;
     box.classList.toggle('lama', !!state.statusLama);
-    box.querySelectorAll('[data-j]').forEach(b => { if (state.statusLama) b.disabled = true; b.addEventListener('click', () => bukaSheet(b.dataset.j)); });
+    box.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => bukaSheet(b.dataset.j)));
   }
   function teksMenit(m) { const j = Math.floor(m / 60), n = m % 60; return (j ? j + ' jam' : '') + (j && n ? ' ' : '') + (n || !j ? n + ' menit' : ''); }
   function teksJam(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
@@ -1842,6 +1858,8 @@
       if (navigator.vibrate) navigator.vibrate(60);
     } catch (err) {
       msg.textContent = err.message; msg.className = 'msg err';
+      // status di HP mungkin belum terbaru (misal sudah absen dari HP lain): perbarui
+      if (/sudah absen|belum absen|masih berjalan|sudah berjalan/i.test(err.message)) muatStatus(true);
     } finally {
       mengirim = false; btn.textContent = 'Kirim absen ' + jenisAktif.toLowerCase(); siapKirim();
     }
@@ -1872,9 +1890,17 @@
 
   async function muatRiwayat() {
     const ul = $('histList');
-    ul.innerHTML = '<li class="empty-state" style="display:block">Memuat…</li>';
+    const c = layarAmbil('riwayat');
+    if (c) { try { tampilRiwayat(c); } catch (e) { /* abaikan */ } }
+    else ul.innerHTML = '<li class="empty-state" style="display:block">Memuat…</li>';
     try {
       const r = await api('riwayat');
+      tampilRiwayat(r); layarSimpan('riwayat', r);
+    } catch (err) { if (!c) ul.innerHTML = '<li class="empty-state" style="display:block">' + esc(err.message) + '</li>'; else toast(err.message); }
+  }
+  function tampilRiwayat(r) {
+    const ul = $('histList');
+    {
       if (!r.riwayat.length) { ul.innerHTML = '<li class="empty-state" style="display:block">Belum ada absen dalam 31 hari terakhir. Absen pertama Anda akan muncul di sini.</li>'; return; }
       ul.innerHTML = r.riwayat.map(d => {
         const t = new Date(d.tanggal + 'T12:00:00+07:00');
@@ -1894,7 +1920,7 @@
           '<div class="tags">' + tags.join('') + '</div>' + fotoTombol(d.tanggal, d.foto, null) + '</div></li>';
       }).join('');
       ul.querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => bukaFoto(b.dataset.tgl, Number(b.dataset.foto))));
-    } catch (err) { ul.innerHTML = '<li class="empty-state" style="display:block">' + esc(err.message) + '</li>'; }
+    }
   }
 
   // ================= FOTO ABSEN (RIWAYAT) =================
@@ -2222,10 +2248,11 @@
   $('pgSeg').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (b) pgSegSet(b.dataset.seg, true); });
 
   async function muatPengajuan() {
+    if (!pg) { const c = layarAmbil('pengajuan'); if (c) { try { tampilPengajuan(c); } catch (e) { pg = null; } } }
     if (!pg) $('pgList').innerHTML = '<li class="empty-state small">Memuat…</li>';
     muatDana();
-    try { tampilPengajuan(await api('pengajuan')); }
-    catch (err) { $('pgList').innerHTML = '<li class="empty-state small">' + esc(err.message) + '</li>'; }
+    try { const r = await api('pengajuan'); tampilPengajuan(r); layarSimpan('pengajuan', r); }
+    catch (err) { if (pg) toast(err.message); else $('pgList').innerHTML = '<li class="empty-state small">' + esc(err.message) + '</li>'; }
   }
 
   function tampilPengajuan(r) {
@@ -2596,9 +2623,10 @@
   }
   function dnJmlBoleh() { return dn ? (dn.antrian || []).filter(x => x.boleh).length + (dn.transfer || []).length : 0; }
   async function muatDana() {
+    if (!dn) { const c = layarAmbil('dana'); if (c) { try { tampilDana(c); } catch (e) { dn = null; } } }
     if (!dn) $('dnWrap').innerHTML = '<div class="muat-kecil"><span class="spin"></span>Memuat permintaan dana…</div>';
-    try { tampilDana((await api('dana')).dana); }
-    catch (err) { $('dnWrap').innerHTML = '<p class="empty-state small">Permintaan dana: ' + esc(err.message) + '</p>'; }
+    try { const d = (await api('dana')).dana; tampilDana(d); layarSimpan('dana', d); }
+    catch (err) { if (dn) toast('Permintaan dana: ' + err.message); else $('dnWrap').innerHTML = '<p class="empty-state small">Permintaan dana: ' + esc(err.message) + '</p>'; }
   }
   function dnTim(t) { return t ? '<span class="tag ' + (t === 'Marketing' ? 'mkt' : 'ops') + '">' + esc(t) + '</span>' : ''; }
   function dnKartu(x, mode) {
@@ -4345,9 +4373,10 @@
   }
 
   async function muatTugas() {
+    if (!tg) { const c = layarAmbil('tugas'); if (c) { try { tampilTugas(c); } catch (e) { tg = null; } } }
     if (!tg) $('tgList').innerHTML = '<p class="empty-state small">Memuat…</p>';
-    try { tampilTugas(await api('tugas')); }
-    catch (err) { $('tgList').innerHTML = '<p class="empty-state small">' + esc(err.message) + '</p>'; }
+    try { const r = await api('tugas'); tampilTugas(r); layarSimpan('tugas', r); }
+    catch (err) { if (tg) toast(err.message); else $('tgList').innerHTML = '<p class="empty-state small">' + esc(err.message) + '</p>'; }
   }
 
   function tgCari(id) { return tg ? [].concat(tg.saya || [], tg.beri || [], tg.pantau || []).find(x => x.id === id) : null; }
